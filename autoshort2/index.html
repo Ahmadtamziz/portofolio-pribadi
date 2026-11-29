@@ -217,8 +217,28 @@
             </div>
 
             <div class="space-y-4">
+                <!-- Menu Penghasil Ide Topik Blueprint -->
+                <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-indigo-500/25 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
+                                <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-400"></i>
+                                <span>Butuh Inspirasi Topik Cetak Biru?</span>
+                            </h3>
+                            <p class="text-[11px] text-slate-400">Klik tombol untuk memunculkan 3 ide topik, atau ketik topik manual di bawah.</p>
+                        </div>
+                        <button type="button" id="btn-generate-topics" onclick="generateBlueprintTopics()" class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/40 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i>
+                            <span>Hasilkan Topik</span>
+                        </button>
+                    </div>
+
+                    <!-- Container 3 Pilihan Topik -->
+                    <div id="topic-suggestions-container" class="hidden grid grid-cols-1 gap-2 pt-1"></div>
+                </div>
+
                 <div>
-                    <label for="input-topic" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Topik atau Ide Konten (Mekanisme / Cara Kerja / Bikin Sesuatu dari Nol)</label>
+                    <label for="input-topic" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Topik atau Ide Konten (Manual atau Pilih dari Ide di Atas)</label>
                     <textarea id="input-topic" rows="3" placeholder="Contoh: Bikin stadion bola dari nol, Cara kerja kapal selam menyelam dan naik lagi, atau Kenapa gedung pencakar langit nggak roboh kena gempa..." class="w-full rounded-2xl bg-slate-950/80 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-white placeholder-slate-500 p-3.5 transition-all outline-none resize-none"></textarea>
                 </div>
 
@@ -256,14 +276,6 @@
                         <i data-lucide="at-sign" class="w-4 h-4 text-indigo-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     </div>
                     <p class="text-[11px] text-slate-500 mt-1">Otomatis dipakai pada kalimat penutup narasi &amp; watermark render video 3D.</p>
-                </div>
-
-                <!-- Quick Topic Suggestions -->
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[11px] text-slate-500 mr-1">Ide blueprint:</span>
-                    <button type="button" onclick="setTopic('Bikin stadion sepak bola dari nol sampai siap dipakai pertandingan malam')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition-colors">Bikin Stadion dari Nol</button>
-                    <button type="button" onclick="setTopic('Bikin jembatan di atas laut dalam tanpa tenggelam')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition-colors">Bikin Jembatan Laut</button>
-                    <button type="button" onclick="setTopic('Kenapa gedung pencakar langit nggak roboh saat diterjang gempa dan angin kencang')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition-colors">Rahasia Gedung Anti Gempa</button>
                 </div>
 
                 <button id="btn-generate-script" onclick="generateNarration()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:via-purple-500 hover:to-pink-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed">
@@ -827,6 +839,12 @@
             document.getElementById('script-result-container').classList.add('hidden');
             document.getElementById('audio-result-container').classList.add('hidden');
             document.getElementById('meta-result-container').classList.add('hidden');
+            const topicsContainer = document.getElementById('generated-topics-container');
+            if (topicsContainer) {
+                topicsContainer.innerHTML = '';
+                topicsContainer.classList.add('hidden');
+                topicsContainer.classList.remove('grid');
+            }
 
             if (currentAudioUrl) {
                 URL.revokeObjectURL(currentAudioUrl);
@@ -844,6 +862,146 @@
         // Save input topic & watermark automatically as user types
         document.getElementById('input-topic').addEventListener('input', saveStateToCache);
         document.getElementById('input-watermark').addEventListener('input', saveStateToCache);
+
+        // =========================================================================
+        // CORE API HELPERS & TEXT SANITIZER
+        // =========================================================================
+        function getApiKey() {
+            const saved = localStorage.getItem(STORAGE_KEY_API);
+            if (saved && saved.trim()) return saved.trim();
+            const inputVal = document.getElementById('input-gemini-key')?.value;
+            if (inputVal && inputVal.trim()) return inputVal.trim();
+            return "";
+        }
+
+        async function fetchWithBackoff(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                    const errBody = await response.text();
+                    let errMessage = `HTTP ${response.status}`;
+                    try {
+                        const parsedErr = JSON.parse(errBody);
+                        if (parsedErr?.error?.message) {
+                            errMessage = parsedErr.error.message;
+                        }
+                    } catch (_) {}
+
+                    if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw new Error(errMessage);
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        function sanitizeForTTS(text) {
+            if (!text) return "";
+            return text
+                // Hapus emoji & karakter simbol non-alfanumerik kecuali tanda baca dasar
+                .replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F900}-\u{1F9FF}\u{1FA70}-\u{1FAFF}]/gu, '')
+                .replace(/[*#_~`[\]()<>]/g, '')
+                .replace(/%/g, ' persen')
+                .replace(/°C/gi, ' derajat Celcius')
+                .replace(/°F/gi, ' derajat Fahrenheit')
+                .replace(/&/g, ' dan ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // =========================================================================
+        // STEP 0: GENERATE 3 BLUEPRINT TOPIC IDEAS
+        // =========================================================================
+        async function generateBlueprintTopics() {
+            const btn = document.getElementById('btn-generate-topics');
+            const container = document.getElementById('topic-suggestions-container');
+            setButtonLoading(btn, true, 'Mencari 3 ide topik...');
+
+            const systemInstruction = `Kamu adalah kreator konten edukasi 3D vertikal (seperti Zach D. Films / Kalau Boleh Tau).
+Tugasmu menghasilkan 3 ide topik eksperimen, pembangunan dari nol, atau mekanisme rekayasa teknologi yang sangat cocok dibuat narasi berantai "Masalah -> Solusi -> Plot Twist (Eh, pas...)".
+Pastikan ketiga topik bervariasi (misal: infrastruktur/bangunan, kendaraan/mesin, dan fenomena teknologi sehari-hari), menarik perhatian penonton awam, dan mudah divisualisasikan dalam animasi 3D.`;
+
+            const userQuery = `Berikan 3 ide topik segar dan unik untuk video blueprint 3D Shorts beserta ringkasan singkat alur masalah-solusinya.`;
+
+            try {
+                const apiKey = getApiKey();
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                topics: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            judul_topik: { type: "STRING", description: "Judul topik siap pakai untuk dijadikan narasi." },
+                                            alur_singkat: { type: "STRING", description: "Pratinjau 1 kalimat alur masalah dan solusinya." }
+                                        },
+                                        required: ["judul_topik", "alur_singkat"]
+                                    }
+                                }
+                            },
+                            required: ["topics"]
+                        }
+                    }
+                };
+
+                const result = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error('Respon ide topik kosong.');
+
+                const parsed = JSON.parse(rawText);
+                const list = (parsed.topics || []).slice(0, 3);
+
+                container.innerHTML = '';
+                list.forEach((item, idx) => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'text-left p-3 rounded-xl bg-slate-900/90 hover:bg-indigo-950/60 border border-slate-700/80 hover:border-indigo-500/50 transition-all group';
+                    card.onclick = () => {
+                        setTopic(item.judul_topik);
+                        showToast(`Topik #${idx + 1} dipilih!`, 'success');
+                    };
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="text-xs font-bold text-white group-hover:text-indigo-300 transition-colors">${idx + 1}. ${item.judul_topik}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 shrink-0">Pakai</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">${item.alur_singkat}</p>
+                    `;
+                    container.appendChild(card);
+                });
+
+                container.classList.remove('hidden');
+                showToast('3 pilihan topik cetak biru siap dipilih!', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast(`Gagal menghasilkan topik: ${error.message}`, 'error');
+            } finally {
+                setButtonLoading(btn, false, 'Hasilkan Topik', 'sparkles');
+            }
+        }
 
         // =========================================================================
         // STEP 1: GENERATE NARRATION SCRIPT (VIDEO BLUEPRINT ARCHITECTURE)
