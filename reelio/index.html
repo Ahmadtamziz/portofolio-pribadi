@@ -1014,7 +1014,7 @@ Return strictly a JSON array of 3 objects with these keys:
 - "angle": brief explanation of the financial math or takeaway
 - "tag": 1-2 word category tag (e.g., "Credit Score", "HYSA", "401(k)")`;
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.apiKey}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${state.apiKey}`;
         const response = await fetchWithBackoff(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1093,7 +1093,7 @@ Mandatory Rules:
 3. No stage directions, no camera cues, no emojis inside the spoken text—write ONLY the words to be spoken aloud by the voice-over narrator so it is 100% ready for Text-to-Speech.
 4. MANDATORY ENDING RULE: The [CTA] section MUST end by explicitly mentioning "${brand}", inviting viewers to leave a comment with their thoughts, and asking them to follow "${brand}" for daily money tips (e.g., "Drop a comment below with your thoughts, and follow ${brand} for daily money tips.").`;
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.apiKey}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${state.apiKey}`;
         const response = await fetchWithBackoff(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1303,7 +1303,7 @@ Generate a JSON object with two main keys: "facebook" and "youtube":
    - "description": Full YouTube Shorts description summarizing the financial tip with American English keywords and a strong CTA to subscribe/follow "${brand}".
    - "tags": Comma-separated list of 10-15 high-volume US personal finance tags ready to paste into YouTube Studio (including "${brand}").`;
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.apiKey}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${state.apiKey}`;
         const response = await fetchWithBackoff(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
