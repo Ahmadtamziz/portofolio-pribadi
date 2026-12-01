@@ -26,8 +26,8 @@
     };
   </script>
 
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Lucide Icons CDN (Locked Version 1.84.0 for Production Stability) -->
+  <script src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.min.js"></script>
 
   <style>
     /* Custom Scrollbar & Smooth Transitions */
@@ -94,6 +94,7 @@
             <p class="text-xs text-slate-400">
               9:16 US Finance Production Pipeline •
               <span id="header-brand-preview" class="text-amber-400 font-medium">The Smart Bucks</span>
+              • <span id="header-model-badge" class="text-emerald-400/90 font-mono text-[11px]">gemini-3.8-flash</span>
             </p>
           </div>
         </div>
@@ -120,7 +121,7 @@
             </div>
           </div>
 
-          <!-- Control 2: API Key Settings Button with Status Indicator -->
+          <!-- Control 2: API Key & Model Settings Button -->
           <button
             id="btn-open-api-modal"
             type="button"
@@ -137,9 +138,9 @@
     </div>
   </header>
 
-  <!-- === API KEY SETTINGS MODAL === -->
-  <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="w-full max-w-md bg-[#111827] border border-slate-700/90 rounded-2xl p-6 shadow-2xl relative">
+  <!-- === API KEY & AI MODEL SETTINGS MODAL === -->
+  <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-lg bg-[#111827] border border-slate-700/90 rounded-2xl p-6 shadow-2xl relative my-8">
       <button
         id="btn-close-api-modal"
         type="button"
@@ -150,19 +151,20 @@
 
       <div class="flex items-center gap-3 mb-4">
         <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
-          <i data-lucide="key" class="w-5 h-5 text-amber-400"></i>
+          <i data-lucide="cpu" class="w-5 h-5 text-amber-400"></i>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-white">API Key Settings</h2>
-          <p class="text-xs text-slate-400">BYOK (Bring Your Own Key) — Aman untuk Hosting Publik</p>
+          <h2 class="text-lg font-bold text-white">API Key & AI Engine Settings</h2>
+          <p class="text-xs text-slate-400">BYOK & Model Selector — Tahan Lama Tanpa Edit Kode</p>
         </div>
       </div>
 
       <p class="text-xs text-slate-300 leading-relaxed mb-4 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-        API Key Anda disimpan secara lokal di <code class="text-emerald-400">localStorage</code> browser
-        Anda dan tidak pernah dikirim ke server pihak ketiga mana pun selain langsung ke Google Gemini API.
+        Seluruh pengaturan disimpan secara lokal di <code class="text-emerald-400">localStorage</code> browser
+        Anda. Anda dapat mengganti seri model AI kapan saja jika Google merilis pembaruan model baru.
       </p>
 
+      <!-- 1. API Key Input -->
       <div class="mb-4">
         <label for="input-api-key" class="block text-xs font-semibold text-slate-300 mb-1.5">
           Google Gemini API Key
@@ -196,13 +198,56 @@
         </div>
       </div>
 
+      <!-- 2. Text / Script AI Model Selector -->
+      <div class="mb-4 pt-3 border-t border-slate-800/80">
+        <label for="select-text-model" class="block text-xs font-semibold text-emerald-400 mb-1.5">
+          Otak AI Pembuat Ide & Narasi (Text/JSON Model)
+        </label>
+        <select
+          id="select-text-model"
+          class="w-full bg-[#0B1120] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none cursor-pointer mb-2"
+        >
+          <option value="gemini-3.8-flash">gemini-3.8-flash — Terbaru, Cerdas & Structured JSON Stabil (Recommended)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite — Super Cepat & Sangat Hemat Kuota</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash — Legacy Stabil</option>
+          <option value="custom">Custom Model ID (Ketik manual jika ada seri baru...)</option>
+        </select>
+        <input
+          id="input-custom-text-model"
+          type="text"
+          placeholder="Contoh: gemini-3.8-pro"
+          class="hidden w-full bg-[#0B1120] border border-emerald-500/60 rounded-xl px-3.5 py-2 text-xs text-emerald-200 font-mono placeholder-slate-500 focus:outline-none"
+        />
+      </div>
+
+      <!-- 3. TTS Voice AI Model Selector -->
+      <div class="mb-5">
+        <label for="select-tts-model" class="block text-xs font-semibold text-amber-400 mb-1.5">
+          Otak AI Pembuat Suara (Voice-Over TTS Model)
+        </label>
+        <select
+          id="select-tts-model"
+          class="w-full bg-[#0B1120] border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none cursor-pointer mb-2"
+        >
+          <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts — Natural US Accent (Default)</option>
+          <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts — Intonasi Studio Lebih Ekspresif</option>
+          <option value="custom">Custom TTS Model ID (Ketik manual...)</option>
+        </select>
+        <input
+          id="input-custom-tts-model"
+          type="text"
+          placeholder="Contoh: gemini-2.5-flash-tts"
+          class="hidden w-full bg-[#0B1120] border border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-amber-200 font-mono placeholder-slate-500 focus:outline-none"
+        />
+      </div>
+
       <div class="flex items-center gap-2.5 pt-2">
         <button
           id="btn-save-key"
           type="button"
           class="flex-1 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
         >
-          Save Key
+          Save Settings
         </button>
         <button
           id="btn-clear-key"
@@ -216,7 +261,7 @@
     </div>
   </div>
 
-  <!-- === MAIN 6-MODULE WORKFLOW CONTAINER === -->
+  <!-- === MAIN 7-MODULE WORKFLOW CONTAINER === -->
   <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
     
     <!-- MODULE 1: GENERATOR IDE TOPIK REELS (US PERSONAL FINANCE) -->
@@ -227,33 +272,54 @@
             <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
               MODUL 1
             </span>
-            <h2 class="text-lg sm:text-xl font-bold text-white">
-              Generator Ide Topik Reels (US Personal Finance)
+            <h2 className="text-lg sm:text-xl font-bold text-white" class="text-lg sm:text-xl font-bold text-white">
+              Generator 7 Ide Topik Reels (1 Minggu Konten)
             </h2>
           </div>
           <p class="text-sm text-slate-400">
-            Pilih satu dari 3 ide viral audiens Amerika Serikat atau masukkan topik kustom Anda sendiri.
+            Menghasilkan 7 ide viral audiens AS (anti-duplikat dengan riwayat topik yang pernah dipakai).
           </p>
         </div>
 
-        <button
-          id="btn-generate-ideas"
-          type="button"
-          class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 disabled:opacity-60 text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer shrink-0"
-        >
-          <i data-lucide="sparkles" class="w-4 h-4 text-amber-200"></i>
-          <span>Generate 3 Fresh US Finance Ideas</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="btn-clear-history"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 font-medium px-3.5 py-2.5 rounded-xl text-xs transition-all cursor-pointer"
+            title="Hapus daftar judul yang sudah pernah dipakai"
+          >
+            <i data-lucide="history" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="history-count-label">Riwayat: 0</span>
+          </button>
+
+          <button
+            id="btn-generate-ideas"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 disabled:opacity-60 text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer shrink-0"
+          >
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-200"></i>
+            <span>Generate 7 Weekly US Finance Ideas</span>
+          </button>
+        </div>
       </div>
 
-      <!-- 3 Interactive Idea Cards -->
-      <div id="ideas-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5"></div>
+      <!-- 7 Interactive Idea Cards -->
+      <div id="ideas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-5"></div>
 
       <!-- Manual Topic Input -->
       <div class="bg-[#0B1120]/80 border border-slate-800 rounded-xl p-3.5">
-        <label for="manual-topic" class="block text-xs font-semibold text-slate-300 mb-1.5">
-          Topik Aktif / Input Manual (Klik kartu di atas atau ketik judul topik Anda sendiri):
-        </label>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <label for="manual-topic" class="block text-xs font-semibold text-slate-300">
+            Topik Aktif / Input Manual (Otomatis masuk ke daftar riwayat anti-duplikat saat dibuat naskah):
+          </label>
+          <button
+            id="btn-mark-used"
+            type="button"
+            class="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold underline cursor-pointer"
+          >
+            + Tandai Topik Ini Sudah Dipakai
+          </button>
+        </div>
         <input
           id="manual-topic"
           type="text"
@@ -279,7 +345,7 @@
             </h2>
           </div>
           <p class="text-sm text-slate-400 mb-5">
-            Pilih target durasi ideal, generate naskah punchy dengan simbol Dolar ($), dan CTA otomatis untuk
+            Pilih target durasi ideal, generate naskah punchy dengan simbol Dolar ($), dan CTA acak otomatis untuk
             <span class="brand-name-display text-amber-400 font-semibold">The Smart Bucks</span>.
           </p>
 
@@ -321,10 +387,26 @@
             </div>
             <textarea
               id="script-editor"
-              rows="9"
-              placeholder="[HOOK]&#10;Your punchy opening hook will appear here...&#10;&#10;[VALUE/BODY]&#10;Clear, actionable US financial breakdown with $ figures...&#10;&#10;[CTA]&#10;Drop a comment below with your thoughts, and follow The Smart Bucks for daily money tips."
+              rows="8"
+              placeholder="[HOOK]&#10;Your punchy opening hook will appear here...&#10;&#10;[VALUE/BODY]&#10;Clear, actionable US financial breakdown with $ figures...&#10;&#10;[CTA]&#10;Save this video so you do not forget these numbers, and follow The Smart Bucks for practical money breakdowns."
               class="w-full bg-[#0B1120] border border-slate-700 focus:border-emerald-500 rounded-xl p-4 text-sm text-slate-100 leading-relaxed placeholder-slate-600 focus:outline-none font-mono"
             ></textarea>
+          </div>
+
+          <!-- Angka yang Perlu Diverifikasi (Anti-Hallucination Fact-Check Box) -->
+          <div class="mt-4 bg-amber-950/25 border border-amber-500/40 rounded-xl p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400"></i>
+                Angka & Klaim yang Perlu Diverifikasi (Fact-Check):
+              </span>
+              <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">
+                Wajib Cek Sebelum TTS
+              </span>
+            </div>
+            <div id="fact-check-box" class="text-xs text-amber-100/90 leading-relaxed whitespace-pre-line font-mono">
+              • Generate naskah terlebih dahulu untuk melihat daftar angka/batas IRS/persentase yang perlu diverifikasi akurasinya.
+            </div>
           </div>
         </div>
       </section>
@@ -498,11 +580,59 @@
         <div class="bg-[#0B1120]/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center">
           <p class="text-sm text-slate-400">
             Klik tombol <span class="text-emerald-400 font-semibold">"Generate Social Media Kit"</span> di
-            atas untuk membuat Caption, Hashtags Facebook Reels, serta Judul, Deskripsi, dan Tags YouTube
+            atas untuk membuat Caption (dengan disclaimer <code class="text-amber-300">Educational only, not financial advice.</code>), Hashtags Facebook Reels, serta Judul, Deskripsi, dan Tags YouTube
             Shorts untuk <span class="brand-name-display text-amber-400 font-semibold">The Smart Bucks</span>.
           </p>
         </div>
       </div>
+    </section>
+
+    <!-- MODULE 7: MUSE BRIEF EXPORTER -->
+    <section class="bg-[#111827]/80 backdrop-blur-xl border border-amber-500/30 rounded-2xl p-6 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              MODUL 7
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-5 h-5 text-amber-400"></i>
+              Muse Brief (Siap Tempel Per Video)
+            </h2>
+          </div>
+          <p class="text-sm text-slate-400">
+            Satu blok teks terstruktur berisi nama file video, caption, hashtag, jadwal jam Eastern (EST/EDT), dan aturan tetap publikasi.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select
+            id="muse-schedule-select"
+            class="bg-[#0B1120] border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none cursor-pointer"
+          >
+            <option value="08:00 AM EST (Morning Commute US)">08:00 AM EST (Morning Commute US)</option>
+            <option value="12:30 PM EST (Lunch Break Peak)" selected>12:30 PM EST (Lunch Break Peak)</option>
+            <option value="05:30 PM EST (After Work Scroll)">05:30 PM EST (After Work Scroll)</option>
+            <option value="08:30 PM EST (Evening Prime Time)">08:30 PM EST (Evening Prime Time)</option>
+          </select>
+
+          <button
+            id="btn-copy-muse-brief"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-emerald-500 hover:brightness-110 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-amber-500/15 transition-all cursor-pointer"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy Muse Brief</span>
+          </button>
+        </div>
+      </div>
+
+      <textarea
+        id="muse-brief-output"
+        rows="11"
+        readonly
+        class="w-full bg-[#0B1120] border border-slate-800 rounded-xl p-4 text-xs text-slate-200 font-mono leading-relaxed focus:outline-none"
+      ></textarea>
     </section>
 
   </main>
@@ -534,10 +664,26 @@
 
   <!-- === APPLICATION JAVASCRIPT === -->
   <script>
+    // === DEFAULT STABLE MODEL CONSTANTS ===
+    const DEFAULT_TEXT_MODEL = 'gemini-3.8-flash';
+    const DEFAULT_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+
+    // === 5 RANDOMIZED CTA TEMPLATES ===
+    const CTA_VARIATIONS = [
+      (brand) => `Save this video so you do not forget these numbers, and follow ${brand} for practical money breakdowns.`,
+      (brand) => `Which side of this money rule are you on? Share your take below and stick with ${brand} for more.`,
+      (brand) => `Send this to a friend who needs to see this math today, and follow ${brand} for daily financial clarity.`,
+      (brand) => `Drop a comment with how you are handling this in your budget, and tap follow on ${brand} for smart wealth habits.`,
+      (brand) => `Keep this in mind before your next paycheck hits, and follow ${brand} so you never miss a money move.`
+    ];
+
     // === STATE MANAGEMENT ===
     const state = {
       pageName: localStorage.getItem('rs_studio_page_name') || 'The Smart Bucks',
       apiKey: localStorage.getItem('rs_studio_gemini_key') || '',
+      textModel: localStorage.getItem('rs_studio_text_model') || DEFAULT_TEXT_MODEL,
+      ttsModel: localStorage.getItem('rs_studio_tts_model') || DEFAULT_TTS_MODEL,
+      usedTopics: JSON.parse(localStorage.getItem('rs_studio_used_topics') || '[]'),
       ideas: [
         {
           title: 'Why $100,000 in 2026 Feels Like $65,000',
@@ -556,6 +702,30 @@
           hook: 'The difference between a 640 and 760 credit score is not just bragging rights—it is a brand new luxury car.',
           angle: 'Mortgage & Auto Loan APR Comparison',
           tag: 'Credit Score'
+        },
+        {
+          title: 'Leaving $10,000 in a 0.01% Bank Account',
+          hook: 'Big traditional banks are paying you pennies while keeping the real interest rate for themselves.',
+          angle: 'HYSA vs Traditional Checking Yield',
+          tag: 'HYSA'
+        },
+        {
+          title: 'The 50/30/20 Paycheck Rule on a $4,500 Salary',
+          hook: 'If your paycheck disappears three days after payday, this simple split fixes your cash flow fast.',
+          angle: 'Zero-Based Paycheck Budgeting',
+          tag: 'Budgeting'
+        },
+        {
+          title: 'Roth IRA vs Traditional 401(k) in 35 Seconds',
+          hook: 'Do you want to pay taxes on the seed today or on the entire harvest when you retire?',
+          angle: 'Tax-Free vs Tax-Deferred Growth',
+          tag: 'Roth IRA'
+        },
+        {
+          title: 'Why Paying Only Minimums on a $6,000 Card Hurts',
+          hook: 'At 24% APR, making minimum payments turns a $6,000 balance into a decade-long trap.',
+          angle: 'Credit Card Compounding Interest',
+          tag: 'Debt Payoff'
         }
       ],
       selectedTopic: 'The 401(k) Match Mistake Costing You $250K',
@@ -566,6 +736,7 @@
       ],
       selectedDurationId: 'medium',
       scriptText: '',
+      verificationNotes: '',
       audioUrl: null,
       audioBlob: null,
       socialKit: null
@@ -574,6 +745,27 @@
     // === HELPER FUNCTIONS ===
     function getActiveBrand() {
       return state.pageName.trim() || 'The Smart Bucks';
+    }
+
+    function addTopicToHistory(title) {
+      const cleanTitle = (title || '').trim();
+      if (!cleanTitle) return;
+      if (!state.usedTopics.some((t) => t.toLowerCase() === cleanTitle.toLowerCase())) {
+        state.usedTopics.unshift(cleanTitle);
+        if (state.usedTopics.length > 100) state.usedTopics.pop();
+        localStorage.setItem('rs_studio_used_topics', JSON.stringify(state.usedTopics));
+      }
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      const el = document.getElementById('history-count-label');
+      if (el) el.textContent = `Riwayat: ${state.usedTopics.length}`;
+    }
+
+    function getRandomCta(brand) {
+      const idx = Math.floor(Math.random() * CTA_VARIATIONS.length);
+      return CTA_VARIATIONS[idx](brand);
     }
 
     function slugify(text) {
@@ -599,7 +791,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Fallback Clipboard Copy (Aman untuk semua environment/iframe)
     function copyToClipboard(text) {
       if (navigator.clipboard && window.isSecureContext) {
         return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
@@ -727,12 +918,56 @@
     function updateBrandUI() {
       const brand = getActiveBrand();
       document.getElementById('header-brand-preview').textContent = brand;
+      document.getElementById('header-model-badge').textContent = state.textModel;
       document.querySelectorAll('.brand-name-display').forEach((el) => {
         el.textContent = brand;
       });
       document.getElementById('filename-preview').textContent = `${getBaseFilename()}.md / .wav`;
       const textarea = document.getElementById('script-editor');
-      textarea.placeholder = `[HOOK]\nYour punchy opening hook will appear here...\n\n[VALUE/BODY]\nClear, actionable US financial breakdown with $ figures...\n\n[CTA]\nDrop a comment below with your thoughts, and follow ${brand} for daily money tips.`;
+      textarea.placeholder = `[HOOK]\nYour punchy opening hook will appear here...\n\n[VALUE/BODY]\nClear, actionable US financial breakdown with $ figures...\n\n[CTA]\n${CTA_VARIATIONS[0](brand)}`;
+      updateMuseBrief();
+    }
+
+    function updateMuseBrief() {
+      const outputEl = document.getElementById('muse-brief-output');
+      if (!outputEl) return;
+
+      const brand = getActiveBrand();
+      const baseFile = getBaseFilename();
+      const schedule = document.getElementById('muse-schedule-select')?.value || '12:30 PM EST (Lunch Break Peak)';
+      const brandTag = `#${brand.replace(/[^a-zA-Z0-9]/g, '')}`;
+
+      const rawCaption = state.socialKit?.facebook?.caption
+        ? state.socialKit.facebook.caption
+        : `${state.selectedTopic}\n\nPractical US personal finance breakdown you can apply to your budget today. Follow ${brand} for more.\n\nEducational only, not financial advice.`;
+
+      const captionWithDisclaimer = rawCaption.toLowerCase().includes('not financial advice')
+        ? rawCaption
+        : `${rawCaption.trim()}\n\nEducational only, not financial advice.`;
+
+      const hashtags = state.socialKit?.facebook?.hashtags
+        ? state.socialKit.facebook.hashtags
+        : `#PersonalFinance #MoneyTips #WealthBuilding #FinancialLiteracy #USFinance #SmartMoney #Budgeting #Investing ${brandTag}`;
+
+      const briefText = `=== MUSE VIDEO PUBLISHING BRIEF ===
+BRAND / PAGE: ${brand}
+VIDEO FILE NAME: ${baseFile}.mp4
+AUDIO FILE REF: ${baseFile}.wav
+SCHEDULE (EASTERN TIME): ${schedule}
+
+--- CAPTION ---
+${captionWithDisclaimer}
+
+--- HASHTAGS ---
+${hashtags}
+
+--- FIXED PUBLISHING RULES (ATURAN TETAP) ---
+1. Aspect Ratio & Safe Zone: Vertical 9:16 (1080x1920, 30fps). Keep captions & ${brand} watermark inside center safe zone.
+2. Compliance & Disclaimer: Always retain "Educational only, not financial advice." at the end of the caption. Do not promise guaranteed investment returns.
+3. Fact-Check Gate: Verify all dollar figures ($), APY rates, and IRS limits (401k / Roth IRA) before scheduling.
+4. Engagement: Pin a follow-up question in the first comment immediately after publishing at ${schedule}.`;
+
+      outputEl.value = briefText;
     }
 
     function updateApiKeyStatusUI() {
@@ -759,6 +994,7 @@
       grid.innerHTML = state.ideas
         .map((idea, idx) => {
           const isSelected = state.selectedTopic === idea.title;
+          const isUsed = state.usedTopics.some((t) => t.toLowerCase() === idea.title.toLowerCase());
           return `
             <div
               data-idea-idx="${idx}"
@@ -770,14 +1006,21 @@
             >
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2.5">
-                  <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                    ${escapeHTML(idea.tag)}
-                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                      Day ${idx + 1}
+                    </span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                      ${escapeHTML(idea.tag)}
+                    </span>
+                  </div>
                   ${
                     isSelected
                       ? `<span class="text-xs font-semibold text-emerald-400 flex items-center gap-1">
                           <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Selected
                         </span>`
+                      : isUsed
+                      ? `<span class="text-[10px] font-medium text-slate-500">Used</span>`
                       : ''
                   }
                 </div>
@@ -973,15 +1216,45 @@
         });
       });
 
+      updateMuseBrief();
       lucide.createIcons();
     }
 
-    // === API MODAL HANDLERS ===
+    // === API MODAL & MODEL SELECTOR HANDLERS ===
+    function syncModelSelectUI() {
+      const textSel = document.getElementById('select-text-model');
+      const customTextInp = document.getElementById('input-custom-text-model');
+      const presetTextOptions = Array.from(textSel.options).map((o) => o.value).filter((v) => v !== 'custom');
+
+      if (presetTextOptions.includes(state.textModel)) {
+        textSel.value = state.textModel;
+        customTextInp.classList.add('hidden');
+      } else {
+        textSel.value = 'custom';
+        customTextInp.value = state.textModel;
+        customTextInp.classList.remove('hidden');
+      }
+
+      const ttsSel = document.getElementById('select-tts-model');
+      const customTtsInp = document.getElementById('input-custom-tts-model');
+      const presetTtsOptions = Array.from(ttsSel.options).map((o) => o.value).filter((v) => v !== 'custom');
+
+      if (presetTtsOptions.includes(state.ttsModel)) {
+        ttsSel.value = state.ttsModel;
+        customTtsInp.classList.add('hidden');
+      } else {
+        ttsSel.value = 'custom';
+        customTtsInp.value = state.ttsModel;
+        customTtsInp.classList.remove('hidden');
+      }
+    }
+
     function openApiModal() {
       const modal = document.getElementById('api-modal');
       const input = document.getElementById('input-api-key');
       input.value = state.apiKey;
       input.type = 'password';
+      syncModelSelectUI();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -993,28 +1266,42 @@
     }
 
     // === MODULE ACTIONS ===
+    function validateApiKeyFormat(key) {
+      if (!key) return 'Silakan masukkan Gemini API Key terlebih dahulu.';
+      if (key.includes('<') || key.includes(' ') || key.includes('&') || !key.startsWith('AIza')) {
+        return 'Format API Key tidak valid (terdeteksi teks/kode lain di kolom API Key). Silakan buka API Key Settings, klik Clear Key, lalu tempel kunci yang berawalan "AIza...".';
+      }
+      return null;
+    }
+
     async function handleGenerateIdeas() {
-      if (!state.apiKey) {
+      const keyError = validateApiKeyFormat(state.apiKey);
+      if (keyError) {
         openApiModal();
-        showToast('Silakan masukkan Gemini API Key terlebih dahulu.', 'error');
+        showToast(keyError, 'error');
         return;
       }
       const btn = document.getElementById('btn-generate-ideas');
       btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4 animate-spin"></i><span>Generating Ideas...</span>`;
+      btn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4 animate-spin"></i><span>Generating 7 Weekly Ideas...</span>`;
       lucide.createIcons();
 
       try {
-        const prompt = `You are a viral US Personal Finance short-form content strategist (TikTok, Instagram Reels, YouTube Shorts).
-Generate 3 highly engaging, high-retention viral video topic ideas tailored specifically for an American audience (US dollars $, 401k, Roth IRA, FICO credit score, High-Yield Savings Accounts / HYSA, paycheck-to-paycheck budgeting, debt snowball, compound interest, inflation).
+        const excludedList = state.usedTopics.length > 0
+          ? `\nCRITICAL EXCLUSION LIST (Do NOT repeat or closely paraphrase any of these previously used titles):\n${state.usedTopics.map((t) => `- ${t}`).join('\n')}`
+          : '';
 
-Return strictly a JSON array of 3 objects with these keys:
+        const prompt = `You are a viral US Personal Finance short-form content strategist (TikTok, Instagram Reels, YouTube Shorts).
+Generate 7 distinct, high-retention viral video topic ideas (enough for a full 7-day weekly content calendar) tailored specifically for an American audience (US dollars $, 401k, Roth IRA, FICO credit score, High-Yield Savings Accounts / HYSA, paycheck-to-paycheck budgeting, debt snowball, compound interest, inflation).
+Make sure all 7 ideas cover different angles across the week so the feed feels fresh and varied.${excludedList}
+
+Return strictly a JSON array of 7 objects with these keys:
 - "title": catchy topic headline (under 65 chars)
 - "hook": punchy 1-sentence opening spoken hook
 - "angle": brief explanation of the financial math or takeaway
 - "tag": 1-2 word category tag (e.g., "Credit Score", "HYSA", "401(k)")`;
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${state.apiKey}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.textModel}:generateContent?key=${state.apiKey}`;
         const response = await fetchWithBackoff(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1049,13 +1336,13 @@ Return strictly a JSON array of 3 objects with these keys:
           document.getElementById('manual-topic').value = state.selectedTopic;
           updateBrandUI();
           renderIdeas();
-          showToast('3 ide topik US Personal Finance baru berhasil dibuat!', 'success');
+          showToast(`${parsed.length} ide topik mingguan baru (${state.textModel}) berhasil dibuat!`, 'success');
         }
       } catch (err) {
         showToast(`Error: ${err.message}`, 'error');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-amber-200"></i><span>Generate 3 Fresh US Finance Ideas</span>`;
+        btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-amber-200"></i><span>Generate 7 Weekly US Finance Ideas</span>`;
         lucide.createIcons();
       }
     }
@@ -1065,17 +1352,19 @@ Return strictly a JSON array of 3 objects with these keys:
         showToast('Pilih atau ketik judul topik terlebih dahulu di Modul 1.', 'error');
         return;
       }
-      if (!state.apiKey) {
+      const keyError = validateApiKeyFormat(state.apiKey);
+      if (keyError) {
         openApiModal();
-        showToast('Silakan masukkan Gemini API Key terlebih dahulu.', 'error');
+        showToast(keyError, 'error');
         return;
       }
 
       const brand = getActiveBrand();
       const dur = state.durationOptions.find((o) => o.id === state.selectedDurationId);
+      const chosenCta = getRandomCta(brand);
       const btn = document.getElementById('btn-generate-script');
       btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4 animate-spin"></i><span>Writing High-Retention US Finance Script...</span>`;
+      btn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4 animate-spin"></i><span>Writing Script & Fact-Check List...</span>`;
       lucide.createIcons();
 
       try {
@@ -1085,32 +1374,57 @@ Topic: "${state.selectedTopic}"
 Target Duration: ${dur.label} (Strictly around ${dur.targetWords} words total).
 
 Mandatory Rules:
-1. Use American English spelling, relatable US financial context, and Dollar ($) figures/examples.
-2. Format clearly with these exact section headers on their own lines:
+1. Use American English spelling, relatable US financial context, and realistic Dollar ($) figures/examples.
+2. In the "script" field, format clearly with these exact section headers on their own lines:
 [HOOK]
 [VALUE/BODY]
 [CTA]
-3. No stage directions, no camera cues, no emojis inside the spoken text—write ONLY the words to be spoken aloud by the voice-over narrator so it is 100% ready for Text-to-Speech.
-4. MANDATORY ENDING RULE: The [CTA] section MUST end by explicitly mentioning "${brand}", inviting viewers to leave a comment with their thoughts, and asking them to follow "${brand}" for daily money tips (e.g., "Drop a comment below with your thoughts, and follow ${brand} for daily money tips.").`;
+3. No stage directions, no camera cues, no emojis inside the spoken script—write ONLY the words to be spoken aloud by the voice-over narrator so it is 100% ready for Text-to-Speech.
+4. VARIED ENDING RULE: To avoid repetitive mass-produced endings, end the [CTA] section using this exact natural phrasing (or a very close natural adaptation of it): "${chosenCta}"
+5. FACT-CHECK LIST: Because AI can estimate or fabricate financial numbers (such as IRS 401(k)/Roth IRA contribution limits, average APY rates, tax brackets, or compound interest assumptions), list every specific dollar amount, percentage, or regulatory figure used in the script inside "numbers_to_verify" so the creator can verify them before recording.`;
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${state.apiKey}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.textModel}:generateContent?key=${state.apiKey}`;
         const response = await fetchWithBackoff(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }]
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  script: { type: 'STRING' },
+                  numbers_to_verify: {
+                    type: 'ARRAY',
+                    items: { type: 'STRING' }
+                  }
+                },
+                required: ['script', 'numbers_to_verify']
+              }
+            }
           })
         });
 
         const data = await response.json();
         if (!response.ok) throw new Error(data.error?.message || 'Gagal membuat narasi');
 
-        const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (generated) {
-          state.scriptText = generated;
-          document.getElementById('script-editor').value = generated;
+        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        if (parsed.script) {
+          state.scriptText = parsed.script.trim();
+          document.getElementById('script-editor').value = state.scriptText;
           updateScriptCounters();
-          showToast(`Narasi bahasa Inggris Amerika siap (${brand})!`, 'success');
+
+          const verifyList = Array.isArray(parsed.numbers_to_verify) && parsed.numbers_to_verify.length > 0
+            ? parsed.numbers_to_verify.map((item) => `• ${item}`).join('\n')
+            : '• Tidak ada angka spesifik terdeteksi, tetap pastikan klaim umum sesuai regulasi AS terbaru.';
+          state.verificationNotes = verifyList;
+          document.getElementById('fact-check-box').textContent = verifyList;
+
+          addTopicToHistory(state.selectedTopic);
+          renderIdeas();
+          updateMuseBrief();
+          showToast(`Narasi & daftar verifikasi angka siap (${brand})!`, 'success');
         }
       } catch (err) {
         showToast(`Error: ${err.message}`, 'error');
@@ -1127,9 +1441,10 @@ Mandatory Rules:
         showToast('Teks narasi masih kosong. Buat atau tulis narasi di Modul 2 terlebih dahulu.', 'error');
         return;
       }
-      if (!state.apiKey) {
+      const keyError = validateApiKeyFormat(state.apiKey);
+      if (keyError) {
         openApiModal();
-        showToast('Silakan masukkan Gemini API Key terlebih dahulu.', 'error');
+        showToast(keyError, 'error');
         return;
       }
 
@@ -1142,7 +1457,7 @@ Mandatory Rules:
       try {
         const ttsPrompt = `Read the following American personal finance short-form video voice-over script with an engaging, confident, natural American accent and crisp pacing suitable for Instagram Reels and YouTube Shorts:\n\n${clean}`;
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${state.apiKey}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.ttsModel}:generateContent?key=${state.apiKey}`;
         const response = await fetchWithBackoff(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1203,8 +1518,13 @@ Mandatory Rules:
       md += `- **Channel / Watermark:** ${brand}\n`;
       md += `- **Target Duration:** ${dur.label} (~${seconds}s read time, ${words} words)\n`;
       md += `- **Voice Preset:** ${voice}\n`;
+      md += `- **AI Models:** ${state.textModel} / ${state.ttsModel}\n`;
       md += `- **Generated Date:** ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}\n\n`;
       md += `---\n\n## Voice-Over Script\n\n${state.scriptText || '_No script generated yet._'}\n`;
+
+      if (state.verificationNotes) {
+        md += `\n### Numbers & Claims to Verify\n\n${state.verificationNotes}\n`;
+      }
 
       if (state.socialKit) {
         md += `\n---\n\n## Social Media Distribution Kit\n\n`;
@@ -1232,7 +1552,7 @@ Mandatory Rules:
 
       const finalScript =
         state.scriptText.trim() ||
-        `[HOOK]\nMost Americans leave thousands of dollars on the table every single year.\n[VALUE/BODY]\nStart automating your savings into a high-yield account today.\n[CTA]\nDrop a comment below with your thoughts, and follow ${brand} for daily money tips.`;
+        `[HOOK]\nMost Americans leave thousands of dollars on the table every single year.\n[VALUE/BODY]\nStart automating your savings into a high-yield account today.\n[CTA]\n${CTA_VARIATIONS[0](brand)}`;
       const finalDurationSec = words > 0 ? seconds : dur.seconds;
       const totalFrames = finalDurationSec * 30;
 
@@ -1274,9 +1594,10 @@ Provide clean, self-contained Remotion component code (\`Root.tsx\` and \`MainVi
         showToast('Pilih topik atau buat narasi terlebih dahulu.', 'error');
         return;
       }
-      if (!state.apiKey) {
+      const keyError = validateApiKeyFormat(state.apiKey);
+      if (keyError) {
         openApiModal();
-        showToast('Silakan masukkan Gemini API Key terlebih dahulu.', 'error');
+        showToast(keyError, 'error');
         return;
       }
 
@@ -1296,14 +1617,14 @@ Script Context: "${state.scriptText || state.selectedTopic}"
 
 Generate a JSON object with two main keys: "facebook" and "youtube":
 1. "facebook":
-   - "caption": Engaging Facebook Reels caption in American English. Must start with a scroll-stopping first-line hook, include a clear call-to-action to follow "${brand}", and end with an engaging question to trigger comments.
+   - "caption": Engaging Facebook Reels caption in American English. Must start with a scroll-stopping first-line hook, include a natural call-to-action to follow "${brand}", and MUST end with the exact disclaimer line: "Educational only, not financial advice."
    - "hashtags": A single string containing 8 to 10 relevant US personal finance hashtags separated by spaces, MUST include ${brandHashtag}.
 2. "youtube":
    - "title": SEO-friendly, high-CTR YouTube Shorts title (STRICTLY maximum 60 characters).
-   - "description": Full YouTube Shorts description summarizing the financial tip with American English keywords and a strong CTA to subscribe/follow "${brand}".
+   - "description": Full YouTube Shorts description summarizing the financial tip with American English keywords, a CTA to subscribe/follow "${brand}", and ending with "Educational only, not financial advice."
    - "tags": Comma-separated list of 10-15 high-volume US personal finance tags ready to paste into YouTube Studio (including "${brand}").`;
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${state.apiKey}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.textModel}:generateContent?key=${state.apiKey}`;
         const response = await fetchWithBackoff(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1341,9 +1662,17 @@ Generate a JSON object with two main keys: "facebook" and "youtube":
         const data = await response.json();
         if (!response.ok) throw new Error(data.error?.message || 'Gagal membuat Social Media Kit');
 
-        state.socialKit = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text);
+        const parsedKit = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text);
+        if (parsedKit?.facebook?.caption && !parsedKit.facebook.caption.toLowerCase().includes('not financial advice')) {
+          parsedKit.facebook.caption = `${parsedKit.facebook.caption.trim()}\n\nEducational only, not financial advice.`;
+        }
+        if (parsedKit?.youtube?.description && !parsedKit.youtube.description.toLowerCase().includes('not financial advice')) {
+          parsedKit.youtube.description = `${parsedKit.youtube.description.trim()}\n\nEducational only, not financial advice.`;
+        }
+
+        state.socialKit = parsedKit;
         renderSocialKit();
-        showToast(`Social Media Kit untuk ${brand} berhasil dibuat!`, 'success');
+        showToast(`Social Media Kit (dengan disclaimer) untuk ${brand} berhasil dibuat!`, 'success');
       } catch (err) {
         showToast(`Error: ${err.message}`, 'error');
       } finally {
@@ -1371,31 +1700,97 @@ Generate a JSON object with two main keys: "facebook" and "youtube":
         renderIdeas();
       });
 
+      // Topic History listeners
+      document.getElementById('btn-mark-used').addEventListener('click', () => {
+        if (!state.selectedTopic.trim()) return;
+        addTopicToHistory(state.selectedTopic);
+        renderIdeas();
+        showToast(`Topik "${state.selectedTopic}" ditambahkan ke riwayat anti-duplikat.`, 'success');
+      });
+
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        state.usedTopics = [];
+        localStorage.removeItem('rs_studio_used_topics');
+        updateHistoryBadge();
+        renderIdeas();
+        showToast('Riwayat topik yang sudah dipakai telah direset.', 'info');
+      });
+
       // Script textarea listener
       document.getElementById('script-editor').addEventListener('input', (e) => {
         state.scriptText = e.target.value;
         updateScriptCounters();
       });
 
-      // API Modal listeners
+      // Muse Brief listeners
+      document.getElementById('muse-schedule-select').addEventListener('change', updateMuseBrief);
+      document.getElementById('btn-copy-muse-brief').addEventListener('click', () => {
+        const text = document.getElementById('muse-brief-output').value;
+        copyToClipboard(text).then(() => {
+          showToast('Muse Brief berhasil disalin! Siap ditempel ke Muse.', 'success');
+        });
+      });
+
+      // API Modal & Model Selector listeners
       document.getElementById('btn-open-api-modal').addEventListener('click', openApiModal);
       document.getElementById('btn-close-api-modal').addEventListener('click', closeApiModal);
       document.getElementById('btn-toggle-password').addEventListener('click', () => {
         const input = document.getElementById('input-api-key');
         input.type = input.type === 'password' ? 'text' : 'password';
       });
+      document.getElementById('select-text-model').addEventListener('change', (e) => {
+        const customInp = document.getElementById('input-custom-text-model');
+        if (e.target.value === 'custom') {
+          customInp.classList.remove('hidden');
+          customInp.focus();
+        } else {
+          customInp.classList.add('hidden');
+        }
+      });
+      document.getElementById('select-tts-model').addEventListener('change', (e) => {
+        const customInp = document.getElementById('input-custom-tts-model');
+        if (e.target.value === 'custom') {
+          customInp.classList.remove('hidden');
+          customInp.focus();
+        } else {
+          customInp.classList.add('hidden');
+        }
+      });
       document.getElementById('btn-save-key').addEventListener('click', () => {
         const val = document.getElementById('input-api-key').value.trim();
-        state.apiKey = val;
         if (val) {
+          const keyError = validateApiKeyFormat(val);
+          if (keyError) {
+            showToast(keyError, 'error');
+            return;
+          }
+          state.apiKey = val;
           localStorage.setItem('rs_studio_gemini_key', val);
-          showToast('Gemini API Key berhasil disimpan aman di browser Anda.', 'success');
         } else {
+          state.apiKey = '';
           localStorage.removeItem('rs_studio_gemini_key');
-          showToast('API Key dikosongkan.', 'info');
         }
+
+        // Save Text Model
+        const textSelVal = document.getElementById('select-text-model').value;
+        const chosenTextModel = textSelVal === 'custom'
+          ? (document.getElementById('input-custom-text-model').value.trim() || DEFAULT_TEXT_MODEL)
+          : textSelVal;
+        state.textModel = chosenTextModel;
+        localStorage.setItem('rs_studio_text_model', chosenTextModel);
+
+        // Save TTS Model
+        const ttsSelVal = document.getElementById('select-tts-model').value;
+        const chosenTtsModel = ttsSelVal === 'custom'
+          ? (document.getElementById('input-custom-tts-model').value.trim() || DEFAULT_TTS_MODEL)
+          : ttsSelVal;
+        state.ttsModel = chosenTtsModel;
+        localStorage.setItem('rs_studio_tts_model', chosenTtsModel);
+
+        updateBrandUI();
         updateApiKeyStatusUI();
         closeApiModal();
+        showToast(`Pengaturan disimpan (Model: ${state.textModel})!`, 'success');
       });
       document.getElementById('btn-clear-key').addEventListener('click', () => {
         state.apiKey = '';
@@ -1450,6 +1845,7 @@ Generate a JSON object with two main keys: "facebook" and "youtube":
       });
 
       // Initial render
+      updateHistoryBadge();
       updateBrandUI();
       updateApiKeyStatusUI();
       renderIdeas();
