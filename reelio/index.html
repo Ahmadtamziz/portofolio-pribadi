@@ -1,0 +1,1417 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Key,
+  Sparkles,
+  FileText,
+  Volume2,
+  Download,
+  Code2,
+  Share2,
+  Copy,
+  Check,
+  Eye,
+  EyeOff,
+  ExternalLink,
+  RefreshCw,
+  Clock,
+  DollarSign,
+  Play,
+  AlertCircle,
+  CheckCircle2,
+  X,
+  Trash2,
+  Wand2,
+  Sliders,
+  Video,
+  Hash,
+  Youtube,
+  Facebook,
+  Layers
+} from 'lucide-react';
+
+/**
+ * Helper: Mengonversi base64 string menjadi ArrayBuffer
+ */
+function base64ToArrayBuffer(base64) {
+  const binaryString = window.atob(base64);
+  const len = binaryString.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+/**
+ * Helper: Mengonversi raw signed PCM 16-bit menjadi Blob WAV yang valid di sisi klien
+ */
+function pcmToWavBlob(pcm16Array, sampleRate = 24000, numChannels = 1) {
+  const byteRate = sampleRate * numChannels * 2;
+  const blockAlign = numChannels * 2;
+  const dataSize = pcm16Array.length * 2;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+
+  const writeString = (offset, string) => {
+    for (let i = 0; i < string.length; i++) {
+      view.setUint8(offset + i, string.charCodeAt(i));
+    }
+  };
+
+  // RIFF chunk descriptor
+  writeString(0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeString(8, 'WAVE');
+
+  // fmt sub-chunk
+  writeString(12, 'fmt ');
+  view.setUint32(16, 16, true); // Subchunk1Size (16 for PCM)
+  view.setUint16(20, 1, true); // AudioFormat (1 for PCM)
+  view.setUint16(22, numChannels, true); // NumChannels
+  view.setUint32(24, sampleRate, true); // SampleRate
+  view.setUint32(28, byteRate, true); // ByteRate
+  view.setUint16(32, blockAlign, true); // BlockAlign
+  view.setUint16(34, 16, true); // BitsPerSample
+
+  // data sub-chunk
+  writeString(36, 'data');
+  view.setUint32(40, dataSize, true);
+
+  // Tulis sampel PCM 16-bit
+  let offset = 44;
+  for (let i = 0; i < pcm16Array.length; i++, offset += 2) {
+    view.setInt16(offset, pcm16Array[i], true);
+  }
+
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+
+/**
+ * Helper: Membuat slug aman untuk nama file
+ */
+function slugify(text) {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^\w-]+/g, '')
+    .replace(/--+/g, '-')
+    .substring(0, 50) || 'untitled';
+}
+
+/**
+ * Helper: Fetch dengan Exponential Backoff untuk ketahanan terhadap rate-limit
+ */
+async function fetchWithBackoff(url, options, maxRetries = 3) {
+  let delay = 1000;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const response = await fetch(url, options);
+      if (response.status === 429 && attempt < maxRetries) {
+        await new Promise((res) => setTimeout(res, delay));
+        delay *= 2;
+        continue;
+      }
+      return response;
+    } catch (err) {
+      if (attempt === maxRetries) throw err;
+      await new Promise((res) => setTimeout(res, delay));
+      delay *= 2;
+    }
+  }
+}
+
+const DURATION_OPTIONS = [
+  {
+    id: 'short',
+    label: '15-20 Seconds',
+    sub: 'Quick Hook & Tip — ~45 words',
+    targetWords: 45,
+    seconds: 18,
+    badge: 'Fast Pace'
+  },
+  {
+    id: 'medium',
+    label: '30-40 Seconds',
+    sub: 'Sweet Spot Reels — ~85 words',
+    targetWords: 85,
+    seconds: 35,
+    badge: 'Recommended'
+  },
+  {
+    id: 'long',
+    label: '50-60 Seconds',
+    sub: 'Deep Dive Story — ~130 words',
+    targetWords: 130,
+    seconds: 55,
+    badge: 'High Retention'
+  }
+];
+
+const VOICE_PRESETS = [
+  { id: 'Puck', label: 'Puck — Energetic & Upbeat (Viral Hook Style)' },
+  { id: 'Kore', label: 'Kore — Clear & Professional (Fintech Educator)' },
+  { id: 'Fenrir', label: 'Fenrir — Deep & Authoritative (Wealth & Macro)' },
+  { id: 'Aoede', label: 'Aoede — Warm & Conversational (Relatable Storytelling)' }
+];
+
+export default function App() {
+  // === GLOBAL SETTINGS STATE ===
+  const [pageName, setPageName] = useState(() => {
+    return localStorage.getItem('rs_studio_page_name') || 'The Smart Bucks';
+  });
+  const [apiKey, setApiKey] = useState(() => {
+    return localStorage.getItem('rs_studio_gemini_key') || '';
+  });
+  const [tempApiKey, setTempApiKey] = useState('');
+  const [showApiModal, setShowApiModal] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  // === TOAST NOTIFICATION ===
+  const [toast, setToast] = useState(null);
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => {
+      setToast(null);
+    }, 4500);
+  };
+
+  // Sinkronisasi Page Name ke localStorage
+  useEffect(() => {
+    localStorage.setItem('rs_studio_page_name', pageName);
+  }, [pageName]);
+
+  const activeBrand = pageName.trim() || 'The Smart Bucks';
+
+  // === MODULE 1: TOPIC IDEAS STATE ===
+  const [ideas, setIdeas] = useState([
+    {
+      title: 'Why $100,000 in 2026 Feels Like $65,000',
+      hook: 'Making six figures in America used to make you rich—now it barely covers groceries and rent.',
+      angle: 'Inflation & Purchasing Power Breakdown',
+      tag: 'Inflation'
+    },
+    {
+      title: 'The 401(k) Match Mistake Costing You $250K',
+      hook: 'If you are not maxing out your employer 401(k) match, you are literally rejecting free tax-free money.',
+      angle: 'Compound Interest & Retirement Math',
+      tag: '401(k)'
+    },
+    {
+      title: 'How a 760 Credit Score Saves You $84,000',
+      hook: 'The difference between a 640 and 760 credit score is not just bragging rights—it is a brand new luxury car.',
+      angle: 'Mortgage & Auto Loan APR Comparison',
+      tag: 'Credit Score'
+    }
+  ]);
+  const [selectedTopic, setSelectedTopic] = useState('The 401(k) Match Mistake Costing You $250K');
+  const [isGeneratingIdeas, setIsGeneratingIdeas] = useState(false);
+
+  // === MODULE 2: SCRIPT GENERATOR STATE ===
+  const [selectedDuration, setSelectedDuration] = useState(DURATION_OPTIONS[1]);
+  const [scriptText, setScriptText] = useState('');
+  const [isGeneratingScript, setIsGeneratingScript] = useState(false);
+
+  // === MODULE 3: TTS AUDIO GENERATOR STATE ===
+  const [selectedVoice, setSelectedVoice] = useState('Puck');
+  const [audioUrl, setAudioUrl] = useState(null);
+  const [audioBlob, setAudioBlob] = useState(null);
+  const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
+
+  // === MODULE 6: SOCIAL MEDIA METADATA STATE ===
+  const [socialKit, setSocialKit] = useState(null);
+  const [isGeneratingSocial, setIsGeneratingSocial] = useState(false);
+  const [copiedKey, setCopiedKey] = useState('');
+
+  // Hitung kata dan estimasi durasi baca (rata-rata 145 WPM untuk Reels yang dinamis)
+  const cleanScriptForSpeech = scriptText
+    .replace(/\[(HOOK|VALUE\/BODY|VALUE|BODY|CTA)\]/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const wordCount = cleanScriptForSpeech ? cleanScriptForSpeech.split(' ').length : 0;
+  const estimatedSeconds = Math.max(1, Math.round((wordCount / 145) * 60));
+
+  // === HANDLERS: API KEY MODAL ===
+  const openKeyModal = () => {
+    setTempApiKey(apiKey);
+    setShowPassword(false);
+    setShowApiModal(true);
+  };
+
+  const handleSaveKey = () => {
+    const trimmed = tempApiKey.trim();
+    setApiKey(trimmed);
+    if (trimmed) {
+      localStorage.setItem('rs_studio_gemini_key', trimmed);
+      showToast('Gemini API Key berhasil disimpan aman di browser Anda.', 'success');
+    } else {
+      localStorage.removeItem('rs_studio_gemini_key');
+      showToast('API Key dikosongkan.', 'info');
+    }
+    setShowApiModal(false);
+  };
+
+  const handleClearKey = () => {
+    setTempApiKey('');
+    setApiKey('');
+    localStorage.removeItem('rs_studio_gemini_key');
+    showToast('API Key telah dihapus dari penyimpanan lokal.', 'info');
+    setShowApiModal(false);
+  };
+
+  const getEffectiveKey = () => {
+    return apiKey.trim();
+  };
+
+  // === MODULE 1 HANDLER: GENERATE 3 US FINANCE IDEAS ===
+  const handleGenerateIdeas = async () => {
+    const key = getEffectiveKey();
+    if (!key) {
+      openKeyModal();
+      showToast('Silakan masukkan Gemini API Key terlebih dahulu.', 'error');
+      return;
+    }
+
+    setIsGeneratingIdeas(true);
+    try {
+      const prompt = `You are a viral US Personal Finance short-form content strategist (TikTok, Instagram Reels, YouTube Shorts).
+Generate 3 highly engaging, high-retention viral video topic ideas tailored specifically for an American audience (US dollars $, 401k, Roth IRA, FICO credit score, High-Yield Savings Accounts / HYSA, paycheck-to-paycheck budgeting, debt snowball, compound interest, inflation).
+
+Return strictly a JSON array of 3 objects with these keys:
+- "title": catchy topic headline (under 65 chars)
+- "hook": punchy 1-sentence opening spoken hook
+- "angle": brief explanation of the financial math or takeaway
+- "tag": 1-2 word category tag (e.g., "Credit Score", "HYSA", "401(k)")`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
+      const response = await fetchWithBackoff(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  title: { type: 'STRING' },
+                  hook: { type: 'STRING' },
+                  angle: { type: 'STRING' },
+                  tag: { type: 'STRING' }
+                },
+                required: ['title', 'hook', 'angle', 'tag']
+              }
+            }
+          }
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error?.message || 'Gagal menghubungi Gemini API');
+      }
+
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parsedIdeas = JSON.parse(rawText);
+      if (Array.isArray(parsedIdeas) && parsedIdeas.length > 0) {
+        setIdeas(parsedIdeas);
+        setSelectedTopic(parsedIdeas[0].title);
+        showToast('3 ide topik US Personal Finance baru berhasil dibuat!', 'success');
+      }
+    } catch (err) {
+      showToast(`Error: ${err.message}`, 'error');
+    } finally {
+      setIsGeneratingIdeas(false);
+    }
+  };
+
+  // === MODULE 2 HANDLER: GENERATE SCRIPT ===
+  const handleGenerateScript = async () => {
+    if (!selectedTopic.trim()) {
+      showToast('Pilih atau ketik judul topik terlebih dahulu di Modul 1.', 'error');
+      return;
+    }
+    const key = getEffectiveKey();
+    if (!key) {
+      openKeyModal();
+      showToast('Silakan masukkan Gemini API Key terlebih dahulu.', 'error');
+      return;
+    }
+
+    setIsGeneratingScript(true);
+    try {
+      const prompt = `Write a high-retention vertical video voice-over script (Instagram Reels / YouTube Shorts) in natural, punchy American English for a US personal finance channel named "${activeBrand}".
+
+Topic: "${selectedTopic}"
+Target Duration: ${selectedDuration.label} (Strictly around ${selectedDuration.targetWords} words total).
+
+Mandatory Rules:
+1. Use American English spelling, relatable US financial context, and Dollar ($) figures/examples.
+2. Format clearly with these exact section headers on their own lines:
+[HOOK]
+[VALUE/BODY]
+[CTA]
+3. No stage directions, no camera cues, no emojis inside the spoken text—write ONLY the words to be spoken aloud by the voice-over narrator so it is 100% ready for Text-to-Speech.
+4. MANDATORY ENDING RULE: The [CTA] section MUST end by explicitly mentioning "${activeBrand}", inviting viewers to leave a comment with their thoughts, and asking them to follow "${activeBrand}" for daily money tips (e.g., "Drop a comment below with your thoughts, and follow ${activeBrand} for daily money tips.").`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
+      const response = await fetchWithBackoff(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error?.message || 'Gagal membuat narasi');
+      }
+
+      const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (generated) {
+        setScriptText(generated);
+        showToast(`Narasi bahasa Inggris Amerika siap (${activeBrand})!`, 'success');
+      }
+    } catch (err) {
+      showToast(`Error: ${err.message}`, 'error');
+    } finally {
+      setIsGeneratingScript(false);
+    }
+  };
+
+  // === MODULE 3 HANDLER: GENERATE TTS AUDIO ===
+  const handleGenerateAudio = async () => {
+    if (!cleanScriptForSpeech) {
+      showToast('Teks narasi masih kosong. Buat atau tulis narasi di Modul 2 terlebih dahulu.', 'error');
+      return;
+    }
+    const key = getEffectiveKey();
+    if (!key) {
+      openKeyModal();
+      showToast('Silakan masukkan Gemini API Key terlebih dahulu.', 'error');
+      return;
+    }
+
+    setIsGeneratingAudio(true);
+    try {
+      const ttsPrompt = `Read the following American personal finance short-form video voice-over script with an engaging, confident, natural American accent and crisp pacing suitable for Instagram Reels and YouTube Shorts:\n\n${cleanScriptForSpeech}`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${key}`;
+      const response = await fetchWithBackoff(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: ttsPrompt }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName: selectedVoice
+                }
+              }
+            }
+          }
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error?.message || 'Gagal menghasilkan audio TTS');
+      }
+
+      const inlineData = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData;
+      if (!inlineData || !inlineData.data) {
+        throw new Error('Respons audio dari Gemini TTS tidak ditemukan.');
+      }
+
+      // Ekstrak sample rate dari mimeType jika tersedia (default 24000Hz)
+      let sampleRate = 24000;
+      if (inlineData.mimeType) {
+        const match = inlineData.mimeType.match(/rate=(\d+)/);
+        if (match && match[1]) {
+          sampleRate = parseInt(match[1], 10);
+        }
+      }
+
+      const pcmBuffer = base64ToArrayBuffer(inlineData.data);
+      const pcm16 = new Int16Array(pcmBuffer);
+      const wavBlob = pcmToWavBlob(pcm16, sampleRate, 1);
+
+      if (audioUrl) {
+        URL.revokeObjectURL(audioUrl);
+      }
+      const newUrl = URL.createObjectURL(wavBlob);
+      setAudioBlob(wavBlob);
+      setAudioUrl(newUrl);
+      showToast(`Audio Voice-Over (${selectedVoice}) berhasil dirender ke WAV!`, 'success');
+    } catch (err) {
+      showToast(`TTS Error: ${err.message}`, 'error');
+    } finally {
+      setIsGeneratingAudio(false);
+    }
+  };
+
+  // === MODULE 4 HANDLERS: DOWNLOAD .MD & .WAV ===
+  const getBaseFilename = () => {
+    const brandSlug = slugify(activeBrand);
+    const topicSlug = slugify(selectedTopic || 'finance-reel');
+    return `${brandSlug}-${topicSlug}`;
+  };
+
+  const buildMarkdownContent = () => {
+    let md = `# ${selectedTopic || 'Untitled Finance Reel'}\n\n`;
+    md += `- **Channel / Watermark:** ${activeBrand}\n`;
+    md += `- **Target Duration:** ${selectedDuration.label} (~${estimatedSeconds}s read time, ${wordCount} words)\n`;
+    md += `- **Voice Preset:** ${selectedVoice}\n`;
+    md += `- **Generated Date:** ${new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    })}\n\n`;
+    md += `---\n\n## Voice-Over Script\n\n${scriptText || '_No script generated yet._'}\n`;
+
+    if (socialKit) {
+      md += `\n---\n\n## Social Media Distribution Kit\n\n`;
+      md += `### Facebook Reels\n\n**Caption:**\n${socialKit.facebook.caption}\n\n**Hashtags:**\n${socialKit.facebook.hashtags}\n\n`;
+      md += `### YouTube Shorts\n\n**Title:** ${socialKit.youtube.title}\n\n**Description:**\n${socialKit.youtube.description}\n\n**Tags:**\n${socialKit.youtube.tags}\n`;
+    }
+    return md;
+  };
+
+  const triggerDownload = (blob, filename) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleDownloadMdOnly = () => {
+    if (!scriptText.trim()) {
+      showToast('Belum ada naskah untuk diunduh.', 'error');
+      return;
+    }
+    const mdBlob = new Blob([buildMarkdownContent()], { type: 'text/markdown;charset=utf-8' });
+    triggerDownload(mdBlob, `${getBaseFilename()}.md`);
+    showToast(`File ${getBaseFilename()}.md diunduh!`, 'success');
+  };
+
+  const handleDownloadWavOnly = () => {
+    if (!audioBlob) {
+      showToast('Generate audio voice-over terlebih dahulu di Modul 3.', 'error');
+      return;
+    }
+    triggerDownload(audioBlob, `${getBaseFilename()}.wav`);
+    showToast(`File ${getBaseFilename()}.wav diunduh!`, 'success');
+  };
+
+  const handleDownloadBundle = () => {
+    if (!scriptText.trim() && !audioBlob) {
+      showToast('Buat naskah dan audio terlebih dahulu sebelum mengunduh bundel.', 'error');
+      return;
+    }
+    const base = getBaseFilename();
+    if (scriptText.trim()) {
+      const mdBlob = new Blob([buildMarkdownContent()], { type: 'text/markdown;charset=utf-8' });
+      triggerDownload(mdBlob, `${base}.md`);
+    }
+    if (audioBlob) {
+      setTimeout(() => {
+        triggerDownload(audioBlob, `${base}.wav`);
+      }, 300);
+    }
+    showToast(`Bundel produksi (${base}.md & .wav) berhasil diunduh!`, 'success');
+  };
+
+  // === MODULE 5 HANDLER: PREPARE & OPEN IN CLAUDE.AI ===
+  const handlePrepareRemotionClaude = async () => {
+    const finalScript = scriptText.trim() || '[HOOK]\nMost Americans leave thousands of dollars on the table every single year.\n[VALUE/BODY]\nStart automating your savings into a high-yield account today.\n[CTA]\nDrop a comment below with your thoughts, and follow ' + activeBrand + ' for daily money tips.';
+    const finalDurationSec = wordCount > 0 ? estimatedSeconds : selectedDuration.seconds;
+    const totalFrames = finalDurationSec * 30;
+
+    const remotionPrompt = `Build a complete, production-ready Remotion (React + TypeScript/JSX) vertical video composition (1080x1920, 30fps, durationInFrames: ${totalFrames} [~${finalDurationSec} seconds]) for a US Personal Finance channel named "${activeBrand}".
+
+### 1. Visual Aesthetic & Fintech Palette
+- Background: Deep Obsidian Dark (#0B1120) with subtle animated financial grid lines and soft ambient radial glows.
+- Cards & Containers: Sleek glassmorphism (#111827 with semi-transparent borders and backdrop blur).
+- Primary Accent: Emerald Green (#10B981) for positive wealth growth, charts, and highlighted numbers.
+- Secondary Accent: Gold (#F59E0B) for dollar figures ($), alerts, and key emphasis words.
+
+### 2. Required Visual & Motion Elements
+- **Kinetic Typography:** Synchronize word-by-word or phrase-by-phrase spring animations (\`spring()\`, \`interpolate()\`) with bold, high-contrast captions positioned safely inside the 9:16 mobile safe zone (avoiding top/bottom UI overlays). Highlight Dollar ($) numbers in Gold (#F59E0B) and key financial terms in Emerald Green (#10B981).
+- **Minimalist Animated Finance Charts:** Include smooth SVG/Canvas motion graphics (such as an animated compound growth bar/line chart, credit score gauge, or dollar comparison cards) that animate dynamically during the [VALUE/BODY] section.
+- **Persistent Brand Watermark:** Render a clean, subtle, semi-transparent pill/badge watermark displaying "${activeBrand}" (e.g., "@${activeBrand.replace(/\s+/g, '')}" or "${activeBrand}") in the upper-center or lower-safe-zone area across all frames.
+- **Audio Track Ready:** Include a commented \`<Audio src={staticFile("${getBaseFilename()}.wav")} />\` component ready for my voice-over track.
+
+### 3. Voice-Over Script & Pacing Sync (~${finalDurationSec}s Total)
+Pace the visual scenes ([HOOK], [VALUE/BODY], [CTA]) proportionally to match this exact script:
+
+\`\`\`text
+${finalScript}
+\`\`\`
+
+Provide clean, self-contained Remotion component code (\`Root.tsx\` and \`MainVideo.tsx\`) using standard \`remotion\` hooks (\`useCurrentFrame\`, \`useVideoConfig\`, \`spring\`, \`interpolate\`, \`Sequence\`) so I can preview and render it immediately.`;
+
+    try {
+      await navigator.clipboard.writeText(remotionPrompt);
+      showToast(
+        `Prompt Remotion untuk ${activeBrand} berhasil disalin! Tempel (Ctrl+V) di Claude.ai`,
+        'success'
+      );
+      window.open('https://claude.ai/new', '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      showToast('Gagal menyalin otomatis ke clipboard. Izinkan akses clipboard browser.', 'error');
+    }
+  };
+
+  // === MODULE 6 HANDLER: GENERATE SOCIAL MEDIA KIT ===
+  const handleGenerateSocialKit = async () => {
+    if (!selectedTopic.trim() && !scriptText.trim()) {
+      showToast('Pilih topik atau buat narasi terlebih dahulu.', 'error');
+      return;
+    }
+    const key = getEffectiveKey();
+    if (!key) {
+      openKeyModal();
+      showToast('Silakan masukkan Gemini API Key terlebih dahulu.', 'error');
+      return;
+    }
+
+    setIsGeneratingSocial(true);
+    try {
+      const brandHashtag = `#${activeBrand.replace(/[^a-zA-Z0-9]/g, '')}`;
+      const prompt = `You are a US social media growth expert specializing in Facebook Reels and YouTube Shorts for the Personal Finance niche.
+Create a complete, high-converting publishing metadata kit for the brand/page "${activeBrand}".
+
+Topic: "${selectedTopic}"
+Script Context: "${scriptText || selectedTopic}"
+
+Generate a JSON object with two main keys: "facebook" and "youtube":
+1. "facebook":
+   - "caption": Engaging Facebook Reels caption in American English. Must start with a scroll-stopping first-line hook, include a clear call-to-action to follow "${activeBrand}", and end with an engaging question to trigger comments.
+   - "hashtags": A single string containing 8 to 10 relevant US personal finance hashtags separated by spaces, MUST include ${brandHashtag}.
+2. "youtube":
+   - "title": SEO-friendly, high-CTR YouTube Shorts title (STRICTLY maximum 60 characters).
+   - "description": Full YouTube Shorts description summarizing the financial tip with American English keywords and a strong CTA to subscribe/follow "${activeBrand}".
+   - "tags": Comma-separated list of 10-15 high-volume US personal finance tags ready to paste into YouTube Studio (including "${activeBrand}").`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
+      const response = await fetchWithBackoff(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                facebook: {
+                  type: 'OBJECT',
+                  properties: {
+                    caption: { type: 'STRING' },
+                    hashtags: { type: 'STRING' }
+                  },
+                  required: ['caption', 'hashtags']
+                },
+                youtube: {
+                  type: 'OBJECT',
+                  properties: {
+                    title: { type: 'STRING' },
+                    description: { type: 'STRING' },
+                    tags: { type: 'STRING' }
+                  },
+                  required: ['title', 'description', 'tags']
+                }
+              },
+              required: ['facebook', 'youtube']
+            }
+          }
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error?.message || 'Gagal membuat Social Media Kit');
+      }
+
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parsedKit = JSON.parse(rawText);
+      setSocialKit(parsedKit);
+      showToast(`Social Media Kit untuk ${activeBrand} berhasil dibuat!`, 'success');
+    } catch (err) {
+      showToast(`Error: ${err.message}`, 'error');
+    } finally {
+      setIsGeneratingSocial(false);
+    }
+  };
+
+  const handleCopyText = async (text, keyName, label) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(keyName);
+      showToast(`${label} disalin ke clipboard!`, 'success');
+      setTimeout(() => setCopiedKey(''), 2000);
+    } catch {
+      showToast('Gagal menyalin teks.', 'error');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0B1120] text-slate-100 font-sans selection:bg-emerald-500/30 selection:text-emerald-200 pb-20">
+      {/* Ambient Background Glows */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-[120px]" />
+        <div className="absolute top-1/3 -right-40 w-96 h-96 bg-amber-500/10 rounded-full blur-[120px]" />
+        <div className="absolute -bottom-40 left-1/3 w-96 h-96 bg-emerald-500/5 rounded-full blur-[120px]" />
+      </div>
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-6 right-6 z-50 max-w-md animate-bounce-short">
+          <div
+            className={`flex items-center gap-3 px-4 py-3.5 rounded-xl border backdrop-blur-xl shadow-2xl ${
+              toast.type === 'error'
+                ? 'bg-red-950/90 border-red-500/50 text-red-100'
+                : toast.type === 'info'
+                ? 'bg-slate-900/95 border-amber-500/50 text-amber-100'
+                : 'bg-slate-900/95 border-emerald-500/50 text-emerald-100'
+            }`}
+          >
+            {toast.type === 'error' ? (
+              <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+            )}
+            <p className="text-sm font-medium leading-snug">{toast.message}</p>
+            <button
+              onClick={() => setToast(null)}
+              className="ml-2 text-slate-400 hover:text-white transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* === GLOBAL HEADER BAR (SIAP HOSTING) === */}
+      <header className="sticky top-0 z-40 bg-[#0B1120]/85 backdrop-blur-xl border-b border-slate-800/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            {/* Brand Title */}
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shadow-lg shadow-emerald-500/20 border border-emerald-400/30 shrink-0">
+                <DollarSign className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-amber-200 bg-clip-text text-transparent">
+                    Reels & Shorts AI Studio
+                  </h1>
+                  <a
+                    href="https://sobatkarya.my.id"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-all"
+                  >
+                    by sobatkarya.my.id
+                    <ExternalLink className="w-2.5 h-2.5" />
+                  </a>
+                </div>
+                <p className="text-xs text-slate-400">
+                  9:16 US Finance Production Pipeline •{' '}
+                  <span className="text-amber-400 font-medium">{activeBrand}</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Global Controls: Dynamic Watermark Input & API Key Button */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              {/* Control 1: Dynamic Page Name / Watermark */}
+              <div className="flex items-center bg-[#111827]/90 border border-slate-700/80 focus-within:border-emerald-500/70 rounded-xl px-3 py-1.5 transition-all">
+                <div className="flex flex-col flex-1 min-w-[190px]">
+                  <label
+                    htmlFor="global-watermark"
+                    className="text-[10px] uppercase tracking-wider font-semibold text-emerald-400 flex items-center gap-1"
+                  >
+                    <Layers className="w-3 h-3" />
+                    Page Name / Watermark
+                  </label>
+                  <input
+                    id="global-watermark"
+                    type="text"
+                    value={pageName}
+                    onChange={(e) => setPageName(e.target.value)}
+                    placeholder="The Smart Bucks"
+                    className="bg-transparent text-sm font-semibold text-white placeholder-slate-500 focus:outline-none w-full"
+                  />
+                </div>
+              </div>
+
+              {/* Control 2: API Key Settings Button with Status Indicator */}
+              <button
+                onClick={openKeyModal}
+                className={`flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl font-semibold text-sm border transition-all cursor-pointer ${
+                  apiKey
+                    ? 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/40 text-emerald-300 shadow-lg shadow-emerald-500/5'
+                    : 'bg-red-500/10 hover:bg-red-500/20 border-red-500/40 text-red-300 shadow-lg shadow-red-500/5'
+                }`}
+              >
+                <Key className={`w-4 h-4 ${apiKey ? 'text-emerald-400' : 'text-red-400'}`} />
+                <span className="flex items-center gap-2">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      apiKey ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'
+                    }`}
+                  />
+                  {apiKey ? 'API Key Connected' : 'Set API Key'}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* === API KEY SETTINGS MODAL === */}
+      {showApiModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-[#111827] border border-slate-700/90 rounded-2xl p-6 shadow-2xl relative">
+            <button
+              onClick={() => setShowApiModal(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
+                <Key className="w-5 h-5 text-amber-400" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-white">API Key Settings</h2>
+                <p className="text-xs text-slate-400">BYOK (Bring Your Own Key) — Aman untuk Hosting Publik</p>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-300 leading-relaxed mb-4 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+              API Key Anda disimpan secara lokal di <code className="text-emerald-400">localStorage</code> browser
+              Anda dan tidak pernah dikirim ke server pihak ketiga mana pun selain langsung ke Google Gemini API.
+            </p>
+
+            <div className="mb-4">
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                Google Gemini API Key
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={tempApiKey}
+                  onChange={(e) => setTempApiKey(e.target.value)}
+                  placeholder="AIzaSy..."
+                  className="w-full bg-[#0B1120] border border-slate-700 focus:border-emerald-500 rounded-xl pl-3.5 pr-11 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+                  title={showPassword ? 'Sembunyikan Key' : 'Tampilkan Key'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <div className="mt-2 flex items-center justify-between">
+                <a
+                  href="https://aistudio.google.com/app/apikey"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs text-amber-400 hover:text-amber-300 font-medium transition-colors"
+                >
+                  Dapatkan Gemini API Key gratis di Google AI Studio
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 pt-2">
+              <button
+                onClick={handleSaveKey}
+                className="flex-1 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
+              >
+                Save Key
+              </button>
+              <button
+                onClick={handleClearKey}
+                className="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/40 text-slate-300 border border-slate-700 font-semibold py-2.5 px-4 rounded-xl text-sm transition-all cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+                Clear Key
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* === MAIN 6-MODULE WORKFLOW CONTAINER === */}
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+        {/* MODULE 1: GENERATOR IDE TOPIK REELS (US PERSONAL FINANCE) */}
+        <section className="bg-[#111827]/80 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-6 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  MODUL 1
+                </span>
+                <h2 className="text-lg sm:text-xl font-bold text-white">
+                  Generator Ide Topik Reels (US Personal Finance)
+                </h2>
+              </div>
+              <p className="text-sm text-slate-400">
+                Pilih satu dari 3 ide viral audiens Amerika Serikat atau masukkan topik kustom Anda sendiri.
+              </p>
+            </div>
+
+            <button
+              onClick={handleGenerateIdeas}
+              disabled={isGeneratingIdeas}
+              className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 disabled:opacity-60 text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer shrink-0"
+            >
+              {isGeneratingIdeas ? (
+                <RefreshCw className="w-4 h-4 animate-spin" />
+              ) : (
+                <Sparkles className="w-4 h-4 text-amber-200" />
+              )}
+              {isGeneratingIdeas ? 'Generating Ideas...' : 'Generate 3 Fresh US Finance Ideas'}
+            </button>
+          </div>
+
+          {/* 3 Interactive Idea Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+            {ideas.map((idea, idx) => {
+              const isSelected = selectedTopic === idea.title;
+              return (
+                <div
+                  key={idx}
+                  onClick={() => setSelectedTopic(idea.title)}
+                  className={`group rounded-xl p-4 border transition-all cursor-pointer flex flex-col justify-between ${
+                    isSelected
+                      ? 'bg-emerald-500/10 border-emerald-500 shadow-lg shadow-emerald-500/10'
+                      : 'bg-[#0B1120]/70 border-slate-800 hover:border-slate-600'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                        {idea.tag}
+                      </span>
+                      {isSelected && (
+                        <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Selected
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-bold text-white text-base leading-snug mb-2 group-hover:text-emerald-300 transition-colors">
+                      {idea.title}
+                    </h3>
+                    <p className="text-xs text-slate-300 italic mb-3">"{idea.hook}"</p>
+                  </div>
+                  <div className="pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-400">
+                    <span className="text-slate-500 font-medium">Angle:</span> {idea.angle}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Manual Topic Input */}
+          <div className="bg-[#0B1120]/80 border border-slate-800 rounded-xl p-3.5">
+            <label htmlFor="manual-topic" className="block text-xs font-semibold text-slate-300 mb-1.5">
+              Topik Aktif / Input Manual (Klik kartu di atas atau ketik judul topik Anda sendiri):
+            </label>
+            <input
+              id="manual-topic"
+              type="text"
+              value={selectedTopic}
+              onChange={(e) => setSelectedTopic(e.target.value)}
+              placeholder="Contoh: 3 High-Yield Savings Accounts Paying 4.5% APY in 2026..."
+              className="w-full bg-[#111827] border border-slate-700 focus:border-emerald-500 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none"
+            />
+          </div>
+        </section>
+
+        {/* GRID: MODUL 2 & MODUL 3 */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* MODULE 2: GENERATOR NARASI BAHASA INGGRIS & PILIHAN DURASI (7 Cols) */}
+          <section className="lg:col-span-7 bg-[#111827]/80 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  MODUL 2
+                </span>
+                <h2 className="text-lg sm:text-xl font-bold text-white">
+                  Generator Narasi (American English)
+                </h2>
+              </div>
+              <p className="text-sm text-slate-400 mb-5">
+                Pilih target durasi ideal, generate naskah punchy dengan simbol Dolar ($), dan CTA otomatis untuk{' '}
+                <span className="text-amber-400 font-semibold">{activeBrand}</span>.
+              </p>
+
+              {/* Pilihan Durasi Ideal */}
+              <div className="mb-5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                  1. Pilih Durasi Ideal Video
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {DURATION_OPTIONS.map((opt) => {
+                    const active = selectedDuration.id === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSelectedDuration(opt)}
+                        className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-emerald-500/15 border-emerald-500 text-white shadow-md shadow-emerald-500/10'
+                            : 'bg-[#0B1120]/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1 mb-1">
+                          <span className="font-bold text-sm">{opt.label}</span>
+                          {opt.id === 'medium' && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                              Best
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-400 leading-tight">{opt.sub}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Generate Script Button */}
+              <div className="mb-4">
+                <button
+                  onClick={handleGenerateScript}
+                  disabled={isGeneratingScript}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 disabled:opacity-60 text-white font-semibold py-3 px-5 rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
+                >
+                  {isGeneratingScript ? (
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Wand2 className="w-4 h-4 text-amber-200" />
+                  )}
+                  {isGeneratingScript
+                    ? 'Writing High-Retention US Finance Script...'
+                    : `Generate Script (${selectedDuration.label})`}
+                </button>
+              </div>
+
+              {/* Editable Script Textarea */}
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label htmlFor="script-editor" className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                    Naskah Voice-Over (Dapat diedit manual sebelum TTS):
+                  </label>
+                  <div className="flex items-center gap-3 text-xs">
+                    <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">
+                      {wordCount} words
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> ~{estimatedSeconds}s est. read
+                    </span>
+                  </div>
+                </div>
+                <textarea
+                  id="script-editor"
+                  rows={9}
+                  value={scriptText}
+                  onChange={(e) => setScriptText(e.target.value)}
+                  placeholder={`[HOOK]\nYour punchy opening hook will appear here...\n\n[VALUE/BODY]\nClear, actionable US financial breakdown with $ figures...\n\n[CTA]\nDrop a comment below with your thoughts, and follow ${activeBrand} for daily money tips.`}
+                  className="w-full bg-[#0B1120] border border-slate-700 focus:border-emerald-500 rounded-xl p-4 text-sm text-slate-100 leading-relaxed placeholder-slate-600 focus:outline-none font-mono"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* MODULE 3 & MODULE 4 COLUMN (5 Cols) */}
+          <div className="lg:col-span-5 space-y-8 flex flex-col justify-between">
+            {/* MODULE 3: GEMINI TTS AUDIO GENERATOR */}
+            <section className="bg-[#111827]/80 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-6 shadow-xl">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                  MODUL 3
+                </span>
+                <h2 className="text-lg font-bold text-white">Gemini TTS Voice-Over</h2>
+              </div>
+              <p className="text-xs text-slate-400 mb-5">
+                Konversi naskah menjadi suara aksen Amerika natural dan render ke file <code className="text-emerald-400">.wav</code> siap pakai.
+              </p>
+
+              {/* Voice Preset Dropdown */}
+              <div className="mb-4">
+                <label htmlFor="voice-select" className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                  <Sliders className="w-3.5 h-3.5 text-amber-400" />
+                  Pilihan Suara (US Accent Voice Preset):
+                </label>
+                <select
+                  id="voice-select"
+                  value={selectedVoice}
+                  onChange={(e) => setSelectedVoice(e.target.value)}
+                  className="w-full bg-[#0B1120] border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none cursor-pointer"
+                >
+                  {VOICE_PRESETS.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Generate TTS Button */}
+              <button
+                onClick={handleGenerateAudio}
+                disabled={isGeneratingAudio}
+                className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-60 text-slate-950 font-bold py-3 px-5 rounded-xl text-sm shadow-lg shadow-amber-500/20 transition-all cursor-pointer mb-4"
+              >
+                {isGeneratingAudio ? (
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Volume2 className="w-4 h-4" />
+                )}
+                {isGeneratingAudio ? 'Synthesizing US Voice-Over...' : 'Generate Voice-Over Audio'}
+              </button>
+
+              {/* HTML5 Audio Player */}
+              <div className="bg-[#0B1120] border border-slate-800 rounded-xl p-4">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                  <span className="flex items-center gap-1.5 font-medium text-slate-300">
+                    <Play className="w-3.5 h-3.5 text-emerald-400" />
+                    Preview Audio (.WAV 24kHz PCM)
+                  </span>
+                  {audioUrl && (
+                    <span className="text-emerald-400 font-semibold">Ready</span>
+                  )}
+                </div>
+                {audioUrl ? (
+                  <audio controls src={audioUrl} className="w-full h-10 rounded-lg" />
+                ) : (
+                  <div className="h-10 rounded-lg bg-slate-900/80 border border-dashed border-slate-800 flex items-center justify-center text-xs text-slate-500">
+                    Audio player akan muncul setelah voice-over dibuat
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* MODULE 4: ONE-CLICK BUNDLE DOWNLOAD (.MD & .WAV) */}
+            <section className="bg-[#111827]/80 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-6 shadow-xl">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  MODUL 4
+                </span>
+                <h2 className="text-lg font-bold text-white">One-Click Bundle Download</h2>
+              </div>
+              <p className="text-xs text-slate-400 mb-4">
+                Format nama file otomatis:{' '}
+                <code className="text-amber-300 break-all">{getBaseFilename()}.md / .wav</code>
+              </p>
+
+              <button
+                onClick={handleDownloadBundle}
+                className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer mb-3"
+              >
+                <Download className="w-4 h-4" />
+                Download Script (.md) & Audio (.wav)
+              </button>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  onClick={handleDownloadMdOnly}
+                  className="inline-flex items-center justify-center gap-1.5 bg-[#0B1120] hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium py-2 px-3 rounded-xl text-xs transition-all cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                  Unduh .md Saja
+                </button>
+                <button
+                  onClick={handleDownloadWavOnly}
+                  className="inline-flex items-center justify-center gap-1.5 bg-[#0B1120] hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium py-2 px-3 rounded-xl text-xs transition-all cursor-pointer"
+                >
+                  <Volume2 className="w-3.5 h-3.5 text-amber-400" />
+                  Unduh .wav Saja
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        {/* MODULE 5: BUAT VIDEO REMOTION DI CLAUDE AI */}
+        <section className="bg-gradient-to-r from-[#111827] via-[#111827] to-emerald-950/30 backdrop-blur-xl border border-emerald-500/30 rounded-2xl p-6 shadow-xl">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-1.5 max-w-3xl">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  MODUL 5
+                </span>
+                <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                  <Video className="w-5 h-5 text-emerald-400" />
+                  Buat Video Vertikal Remotion (1080x1920, 30fps) di Claude AI
+                </h2>
+              </div>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Otomatis menyalin prompt teknis lengkap ke clipboard—mencakup animasi{' '}
+                <span className="text-emerald-400 font-medium">kinetic typography</span>, grafik keuangan hijau
+                zamrud/emas, watermark dinamis bertuliskan{' '}
+                <span className="text-amber-400 font-semibold">"{activeBrand}"</span>, serta sinkronisasi durasi
+                naskah Anda—lalu membuka <span className="underline decoration-slate-500">claude.ai/new</span>.
+              </p>
+            </div>
+
+            <button
+              onClick={handlePrepareRemotionClaude}
+              className="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-amber-500 via-amber-400 to-emerald-400 hover:brightness-110 text-slate-950 font-bold px-6 py-3.5 rounded-xl text-sm shadow-xl shadow-amber-500/15 transition-all cursor-pointer shrink-0"
+            >
+              <Code2 className="w-5 h-5" />
+              Prepare & Open in Claude.ai
+              <ExternalLink className="w-4 h-4" />
+            </button>
+          </div>
+        </section>
+
+        {/* MODULE 6: GENERATOR METADATA FACEBOOK REELS & YOUTUBE SHORTS */}
+        <section className="bg-[#111827]/80 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-6 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  MODUL 6
+                </span>
+                <h2 className="text-lg sm:text-xl font-bold text-white">
+                  Generator Metadata Facebook Reels & YouTube Shorts
+                </h2>
+              </div>
+              <p className="text-sm text-slate-400">
+                Optimasi algoritma distribusi US untuk <span className="text-amber-400 font-semibold">{activeBrand}</span> dalam sekali klik.
+              </p>
+            </div>
+
+            <button
+              onClick={handleGenerateSocialKit}
+              disabled={isGeneratingSocial}
+              className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 disabled:opacity-60 text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer shrink-0"
+            >
+              {isGeneratingSocial ? (
+                <RefreshCw className="w-4 h-4 animate-spin" />
+              ) : (
+                <Share2 className="w-4 h-4 text-amber-200" />
+              )}
+              {isGeneratingSocial ? 'Generating Metadata...' : 'Generate Social Media Kit'}
+            </button>
+          </div>
+
+          {socialKit ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Card 1: Facebook Reels */}
+              <div className="bg-[#0B1120]/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-800">
+                    <div className="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center">
+                      <Facebook className="w-4 h-4 text-blue-400" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-white text-base">Facebook Reels</h3>
+                      <p className="text-[11px] text-slate-400">Hook Caption & US Finance Hashtags</p>
+                    </div>
+                  </div>
+
+                  {/* FB Caption */}
+                  <div className="mb-4">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs font-semibold text-slate-300">Caption</span>
+                      <button
+                        onClick={() =>
+                          handleCopyText(socialKit.facebook.caption, 'fb_caption', 'Facebook Caption')
+                        }
+                        className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 hover:border-emerald-500/40 transition-all cursor-pointer"
+                      >
+                        {copiedKey === 'fb_caption' ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        Copy Caption
+                      </button>
+                    </div>
+                    <div className="bg-[#111827] border border-slate-800 rounded-xl p-3.5 text-sm text-slate-200 whitespace-pre-line leading-relaxed">
+                      {socialKit.facebook.caption}
+                    </div>
+                  </div>
+
+                  {/* FB Hashtags */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs font-semibold text-slate-300 flex items-center gap-1">
+                        <Hash className="w-3.5 h-3.5 text-amber-400" />
+                        Hashtags (8–10 US Niche)
+                      </span>
+                      <button
+                        onClick={() =>
+                          handleCopyText(socialKit.facebook.hashtags, 'fb_tags', 'Facebook Hashtags')
+                        }
+                        className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 hover:border-emerald-500/40 transition-all cursor-pointer"
+                      >
+                        {copiedKey === 'fb_tags' ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        Copy Hashtags
+                      </button>
+                    </div>
+                    <div className="bg-[#111827] border border-slate-800 rounded-xl p-3 text-xs text-emerald-400 font-medium leading-relaxed">
+                      {socialKit.facebook.hashtags}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: YouTube Shorts */}
+              <div className="bg-[#0B1120]/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-800">
+                    <div className="w-8 h-8 rounded-lg bg-red-500/15 border border-red-500/30 flex items-center justify-center">
+                      <Youtube className="w-4 h-4 text-red-400" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-white text-base">YouTube Shorts</h3>
+                      <p className="text-[11px] text-slate-400">SEO Title, Description & Studio Tags</p>
+                    </div>
+                  </div>
+
+                  {/* YT Title */}
+                  <div className="mb-4">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs font-semibold text-slate-300">
+                        Judul Video ({socialKit.youtube.title.length}/60 chars)
+                      </span>
+                      <button
+                        onClick={() =>
+                          handleCopyText(socialKit.youtube.title, 'yt_title', 'YouTube Title')
+                        }
+                        className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-500/40 transition-all cursor-pointer"
+                      >
+                        {copiedKey === 'yt_title' ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        Copy YT Title
+                      </button>
+                    </div>
+                    <div className="bg-[#111827] border border-slate-800 rounded-xl p-3 text-sm font-semibold text-white">
+                      {socialKit.youtube.title}
+                    </div>
+                  </div>
+
+                  {/* YT Description */}
+                  <div className="mb-4">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs font-semibold text-slate-300">Deskripsi Video</span>
+                      <button
+                        onClick={() =>
+                          handleCopyText(
+                            socialKit.youtube.description,
+                            'yt_desc',
+                            'YouTube Description'
+                          )
+                        }
+                        className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-500/40 transition-all cursor-pointer"
+                      >
+                        {copiedKey === 'yt_desc' ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        Copy YT Description
+                      </button>
+                    </div>
+                    <div className="bg-[#111827] border border-slate-800 rounded-xl p-3 text-xs text-slate-200 whitespace-pre-line leading-relaxed">
+                      {socialKit.youtube.description}
+                    </div>
+                  </div>
+
+                  {/* YT Tags */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs font-semibold text-slate-300">
+                        Tags (Siap Tempel YouTube Studio)
+                      </span>
+                      <button
+                        onClick={() =>
+                          handleCopyText(socialKit.youtube.tags, 'yt_tags', 'YouTube Tags')
+                        }
+                        className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-500/40 transition-all cursor-pointer"
+                      >
+                        {copiedKey === 'yt_tags' ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        Copy YT Tags
+                      </button>
+                    </div>
+                    <div className="bg-[#111827] border border-slate-800 rounded-xl p-3 text-xs text-slate-400 font-mono leading-relaxed">
+                      {socialKit.youtube.tags}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="bg-[#0B1120]/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center">
+              <p className="text-sm text-slate-400">
+                Klik tombol <span className="text-emerald-400 font-semibold">"Generate Social Media Kit"</span> di
+                atas untuk membuat Caption, Hashtags Facebook Reels, serta Judul, Deskripsi, dan Tags YouTube
+                Shorts untuk <span className="text-amber-400 font-semibold">{activeBrand}</span>.
+              </p>
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* === FOOTER (SOBATKARYA ECOSYSTEM) === */}
+      <footer className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+        <p>
+          <span className="font-semibold text-slate-200">Reels & Shorts AI Studio</span> — Bagian dari ekosistem kreatif{' '}
+          <a
+            href="https://sobatkarya.my.id"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-emerald-400 hover:text-emerald-300 font-semibold underline decoration-emerald-500/40 underline-offset-4 inline-flex items-center gap-1 transition-colors"
+          >
+            sobatkarya.my.id
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </p>
+        <a
+          href="https://sobatkarya.my.id"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111827] hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition-all"
+        >
+          Kunjungi sobatkarya.my.id
+          <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
+        </a>
+      </footer>
+    </div>
+  );
+}
