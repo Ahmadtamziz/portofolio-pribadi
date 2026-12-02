@@ -1,137 +1,182 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Faceless AI Studio - Automated Video Production Suite</title>
-  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FacelessAI" />
+  <title>Faceless AI Studio — Automated Content Hub</title>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- React & ReactDOM UMD -->
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- React & ReactDOM -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  
-  <!-- Babel Standalone for JSX in Browser -->
-  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Babel Standalone -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-  <!-- PWA Theme & Viewport Config -->
-  <meta name="theme-color" content="#0b0f19">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link id="pwa-manifest" rel="manifest" href="">
-  
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       background-color: #0b0f19;
       color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f1523;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7c3aed;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.3s ease-out forwards;
     }
   </style>
 </head>
-<body class="bg-[#0b0f19] text-slate-100 min-h-screen">
+<body>
   <div id="root"></div>
 
   <script type="text/babel">
     const { useState, useEffect } = React;
 
-    // Inline SVG Icon Components
-    const SparklesIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-    );
-    const SmartphoneIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01"/></svg>
-    );
-    const KeyIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-    );
-    const CoffeeIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3m4-3v3m4-3v3"/></svg>
-    );
-    const GlobeIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path strokeLinecap="round" strokeLinejoin="round" d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
-    );
-    const SettingsIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
-    );
-    const WandIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 4V2m0 2v2m0-2h2m-2 0H13m9 9h-2m2 0h2m-2 0v-2m0 2v2M3 21l9-9m0 0l-3-3m3 3l3 3"/></svg>
-    );
-    const ClapperboardIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 19.5v-15A2.5 2.5 0 016.5 2H20v20H6.5a2.5 2.5 0 01-2.5-2.5zM4 9h16M8 5v4m8-4v4"/></svg>
-    );
-    const FileTextIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-    );
-    const ImageIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path strokeLinecap="round" strokeLinejoin="round" d="m21 15-3.086-3.086a2 2 0 00-2.828 0L6 21"/></svg>
-    );
-    const VideoIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="m15 10 4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-    );
-    const TagIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-    );
-    const RefreshCwIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-    );
-    const CheckIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>
-    );
-    const CopyIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect width="13" height="13" x="9" y="9" rx="2" ry="2"/><path strokeLinecap="round" strokeLinejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-    );
-    const ArrowRightIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-    );
-    const XIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-    );
-    const SaveIcon = ({ className = "w-5 h-5" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-    );
-    const ExternalLinkIcon = ({ className = "w-4 h-4" }) => (
-      <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3"/></svg>
-    );
+    // Pure Inline SVG Icons
+    const Icon = ({ name, className = "w-4 h-4" }) => {
+      const icons = {
+        sparkles: <><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></>,
+        smartphone: <><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></>,
+        key: <><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></>,
+        x: <><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>,
+        external: <><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></>,
+        check: <polyline points="20 6 9 17 4 12"/>,
+        save: <><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></>,
+        wand: <><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8 19 13"/><path d="M15 9h0"/><path d="M17.8 6.2 19 5"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/></>,
+        clapperboard: <><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></>,
+        settings: <><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></>,
+        refresh: <><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></>,
+        filetext: <><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></>,
+        copy: <><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></>,
+        arrowright: <><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></>,
+        image: <><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></>,
+        video: <><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></>,
+        heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>,
+        coffee: <><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></>,
+        tag: <><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></>,
+        lightbulb: <><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></>
+      };
+      return (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          {icons[name] || null}
+        </svg>
+      );
+    };
+
+    const CHANNEL_TOPIC_IDEAS = [
+      { category: "Atur Gaji & 50/30/20", title: "Cara Atur Gaji UMR Biar Tetap Sisa Banyak Pakai Rumus Anggaran 50/30/20" },
+      { category: "Dana Darurat & Bebas Utang", title: "Urutan Melunasi Utang Pinjol & Paylater Sambil Kumpulkan Dana Darurat dari Nol" },
+      { category: "Investasi Pemula", title: "Investasi Pemula Modal 100 Ribu: Pilih Reksadana, Emas, Saham, atau Obligasi?" },
+      { category: "Bedah Angka Usaha", title: "Bedah Angka Usaha Kecil Modal 3 Juta: Berapa Balik Modal dan Untung Bersihnya?" },
+      { category: "Ide Usaha Anti Krisis", title: "5 Ide Usaha Anti Krisis untuk Pekerja Muda yang Bisa Jalan Sambil Ngantor" },
+      { category: "Investasi Pemula", title: "Simulasi Nabung Emas vs Reksadana Pasar Uang Selama 3 Tahun untuk Gaji Pemula" },
+      { category: "Atur Gaji & 50/30/20", title: "Jebakan Gaya Hidup Pekerja Muda yang Bikin Gaji Habis Sebelum Tanggal 15" },
+      { category: "Dana Darurat & Bebas Utang", title: "Berapa Idealnya Dana Darurat untuk Pekerja Lajang & Cara Cepat Mengumpulkannya?" }
+    ];
 
     const STYLE_PRESETS = [
       {
-        id: "storytime_white_head",
-        name: "2D Storytime - Minimalist White Head (iCerita Style)",
-        characterLock: "a minimalist cartoon character with a round pure white head, simple dot eyes, wearing a casual hoodie and pants",
-        styleSuffix: "2D storytime animation style, clean black outlines, warm pastel color palette, cozy lofi comic aesthetic"
-      },
-      {
-        id: "storytime_npc_interaction",
-        name: "2D Storytime - Classic Webtoon (Interaksi Karakter & NPC)",
-        characterLock: "a minimalist cartoon character with a round pure white head and dot eyes, interacting with local shopkeeper or characters",
-        styleSuffix: "2D storytime animation style, detailed 2D illustrated background, clean line art, warm earthy pastel colors, cozy lofi webcomic aesthetic"
-      },
-      {
         id: "modern_webtoon_edu",
-        name: "Modern Webtoon - Edu-Business (Karakter Manusia + Whiteboard)",
-        characterLock: "a young Indonesian male character with black hair and glasses wearing a casual t-shirt, expressive educational style",
+        name: "Modern Webtoon - Edu-Business (Karakter Manusia + Visual)",
+        styleNameEn: "Modern Webtoon Edu-Business",
+        characterLock: "a young Indonesian male character with black hair and glasses wearing a neat casual dark green shirt, expressive educational style",
         styleSuffix: "Modern 2D webtoon art style, warm lighting, clean line art, educational comic book aesthetic"
       },
       {
+        id: "storytime_white_head",
+        name: "2D Storytime - Minimalist White Head (iCerita Style)",
+        styleNameEn: "2D Storytime Minimalist",
+        characterLock: "a minimalist cartoon character with a round pure white head, simple dot eyes, wearing a casual dark hoodie and pants",
+        styleSuffix: "2D storytime animation style, detailed hand-drawn background with clean black outlines, warm pastel color palette, cozy lofi comic aesthetic"
+      },
+      {
+        id: "3d_animated_explainer",
+        name: "3D Animated Explainer (Pixar-Like Studio)",
+        styleNameEn: "3D Animated Explainer",
+        characterLock: "a friendly stylized 3D Indonesian young creator character wearing smart casual attire and glasses",
+        styleSuffix: "stylized Pixar-like 3D render, soft studio lighting, bright clean modern background, vibrant depth of field"
+      },
+      {
         id: "historical_explainer",
-        name: "Historical / Science Explainer (Dokumenter & Sejarah Kuno)",
-        characterLock: "a simple cartoon character with a round white head and dot eyes pointing at ancient objects or historical timelines",
-        styleSuffix: "Minimalist historical educational 2D animation style, sepia tone parchment background, historical documentary aesthetic, clean black line art"
+        name: "Historical / Science Explainer (Dokumenter & Sejarah)",
+        styleNameEn: "Historical Educational 2D",
+        characterLock: "a simple cartoon character with a round white head and dot eyes pointing at historical artifacts",
+        styleSuffix: "Minimalist historical educational 2D animation style, sepia tone parchment texture, historical documentary aesthetic, clean black line art"
       }
     ];
 
     function App() {
+      // QRIS Splash Popup State (10 seconds auto-close)
+      const [showQrisModal, setShowQrisModal] = useState(true);
+      const [qrisCountdown, setQrisCountdown] = useState(10);
+
+      useEffect(() => {
+        if (!showQrisModal) return;
+        if (qrisCountdown <= 0) {
+          setShowQrisModal(false);
+          return;
+        }
+        const timer = setInterval(() => {
+          setQrisCountdown((prev) => prev - 1);
+        }, 1000);
+        return () => clearInterval(timer);
+      }, [showQrisModal, qrisCountdown]);
+
+      const openQrisManual = () => {
+        setQrisCountdown(10);
+        setShowQrisModal(true);
+      };
+
+      // Tab State ("narration" | "prompts" | "seo")
       const [activeTab, setActiveTab] = useState('narration');
+
+      // API Modal & Keys
       const [showApiModal, setShowApiModal] = useState(false);
       const [claudeApiKey, setClaudeApiKey] = useState('');
       const [geminiApiKey, setGeminiApiKey] = useState('');
       const [saveKeyStatus, setSaveKeyStatus] = useState(false);
-      const [installPrompt, setInstallPrompt] = useState(null);
+      const [selectedGeminiModel, setSelectedGeminiModel] = useState('gemini-2.5-flash');
 
-      const [showQrisModal, setShowQrisModal] = useState(true);
-      const [qrisTimer, setQrisTimer] = useState(10);
+      // PWA Install Prompt
+      const [installPrompt, setInstallPrompt] = useState(null);
+      const [toastMsg, setToastMsg] = useState('');
+
+      const triggerToast = (msg) => {
+        setToastMsg(msg);
+        setTimeout(() => setToastMsg(''), 3500);
+      };
 
       useEffect(() => {
         try {
@@ -139,230 +184,97 @@
           const savedGemini = localStorage.getItem('faceless_gemini_key');
           if (savedClaude) setClaudeApiKey(savedClaude);
           if (savedGemini) setGeminiApiKey(savedGemini);
+        } catch (e) {}
 
-          const manifestData = {
-            name: "Faceless AI Studio",
-            short_name: "FacelessAI",
-            start_url: "./index.html",
-            display: "standalone",
-            background_color: "#0b0f19",
-            theme_color: "#0b0f19",
-            icons: [
-              { src: "https://placehold.co/192x192/7c3aed/ffffff?text=FAI", sizes: "192x192", type: "image/png" },
-              { src: "https://placehold.co/512x512/7c3aed/ffffff?text=FAI", sizes: "512x512", type: "image/png" }
-            ]
-          };
-          const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
-          const manifestEl = document.getElementById('pwa-manifest');
-          if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
-
-          if ('serviceWorker' in navigator) {
-            const swCode = `self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });`;
-            const swBlob = new Blob([swCode], { type: 'text/javascript' });
-            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-          }
-
-          window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            setInstallPrompt(e);
-          });
-        } catch (err) {}
+        const handleBeforeInstall = (e) => {
+          e.preventDefault();
+          setInstallPrompt(e);
+        };
+        window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+        return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
       }, []);
-
-      useEffect(() => {
-        if (!showQrisModal) return;
-        const interval = setInterval(() => {
-          setQrisTimer((prev) => {
-            if (prev <= 1) {
-              clearInterval(interval);
-              setShowQrisModal(false);
-              return 0;
-            }
-            return prev - 1;
-          });
-        }, 1000);
-        return () => clearInterval(interval);
-      }, [showQrisModal]);
 
       const handleInstallPWA = async () => {
         if (!installPrompt) {
-          alert("PWA siap diinstal! Di browser HP Anda (Chrome/Edge), ketuk menu titik tiga di kanan atas lalu pilih 'Tambahkan ke Layar Utama' / 'Install App'.");
+          triggerToast("Gunakan menu titik tiga browser lalu pilih 'Tambahkan ke Layar Utama' untuk install PWA.");
           return;
         }
-        try {
-          installPrompt.prompt();
-          const { outcome } = await installPrompt.userChoice;
-          if (outcome === 'accepted') setInstallPrompt(null);
-        } catch (e) {}
+        installPrompt.prompt();
+        const { outcome } = await installPrompt.userChoice;
+        if (outcome === 'accepted') setInstallPrompt(null);
       };
 
       const handleSaveKeys = () => {
         try {
           localStorage.setItem('faceless_claude_key', claudeApiKey);
           localStorage.setItem('faceless_gemini_key', geminiApiKey);
-          setSaveKeyStatus(true);
-          setTimeout(() => {
-            setSaveKeyStatus(false);
-            setShowApiModal(false);
-          }, 1200);
         } catch (e) {}
+        setSaveKeyStatus(true);
+        setTimeout(() => {
+          setSaveKeyStatus(false);
+          setShowApiModal(false);
+        }, 1200);
       };
 
-      const [geminiModels] = useState([
-        { id: 'gemini-3.5-flash', name: 'Gemini 3.5 Flash (Recommended)' },
-        { id: 'gemini-pro', name: 'Gemini Pro 1.5' },
-        { id: 'gemini-flash-lite', name: 'Gemini Flash Lite' }
-      ]);
-      const [selectedGeminiModel, setSelectedGeminiModel] = useState('gemini-3.5-flash');
+      // Topic Idea Generator State
+      const [selectedNicheFilter, setSelectedNicheFilter] = useState('Semua Pilar');
+      const [suggestedTopics, setSuggestedTopics] = useState(CHANNEL_TOPIC_IDEAS.slice(0, 4));
+      const [isGeneratingTopics, setIsGeneratingTopics] = useState(false);
 
-      const [videoTopic, setVideoTopic] = useState('Kisah Sukses Anak Muda Mengubah Hidup Lewat AI di 2026');
+      const handleGenerateTopicIdeas = async () => {
+        setIsGeneratingTopics(true);
+        try {
+          if (!geminiApiKey) {
+            setTimeout(() => {
+              const filtered = selectedNicheFilter === 'Semua Pilar'
+                ? CHANNEL_TOPIC_IDEAS
+                : CHANNEL_TOPIC_IDEAS.filter(i => i.category === selectedNicheFilter);
+              const pool = filtered.length > 0 ? filtered : CHANNEL_TOPIC_IDEAS;
+              const shuffled = [...pool].sort(() => 0.5 - Math.random()).slice(0, 4);
+              setSuggestedTopics(shuffled);
+              setIsGeneratingTopics(false);
+            }, 500);
+            return;
+          }
+
+          const prompt = `Kamu adalah ahli strategi konten YouTube untuk channel bernama "Ruang Inves" yang fokus ke audiens pekerja muda pemula.
+Topik utama channel "Ruang Inves": cara atur gaji biar sisa, dana darurat, anggaran 50/30/20, cara bebas utang, investasi pemula (reksadana, emas, saham, obligasi), bedah angka usaha kecil, dan ide usaha anti krisis.
+Fokus kategori saat ini: ${selectedNicheFilter}.
+Buatkan 4 ide judul video YouTube "Ruang Inves" yang sangat relatable bagi pekerja muda pemula, memancing rasa penasaran (high CTR), praktis, dan edukatif.
+Kembalikan HANYA format JSON array valid berisi 4 objek: [{"category": "Nama Pilar", "title": "Judul Video"}]`;
+
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedGeminiModel}:generateContent?key=${geminiApiKey}`;
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+          const parsed = JSON.parse(cleaned);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setSuggestedTopics(parsed.slice(0, 4));
+          }
+        } catch (err) {
+          triggerToast("Menggunakan ide topik bawaan Ruang Inves.");
+        } finally {
+          setIsGeneratingTopics(false);
+        }
+      };
+
+      // Narration State (Up to 10 minutes)
+      const [videoTopic, setVideoTopic] = useState('Cara Atur Gaji UMR Biar Tetap Sisa Banyak Pakai Rumus Anggaran 50/30/20');
       const [videoDuration, setVideoDuration] = useState(1);
       const [videoAspectRatio, setVideoAspectRatio] = useState('9:16');
       const [selectedStylePreset, setSelectedStylePreset] = useState(STYLE_PRESETS[0].id);
-
       const [isGeneratingScript, setIsGeneratingScript] = useState(false);
       const [fullNarration, setFullNarration] = useState(
-        `Tahukah kamu? Rahasia terbesar di balik jutaan penonton video faceless bukanlah keberuntungan, melainkan teknik hook emosional di 3 detik pertama. Banyak kreator pemula mengira butuh modal besar dan peralatan mahal. Padahal kuncinya ada pada strategi AI automation yang konsisten. Mulai hari ini, terapkan sistem ini dan buktikan sendiri bagaimana kontenmu bekerja otomatis 24 jam non-stop menghasilkan cuan konsisten!`
+        `Pernah nggak sih kamu merasa baru gajian seminggu... tapi saldo rekening sudah menipis lagi? Ambil contoh kisah Budi, seorang pekerja muda pemula dengan gaji empat juta rupiah per bulan. Awalnya, Budi selalu pusing bayar cicilan utang dan belum punya dana darurat sama sekali! Masalahnya bukan karena gajinya kurang besar, tapi karena uangnya tercampur tanpa pos yang jelas. Akhirnya, Budi menerapkan rumus anggaran lima puluh, tiga puluh, dua puluh. Lima puluh persen untuk kebutuhan pokok, tiga puluh persen untuk melunasi utang dan keinginan terukur, serta dua puluh persen langsung diamankan ke dana darurat dan investasi pemula seperti reksadana pasar uang serta emas. Dalam satu tahun, utang Budi lunas dan tabungannya terus bertumbuh! Kalau kamu mau belajar lebih banyak strategi atur gaji dan investasi praktis bareng Ruang Inves, jangan lupa klik tombol subscribe sekarang juga biar nggak ketinggalan video berikutnya!`
       );
       const [copyNarrationStatus, setCopyNarrationStatus] = useState(false);
 
-      // SEO Caption & Metadata State
-      const [isGeneratingCaption, setIsGeneratingCaption] = useState(false);
-      const [reelsCaption, setReelsCaption] = useState("90% pemula rugi di pasar saham karena 1 kesalahan sepele ini! Tonton sampai habis biar gak salah langkah. \n\n#TradingSaham #BelajarTrading #TipsKeuangan #InvestasiPemula #CuanOnline");
-      const [ytTitle, setYtTitle] = useState("Rahasia Trading Saham Pemula Anti Rugi 2026 (Strategi Cuan Konsisten)");
-      const [ytDesc, setYtDesc] = useState("Pelajari rahasia sukses trader profesional mengatur risiko dan psikologi pasar dalam video edukatif ini. Jangan lupa like dan subscribe untuk tips harian!");
-      const [ytTags, setYtTags] = useState("trading saham, belajar trading pemula, tips investasi, rahasia cuan, analisis saham, psikologi trading");
-      const [thumbnailPrompt, setThumbnailPrompt] = useState("Cinematic high-contrast professional YouTube thumbnail, dramatic lighting, sharp focus, 8k resolution, aspect ratio 16:9");
-
-      const [copyReelsStatus, setCopyReelsStatus] = useState(false);
-      const [copyYtTitleStatus, setCopyYtTitleStatus] = useState(false);
-      const [copyYtDescStatus, setCopyYtDescStatus] = useState(false);
-      const [copyYtTagsStatus, setCopyYtTagsStatus] = useState(false);
-      const [copyThumbStatus, setCopyThumbStatus] = useState(false);
-
-      const handleSafeCopy = (text, setStatusFn) => {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => {
-              setStatusFn(true);
-              setTimeout(() => setStatusFn(false), 2000);
-            }).catch(() => fallbackCopy(text, setStatusFn));
-          } else {
-            fallbackCopy(text, setStatusFn);
-          }
-        } catch (e) {
-          fallbackCopy(text, setStatusFn);
-        }
-      };
-
-      const fallbackCopy = (text, setStatusFn) => {
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          ta.style.position = "fixed";
-          ta.style.top = "0";
-          ta.style.left = "0";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          setStatusFn(true);
-          setTimeout(() => setStatusFn(false), 2000);
-        } catch (err) {}
-      };
-
-      const handleGenerateNarration = async () => {
-        setIsGeneratingScript(true);
-        try {
-          const targetWords = Math.round(videoDuration * 130);
-          if (!geminiApiKey) {
-            setTimeout(() => {
-              setFullNarration(`Tahukah kamu? Rahasia terbesar di balik jutaan penonton video faceless adalah hook emosional di 3 detik pertama... ${videoTopic}. Menggunakan pendekatan visual yang dipilih, audiens akan terpaku dari detik pertama hingga akhir video! Mulai hari ini, terapkan sistem otomasi ini.`);
-              setIsGeneratingScript(false);
-            }, 800);
-            return;
-          }
-
-          const systemPrompt = `You are an expert viral scriptwriter skilled in the @narasi-vo method. Output PURE NARRATION TEXT ONLY. Do NOT include markdown headers, no section brackets like [HOOK], no parenthetical directions. Use natural punctuation (periods, commas, ellipses ..., exclamation marks !) for emotional pacing so it is ready for TTS. Target ~${targetWords} words for a ${videoDuration}-minute video.`;
-          const userPrompt = `Topik video: "${videoTopic}". Buatkan naskah narasinya saja secara murni dan bersih.`;
-
-          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedGeminiModel}:generateContent?key=${geminiApiKey}`;
-          const res = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: userPrompt }] }], systemInstruction: { parts: [{ text: systemPrompt }] } })
-          });
-          const data = await res.json();
-          const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (txt) setFullNarration(txt.trim());
-          else setFullNarration("Gagal mendapatkan respons Gemini. Periksa API Key Anda.");
-        } catch (err) {
-          setFullNarration("Error: " + err.message);
-        } finally {
-          setIsGeneratingScript(false);
-        }
-      };
-
-      // Generate SEO Captions & Thumbnail Prompt (Strict JSON Output for clean parsing)
-      const handleGenerateSeoAndCaption = async () => {
-        setIsGeneratingCaption(true);
-        try {
-          if (!geminiApiKey) {
-            setTimeout(() => {
-              setReelsCaption(`Wajib tahu sebelum terlambat! ${videoTopic}. Simpan video ini dan rasakan perubahannya!\n\n#Viral2026 #KontenKreator #FacelessStudio #TipsSukses #Trending`);
-              setYtTitle(`Rahasia Terbesar ${videoTopic} (Wajib Tahu!)`);
-              setYtDesc(`Pelajari strategi lengkap mengenai ${videoTopic} secara mendalam. Video ini dirancang khusus untuk memberikan insight bernilai tinggi bagi Anda yang ingin berkembang pesat.\n\nTimestamps:\n0:00 Pendahuluan\n1:30 Inti Pembahasan\n3:45 Kesimpulan & Aksi\n\nJangan lupa Like, Comment, & Subscribe!`);
-              setYtTags(`kreator indonesia, tips viral, ${videoTopic.toLowerCase()}, edukasi modern, strategi sukses 2026, panduan lengkap`);
-              setThumbnailPrompt(`Cinematic high-impact YouTube thumbnail, dramatic studio lighting, ultra-detailed subject representing "${videoTopic}", bold glowing focal point, professional color grading, 8k resolution, 16:9 aspect ratio`);
-              setIsGeneratingCaption(false);
-            }, 800);
-            return;
-          }
-
-          const promptText = `Berdasarkan topik video: "${videoTopic}" dan naskah narasi: "${fullNarration.substring(0, 400)}...", hasilkan output HANYA dalam format JSON valid tanpa teks pembuka atau penutup markdown (tanpa backticks json jika memungkinkan, atau format JSON bersih), dengan struktur keys persis berikut:
-{
-  "reels_caption": "Caption Instagram Reels/TikTok yang memancing interaksi dan rasa penasaran, diakhiri tepat 5 hashtag relevan dan viral.",
-  "yt_title": "Judul YouTube SEO yang menarik, ber-CTR tinggi, maksimal 100 karakter.",
-  "yt_desc": "Deskripsi YouTube SEO profesional lengkap dengan struktur paragraf, pemanggilan keyword relevan, timestamp placeholder, dan ajakan subscribe (panjang hingga 1000 kata / 5000 karakter).",
-  "yt_tags": "Kumpulan tag keyword YouTube dipisah koma yang sangat relevan, total di bawah 500 karakter.",
-  "thumbnail_prompt": "Prompt gambar thumbnail YouTube yang sangat detail, profesional, sinematik, dengan subjek yang mencolok dan instruksi pencahayaan studio, siap dipakai untuk ChatGPT atau Google Flow."
-}`;
-
-          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedGeminiModel}:generateContent?key=${geminiApiKey}`;
-          const res = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: promptText }] }] })
-          });
-          const data = await res.json();
-          let rawTxt = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          
-          // Clean markdown json ticks if present
-          rawTxt = rawTxt.replace(/```json/g, '').replace(/```/g, '').trim();
-          
-          const parsed = JSON.parse(rawTxt);
-          if (parsed) {
-            if (parsed.reels_caption) setReelsCaption(parsed.reels_caption);
-            if (parsed.yt_title) setYtTitle(parsed.yt_title.substring(0, 100));
-            if (parsed.yt_desc) setYtDesc(parsed.yt_desc.substring(0, 5000));
-            if (parsed.yt_tags) setYtTags(parsed.yt_tags.substring(0, 500));
-            if (parsed.thumbnail_prompt) setThumbnailPrompt(parsed.thumbnail_prompt);
-          }
-        } catch (err) {
-          // Fallback regex extraction if JSON parse fails
-          alert("Gagal memparsing JSON otomatis, menggunakan format standar.");
-        } finally {
-          setIsGeneratingCaption(false);
-        }
-      };
-
-      const totalSeconds = videoDuration * 60;
-      const totalAssetsCount = Math.max(4, Math.round(totalSeconds / 4));
-      const totalVeoCount = Math.max(1, Math.round(totalSeconds / 8));
-      const activeStyleObj = STYLE_PRESETS.find(s => s.id === selectedStylePreset) || STYLE_PRESETS[0];
-
+      // Master Prompts State
       const [masterFlowPromptText, setMasterFlowPromptText] = useState('');
       const [masterVeoPromptText, setMasterVeoPromptText] = useState('');
       const [isGeneratingFlowPrompt, setIsGeneratingFlowPrompt] = useState(false);
@@ -370,492 +282,1080 @@
       const [copyFlowStatus, setCopyFlowStatus] = useState(false);
       const [copyVeoStatus, setCopyVeoStatus] = useState(false);
 
-      const getSegments = (cnt) => {
-        const sents = fullNarration.split(/(?<=[.!?])\s+/).filter(Boolean);
-        const res = [];
-        for (let i = 0; i < cnt; i++) res.push(sents[i % sents.length] || videoTopic);
-        return res;
-      };
+      // SEO & Caption Generator State
+      const [isGeneratingSeo, setIsGeneratingSeo] = useState(false);
+      const [reelsCaption, setReelsCaption] = useState('');
+      const [youtubeTitle, setYoutubeTitle] = useState('');
+      const [youtubeDesc, setYoutubeDesc] = useState('');
+      const [youtubeTags, setYoutubeTags] = useState('');
+      const [thumbnailPrompt, setThumbnailPrompt] = useState('');
+      const [copySeoField, setCopySeoField] = useState('');
 
-      const extractDynamicLocation = (text, index) => {
-        const lower = text.toLowerCase();
-        if (lower.includes('saham') || lower.includes('trading') || lower.includes('pasar') || lower.includes('cuan') || lower.includes('uang')) {
-          return "standing inside a modern sleek financial trading floor with glowing rising stock charts and digital screens in the background";
-        } else if (lower.includes('kerja') || lower.includes('kantor') || lower.includes('produktiv') || lower.includes('bisnis') || lower.includes('gaji')) {
-          return "sitting at a minimalist wooden desk inside a high-rise glass corporate office overlooking a bustling city skyline at sunset";
-        } else if (lower.includes('ai') || lower.includes('teknologi') || lower.includes('digital') || lower.includes('otomasi') || lower.includes('sistem')) {
-          return "standing in a futuristic cyberpunk tech startup laboratory filled with holographic monitors and glowing blue server racks";
-        } else if (lower.includes('sejarah') || lower.includes('kuno') || lower.includes('masa lalu') || lower.includes('dulu')) {
-          return "standing inside an ancient archaeological library filled with old parchment scrolls, dusty wooden bookshelves, and warm candle lighting";
+      const handleSafeCopy = (text, callback) => {
+        if (!text) return;
+        const fallbackCopy = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            callback(true);
+            setTimeout(() => callback(false), 2000);
+          } catch (e) {}
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            callback(true);
+            setTimeout(() => callback(false), 2000);
+          }).catch(fallbackCopy);
         } else {
-          const locations = [
-            "standing on a sunlit balcony overlooking a vibrant green suburban neighborhood",
-            "working inside a cozy modern minimalist home study room with indoor plants",
-            "walking along a bustling modern creative startup co-working space hallway",
-            "standing in front of a giant interactive whiteboard displaying clean business strategy diagrams"
-          ];
-          return locations[index % locations.length];
+          fallbackCopy();
         }
       };
 
-      const handleGenerateFlowPrompt = () => {
-        setIsGeneratingFlowPrompt(true);
-        setTimeout(() => {
-          const segs = getSegments(totalAssetsCount);
-          const txt = segs.map((s, i) => {
-            const idx = i + 1;
-            const needsCharacter = !/statistik|grafik|chart|data|pemandangan|gedung|suasana/i.test(s);
-            const subject = needsCharacter ? activeStyleObj.characterLock : "cinematic architectural environment blueprint, no human character";
-            const dynamicLocation = extractDynamicLocation(s, i);
-            return `gambar_${idx}: ${subject}, ${dynamicLocation}. Action context: "${s}" -- ${activeStyleObj.styleSuffix} --ar ${videoAspectRatio}`;
-          }).join('\n\n');
-          setMasterFlowPromptText(txt);
-          setIsGeneratingFlowPrompt(false);
-        }, 300);
+      // Generate Pure Clean Narration (@narasi-vo) with Relatable Indonesian Case Study Protagonist & Ruang Inves Subscribe CTA
+      const handleGenerateNarration = async () => {
+        setIsGeneratingScript(true);
+        try {
+          const targetWords = Math.round(videoDuration * 135);
+          const minWords = Math.round(videoDuration * 115);
+          if (!geminiApiKey) {
+            setTimeout(() => {
+              const names = ['Budi', 'Andi', 'Sari', 'Raka', 'Dina'];
+              const chosenName = names[Math.floor(Math.random() * names.length)];
+              const baseStory = `Tahukah kamu? Banyak pekerja muda pemula bekerja keras dari pagi sampai malam, tapi gajinya selalu habis tanpa sisa di pertengahan bulan... Ambil contoh perjalanan ${chosenName} saat mempraktikkan ${videoTopic}. Awalnya, ${chosenName} sempat kebingungan membagi pos dana darurat, anggaran lima puluh tiga puluh dua puluh, dan memilih instrumen investasi pemula seperti reksadana, emas, saham, atau obligasi. `;
+              const deepDive = `Di bulan pertama, ${chosenName} mulai mencatat setiap pengeluaran kecil mulai dari kopi harian sampai langganan aplikasi yang jarang dipakai. Ternyata, kebocoran halus itulah yang menggerus hampir dua puluh persen gajinya setiap bulan! Setelah itu, ${chosenName} memisahkan rekening khusus dana darurat agar tidak tercampur dengan uang jajan, lalu mulai menyicil pelunasan utang konsumtif dari bunga terbesar terlebih dahulu. Begitu arus kasnya mulai bernapas lega, ${chosenName} mengalokasikan dana dinginnya ke instrumen investasi bertahap dan membedah angka peluang usaha sampingan yang tahan krisis. `;
+              const repeatCount = Math.max(1, Math.ceil(videoDuration));
+              const expandedBody = Array(repeatCount).fill(deepDive).join('\n\n');
+              const outro = `\n\nDari kisah ${chosenName}, kita belajar bahwa kebebasan finansial pekerja muda dimulai dari disiplin mengatur gaji sejak hari pertama gajian. Kalau kamu ingin terus belajar mengatur keuangan dan membangun aset bareng Ruang Inves, jangan lupa klik tombol subscribe sekarang ya supaya nggak ketinggalan video terbaru dari kami!`;
+              setFullNarration((baseStory + '\n\n' + expandedBody + outro).trim());
+              setIsGeneratingScript(false);
+            }, 800);
+            return;
+          }
+
+          const systemPrompt = `You are a viral long-form financial & business scriptwriter for the YouTube channel "Ruang Inves" (audience: young beginner workers in Indonesia) using the @narasi-vo storytelling method.
+
+CRITICAL LENGTH & WORD COUNT MANDATE:
+- The user requested a ${videoDuration}-minute video. At a natural Indonesian voiceover speaking pace (~135 words per minute), you MUST write AT LEAST ${minWords} to ${targetWords} words!
+- DO NOT summarize or cut the script short! If ${videoDuration} is 5 to 10 minutes, expand deeply into multiple rich chapters/phases (Hook, Masalah Nyata Pekerja Muda, Kisah Studi Kasus Tokoh Utama, Langkah 1, Langkah 2, Langkah 3, Simulasi Angka Realistis, Kesalahan Umum yang Harus Dihindari, dan Kesimpulan).
+- Write full, detailed, conversational paragraphs for every single step and number simulation so the voiceover genuinely lasts ${videoDuration} minutes!
+
+CRITICAL STORYTELLING RULES:
+1. Relate directly to young beginner workers (pekerja muda pemula) dealing with salary management (atur gaji biar sisa), emergency fund (dana darurat), 50/30/20 budgeting, debt freedom (bebas utang), beginner investing (reksadana, emas, saham, obligasi), small business numbers (bedah angka usaha kecil), or anti-crisis business ideas.
+2. Introduce and follow a relatable Indonesian protagonist (e.g., Budi, Andi, Sari, Raka, or Dina) throughout the entire script as a concrete real-world case study with specific Rupiah calculations!
+3. MANDATORY OUTRO CTA: End with a natural, friendly call-to-action inviting viewers to subscribe to the "Ruang Inves" YouTube channel.
+4. OUTPUT FORMAT: Output PURE NARRATION TEXT ONLY. NEVER output markdown headings, bullet points, numbers like "1.", or brackets like [HOOK]. Write as smooth, continuous spoken paragraphs separated by blank lines, controlling pauses strictly with punctuation (..., !, ?).`;
+
+          const userPrompt = `Topik video channel YouTube "Ruang Inves": "${videoTopic}".
+Target durasi: ${videoDuration} MENIT (WAJIB panjang dan mendalam sekitar ${targetWords} kata, minimal ${minWords} kata!).
+Buatkan naskah narasi long-form yang sangat lengkap, detail dengan simulasi angka Rupiah nyata bersama tokoh contoh pekerja muda pemula, dan ditutup ajakan subscribe ke channel Ruang Inves.`;
+
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedGeminiModel}:generateContent?key=${geminiApiKey}`;
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              generationConfig: { maxOutputTokens: 8192, temperature: 0.75 }
+            })
+          });
+
+          const data = await response.json();
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) {
+            setFullNarration(text.trim());
+          } else {
+            triggerToast("Gagal memuat respon Gemini. Periksa API Key Anda.");
+          }
+        } catch (err) {
+          triggerToast("Error API: " + err.message);
+        } finally {
+          setIsGeneratingScript(false);
+        }
       };
 
-      const handleGenerateVeoPrompt = () => {
+      const totalSeconds = videoDuration * 60;
+      const totalAssetsCount = Math.max(4, Math.min(25, Math.round(totalSeconds / 4)));
+      const totalVeoCount = Math.max(1, Math.min(20, Math.round(totalSeconds / 8)));
+      const activeStyleObj = STYLE_PRESETS.find(s => s.id === selectedStylePreset) || STYLE_PRESETS[0];
+
+      // Extract short 1-4 word UPPERCASE Indonesian keyword from sentence for in-image text
+      const extractKeywordBadge = (sentence) => {
+        const stopWords = ['yang', 'dan', 'atau', 'tapi', 'tetapi', 'karena', 'untuk', 'dari', 'dengan', 'pada', 'dalam', 'adalah', 'itu', 'ini', 'kamu', 'kita', 'saya', 'mereka', 'akan', 'bisa', 'sudah', 'udah', 'belum', 'tidak', 'nggak', 'bukan', 'hanya', 'saja', 'juga', 'lagi', 'lebih', 'sangat', 'sekali', 'setiap', 'semua', 'banyak', 'sedikit', 'harus', 'perlu', 'mulai', 'cara', 'biar', 'agar', 'supaya', 'kalau', 'jika', 'saat', 'ketika', 'seperti', 'contoh', 'ambil', 'kisah'];
+        const cleanWords = sentence
+          .replace(/[^a-zA-Z0-9\s]/g, '')
+          .split(/\s+/)
+          .filter(w => w.length > 2 && !stopWords.includes(w.toLowerCase()));
+        const picked = cleanWords.slice(0, 3);
+        if (picked.length === 0) return "FOKUS FINANSIAL";
+        return picked.join(' ').toUpperCase();
+      };
+
+      // Smart Contextual Scene Analyzer:
+      // 1. If narration mentions objects/assets (car, house, farm, money, charts), depict ONLY that object/environment with NO human characters!
+      // 2. Character only appears occasionally when the narration focuses on the human protagonist's action/emotion.
+      const inferDynamicSceneContext = (sentence, index) => {
+        const s = sentence.toLowerCase();
+        // Pure Object / Asset Focus (NO Character)
+        if (s.includes('mobil') || s.includes('kendaraan') || s.includes('motor')) {
+          return {
+            setting: "sleek modern family car parked in front of a clean minimalist driveway under dramatic daylight, detailed automotive illustration, NO human characters",
+            action: "pure focus on the vehicle and price tag visual metaphor, zero people in frame",
+            useChar: false
+          };
+        }
+        if (s.includes('rumah') || s.includes('properti') || s.includes('hunian') || s.includes('bangunan')) {
+          return {
+            setting: "beautiful modern tropical minimalist house exterior with lush garden and warm golden hour sunlight, architectural illustration focus, NO human characters",
+            action: "pure focus on the house property and financial asset value, zero people in frame",
+            useChar: false
+          };
+        }
+        if (s.includes('peternakan') || s.includes('ternak') || s.includes('ayam') || s.includes('sapi') || s.includes('kambing') || s.includes('pertanian') || s.includes('kebun')) {
+          return {
+            setting: "clean thriving modern livestock farm and green agricultural business facility with healthy animals and neat barns, NO human characters",
+            action: "wide scenic focus on the profitable agribusiness farm operations, zero people in frame",
+            useChar: false
+          };
+        }
+        if (s.includes('uang') || s.includes('gaji') || s.includes('saldo') || s.includes('tabungan') || s.includes('juta') || s.includes('investasi') || s.includes('emas') || s.includes('saham')) {
+          return {
+            setting: "close-up conceptual still-life of glowing Indonesian rupiah banknotes, gold bars, and a rising green financial growth chart on a clean wooden desk, NO human characters",
+            action: "dramatic macro focus on money, compounding wealth graph, and financial instruments, zero people in frame",
+            useChar: false
+          };
+        }
+        // Occasional Character Appearance (only every ~3rd scene or when explicitly showing protagonist action)
+        const showCharacterNow = index % 3 === 0 || s.includes('budi') || s.includes('andi') || s.includes('sari') || s.includes('raka') || s.includes('tokoh') || s.includes('orang');
+        if (showCharacterNow) {
+          return {
+            setting: "modern sunlit Indonesian home workspace with budget planner notebook and laptop",
+            action: "the protagonist analyzing financial strategy with expressive determined gesture",
+            useChar: true
+          };
+        }
+        return {
+          setting: "clean conceptual visual metaphor of golden stepping stones, secure vault, and bright financial horizon, NO human characters",
+          action: "pure environmental and symbolic object storytelling, zero people in frame",
+          useChar: false
+        };
+      };
+
+      // Generate Google Flow Bulk Image Master Prompt (Follows SKILL promt bulk flow.md)
+      const handleGenerateFlowPrompt = async () => {
+        setIsGeneratingFlowPrompt(true);
+        const sentences = fullNarration.split(/(?<=[.!?])\s+/).filter(Boolean);
+
+        const buildMasterTemplate = (scenePromptsList) => {
+          return `Asumsi: Gaya ${activeStyleObj.name}, rasio ${videoAspectRatio}, total ${totalAssetsCount} gambar berurutan.\n\nKamu adalah agent pembuat gambar massal. Kerjakan SEMUA promt di bawah satu per satu, berurutan dari nomor 1 sampai nomor ${totalAssetsCount}, secara otomatis dan secepat mungkin. Setelah selesai, ubah nama file sesuai urutan mulai dari gambar_1 sampai gambar_${totalAssetsCount}.\n\nAturan kerja:\n- Satu promt = satu gambar. Jangan menggabung, melewati, atau mengubah isi promt.\n- Jangan bertanya atau meminta konfirmasi di tengah proses. Langsung lanjut ke nomor berikutnya.\n- Rasio: ${videoAspectRatio} untuk semua hasil.\n- Gaya visual dan karakter (saat muncul) harus konsisten di semua hasil.\n- Teks di dalam gambar harus persis seperti yang ada di dalam tanda kutip, tanpa tambahan teks lain.\n- Jika sebuah promt gagal, ulangi satu kali. Jika masih gagal, lanjutkan dan catat nomornya.\n- Setelah selesai, tampilkan daftar singkat nomor yang berhasil dan yang gagal.\n\nGAYA VISUAL\n${activeStyleObj.styleNameEn} (${activeStyleObj.styleSuffix})\n\nKARAKTER (muncul sesekali sesuai narasi, jaga konsisten)\n${activeStyleObj.characterLock}\n\nDAFTAR PROMT\n` + scenePromptsList.map((p, idx) => `${idx + 1}. ${p}`).join('\n\n');
+        };
+
+        try {
+          if (geminiApiKey) {
+            const prompt = `Create ${totalAssetsCount} standalone English image generation prompts based on this Indonesian narration: "${fullNarration}".
+Visual Style: ${activeStyleObj.styleNameEn} (${activeStyleObj.styleSuffix}).
+Locked Character Description (ONLY include when a human protagonist actually needs to appear): "${activeStyleObj.characterLock}".
+Aspect Ratio: ${videoAspectRatio}.
+
+CRITICAL VISUAL RULES FOR EVERY SCENE:
+1. STRICT NARRATIVE MATCHING (NO UNNECESSARY CHARACTERS): If a sentence describes an object, asset, or place (such as a car/mobil, house/rumah, livestock farm/peternakan, money/uang, or chart), depict ONLY that object/environment in rich detail with ZERO human characters ("no human characters, pure object/environment focus").
+2. OCCASIONAL CHARACTER APPEARANCE: Only include the locked character occasionally (roughly 25-35% of scenes) when the narration explicitly focuses on the protagonist's actions or emotions.
+3. Dynamic Locations: Every scene must have a distinct background matching its exact narration segment.
+4. Short Text Badge: Include a 1-4 word UPPERCASE Indonesian keyword headline inside double quotes, e.g., bold headline text "TARGET 100 JUTA" in a clean rounded highlight box at the top empty space, spelled exactly.
+5. Format each scene strictly as one single paragraph:
+${activeStyleObj.styleNameEn} scene: [dynamic setting & subject focus], [character description ONLY if needed, otherwise pure object/environment details], [text instruction with exact UPPERCASE Indonesian keyword in quotes], ${activeStyleObj.styleSuffix}, ${videoAspectRatio}, no other text, no watermark, no logos
+
+Return ONLY a valid JSON array of ${totalAssetsCount} strings.`;
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedGeminiModel}:generateContent?key=${geminiApiKey}`;
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+            });
+            const data = await res.json();
+            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+            const parsedArray = JSON.parse(cleaned);
+            if (Array.isArray(parsedArray) && parsedArray.length > 0) {
+              setMasterFlowPromptText(buildMasterTemplate(parsedArray.slice(0, totalAssetsCount)));
+              setIsGeneratingFlowPrompt(false);
+              return;
+            }
+          }
+        } catch (err) {}
+
+        // Smart local fallback following SKILL promt bulk flow.md
+        const generatedList = [];
+        for (let i = 0; i < totalAssetsCount; i++) {
+          const seg = sentences[i % sentences.length] || videoTopic;
+          const ctx = inferDynamicSceneContext(seg, i);
+          const keyword = extractKeywordBadge(seg);
+          const subjectPart = ctx.useChar ? `${activeStyleObj.characterLock}, ${ctx.action}` : `${ctx.action}`;
+          generatedList.push(
+            `${activeStyleObj.styleNameEn} scene: ${ctx.setting}, ${subjectPart}, bold headline text "${keyword}" with clean rounded highlight box placed in empty space at the top, large clear sans-serif letters, spelled exactly, ${activeStyleObj.styleSuffix}, ${videoAspectRatio}, no other text, no watermark, no logos`
+          );
+        }
+        setMasterFlowPromptText(buildMasterTemplate(generatedList));
+        setIsGeneratingFlowPrompt(false);
+      };
+
+      // Generate Veo 3 Bulk Video Master Prompt (8s per clip)
+      const handleGenerateVeoPrompt = async () => {
         setIsGeneratingVeoPrompt(true);
-        setTimeout(() => {
-          const segs = getSegments(totalVeoCount);
-          const txt = segs.map((s, i) => {
-            const idx = i + 1;
-            const needsCharacter = !/statistik|grafik|chart|data|pemandangan|gedung|suasana/i.test(s);
-            const subject = needsCharacter ? activeStyleObj.characterLock : "cinematic motion environment, no human character";
-            const dynamicLocation = extractDynamicLocation(s, i);
-            return `video_${idx}: ${subject}, ${dynamicLocation}. 8-second cinematic motion matching: "${s}" -- ${activeStyleObj.styleSuffix} --ar ${videoAspectRatio}`;
-          }).join('\n\n');
-          setMasterVeoPromptText(txt);
-          setIsGeneratingVeoPrompt(false);
-        }, 300);
+        const sentences = fullNarration.split(/(?<=[.!?])\s+/).filter(Boolean);
+
+        const buildVeoTemplate = (clipsList) => {
+          return `Asumsi: Gaya ${activeStyleObj.name}, rasio ${videoAspectRatio}, total ${totalVeoCount} klip video Veo (@8 detik per klip).\n\nKamu adalah agent pembuat video massal. Kerjakan SEMUA promt di bawah satu per satu, berurutan dari nomor 1 sampai nomor ${totalVeoCount}, secara otomatis dan secepat mungkin. Setelah selesai, ubah nama file sesuai urutan mulai dari video_1 sampai video_${totalVeoCount}.\n\nAturan kerja:\n- Satu promt = satu klip video (durasi 8 detik). Jangan menggabung, melewati, atau mengubah isi promt.\n- Jangan bertanya atau meminta konfirmasi di tengah proses. Langsung lanjut ke nomor berikutnya.\n- Rasio: ${videoAspectRatio} untuk semua hasil.\n- Gaya visual dan karakter (saat muncul) harus konsisten di semua hasil.\n- Teks statis di dalam video harus persis seperti yang ada di dalam tanda kutip.\n- Jika sebuah promt gagal, ulangi satu kali. Jika masih gagal, lanjutkan dan catat nomornya.\n- Setelah selesai, tampilkan daftar singkat nomor yang berhasil dan yang gagal.\n\nGAYA VISUAL\n${activeStyleObj.styleNameEn} (${activeStyleObj.styleSuffix})\n\nKARAKTER (muncul sesekali sesuai narasi, jaga konsisten)\n${activeStyleObj.characterLock}\n\nDAFTAR PROMT\n` + clipsList.map((p, idx) => `${idx + 1}. ${p}`).join('\n\n');
+        };
+
+        const cameraMoves = ["slow smooth push-in camera", "gentle horizontal pan shot", "steady static medium shot", "subtle dolly zoom-in"];
+
+        try {
+          if (geminiApiKey) {
+            const prompt = `Create ${totalVeoCount} standalone English Veo 3 video clip prompts (8 seconds each) matching this Indonesian narration: "${fullNarration}".
+Visual Style: ${activeStyleObj.styleNameEn} (${activeStyleObj.styleSuffix}).
+Locked Character Description (ONLY include when a human protagonist needs to appear): "${activeStyleObj.characterLock}".
+Aspect Ratio: ${videoAspectRatio}.
+
+CRITICAL VISUAL RULES:
+1. STRICT NARRATIVE MATCHING (NO UNNECESSARY CHARACTERS): If the narration describes an object or environment (e.g., car/mobil, house/rumah, farm/peternakan, money/uang, charts), show ONLY that object/environment in motion with ZERO human characters ("no human characters, pure object/environment focus").
+2. OCCASIONAL CHARACTER APPEARANCE: Only include the locked character occasionally (25-35% of clips) when focusing on human emotion/action.
+3. One clear camera movement and one focused motion per 8-second clip.
+4. Static short 1-4 word UPPERCASE Indonesian text badge in double quotes at the top empty area.
+5. End each clip prompt with: ${activeStyleObj.styleSuffix}, ${videoAspectRatio}, no background music, no speech, no other text, no watermark, no logos.
+
+Return ONLY a valid JSON array of ${totalVeoCount} strings.`;
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedGeminiModel}:generateContent?key=${geminiApiKey}`;
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+            });
+            const data = await res.json();
+            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+            const parsedArray = JSON.parse(cleaned);
+            if (Array.isArray(parsedArray) && parsedArray.length > 0) {
+              setMasterVeoPromptText(buildVeoTemplate(parsedArray.slice(0, totalVeoCount)));
+              setIsGeneratingVeoPrompt(false);
+              return;
+            }
+          }
+        } catch (err) {}
+
+        const generatedClips = [];
+        for (let i = 0; i < totalVeoCount; i++) {
+          const seg = sentences[i % sentences.length] || videoTopic;
+          const ctx = inferDynamicSceneContext(seg, i);
+          const cam = cameraMoves[i % cameraMoves.length];
+          const keyword = extractKeywordBadge(seg);
+          const subjectPart = ctx.useChar ? `${activeStyleObj.characterLock}, ${ctx.action}` : `${ctx.action}`;
+          generatedClips.push(
+            `${activeStyleObj.styleNameEn} 8-second video scene: ${cam}, ${ctx.setting}, ${subjectPart}, static bold headline text "${keyword}" in a rounded highlight box at the top empty space, spelled exactly, ${activeStyleObj.styleSuffix}, ${videoAspectRatio}, no background music, no speech, no other text, no watermark, no logos`
+          );
+        }
+        setMasterVeoPromptText(buildVeoTemplate(generatedClips));
+        setIsGeneratingVeoPrompt(false);
+      };
+
+      // Generate High-Converting SEO Metadata & Thumbnail Prompt
+      const handleGenerateSeoAndCaptions = async () => {
+        setIsGeneratingSeo(true);
+        try {
+          if (geminiApiKey) {
+            const seoSystemPrompt = `You are an elite YouTube SEO Strategist for the channel "Ruang Inves" (target audience: young beginner workers in Indonesia learning salary management, emergency fund, 50/30/20 rule, debt freedom, beginner investing in mutual funds/gold/stocks/bonds, small business math, and anti-crisis business ideas), Viral TikTok/Reels Copywriter, and AI Thumbnail Art Director.
+CRITICAL RULE: Output ONLY a valid raw JSON object without markdown formatting, backticks, or conversational intro/outro text.
+Required JSON keys:
+- "reelsCaption": Engaging Indonesian caption for Instagram Reels & TikTok based strictly on the narration, tailored to young workers, with a hook, concise value takeaway, call-to-action to follow/subscribe Ruang Inves, and exactly 5 relevant viral hashtags at the end. NO JSON words or labels inside the text.
+- "youtubeTitle": High-CTR SEO-optimized YouTube title in Indonesian (strictly under 100 characters) directly matching the narration for Ruang Inves.
+- "youtubeDesc": Comprehensive, deeply informative SEO-optimized YouTube description in Indonesian for "Ruang Inves" (rich keywords for pekerja muda pemula, structured summary, key takeaways, subscribe CTA to Ruang Inves, and relevant hashtags — up to 4500 characters).
+- "youtubeTags": High-volume comma-separated YouTube SEO tags/keywords in Indonesian & English directly relevant to the narration and Ruang Inves niche (strictly 400-500 characters total).
+- "thumbnailPrompt": Professional, ultra-detailed English AI image generation prompt for ChatGPT / DALL-E 3 / Google Flow (16:9 aspect ratio) designed for maximum click-through rate, specifying subject emotion/object focus, dramatic rim lighting, vivid contrasting background, composition rule of thirds, and bold 2-4 word Indonesian thumbnail text in quotes.`;
+
+            const seoUserPrompt = `Channel YouTube: Ruang Inves (Audiens: Pekerja Muda Pemula)\nTopik Utama: "${videoTopic}"\nIsi Narasi Lengkap:\n"${fullNarration}"\n\nHasilkan paket SEO, Caption, dan Prompt Thumbnail terbaik yang 100% relevan dengan narasi di atas dalam format JSON murni.`;
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedGeminiModel}:generateContent?key=${geminiApiKey}`;
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: seoUserPrompt }] }],
+                systemInstruction: { parts: [{ text: seoSystemPrompt }] },
+                generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8192 }
+              })
+            });
+            const data = await res.json();
+            let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            rawText = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+            const firstBrace = rawText.indexOf('{');
+            const lastBrace = rawText.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace !== -1) {
+              rawText = rawText.substring(firstBrace, lastBrace + 1);
+            }
+            const parsed = JSON.parse(rawText);
+
+            setReelsCaption((parsed.reelsCaption || '').trim());
+            setYoutubeTitle((parsed.youtubeTitle || '').slice(0, 100).trim());
+            setYoutubeDesc((parsed.youtubeDesc || '').slice(0, 5000).trim());
+            setYoutubeTags((parsed.youtubeTags || '').slice(0, 500).trim());
+            setThumbnailPrompt((parsed.thumbnailPrompt || '').trim());
+            setIsGeneratingSeo(false);
+            return;
+          }
+        } catch (err) {}
+
+        // Rich offline fallback tailored to Ruang Inves
+        const cleanSnippet = fullNarration.slice(0, 160).trim();
+        setReelsCaption(`Gaji pekerja pemula sering numpang lewat doang? Saatnya ubah strategimu bareng Ruang Inves! 🤯\n\n${cleanSnippet}...\n\nSimpan video ini biar nggak lupa dan tag teman kerjamu! Jangan lupa subscribe YouTube Ruang Inves! 🚀\n\n#ruanginves #aturgaji #investasipemula #danadarurat #pekerjamuda`);
+        setYoutubeTitle(`${videoTopic} | Ruang Inves`.slice(0, 100));
+        setYoutubeDesc(`Selamat datang di Ruang Inves! Ruang belajar keuangan & bisnis praktis khusus pekerja muda pemula.\n\n📌 RINGKASAN PEMBAHASAN:\n${fullNarration}\n\n💡 MATERI YANG DIBAHAS:\n1. Cara mengatur gaji bulanan agar tetap sisa memakai anggaran 50/30/20.\n2. Strategi mengumpulkan dana darurat dan bebas dari jeratan utang.\n3. Panduan investasi pemula (reksadana, emas, saham, obligasi) serta bedah angka ide usaha anti krisis.\n\n🔔 Dukung terus channel Ruang Inves dengan klik LIKE, COMMENT, dan SUBSCRIBE agar kamu tidak ketinggalan edukasi finansial praktis berikutnya!\n\n#RuangInves #AturGaji #DanaDarurat #InvestasiPemula #BebasUtang #IdeUsahaAntiKrisis`);
+        setYoutubeTags(`ruang inves, ${videoTopic.toLowerCase()}, cara atur gaji biar sisa, dana darurat pekerja muda, anggaran 50 30 20, cara bebas utang, investasi pemula, reksadana emas saham obligasi, bedah angka usaha kecil, ide usaha anti krisis, keuangan pekerja pemula`.slice(0, 500));
+        setThumbnailPrompt(`Ultra-detailed viral YouTube thumbnail, 16:9 widescreen, dramatic split-screen composition: on the left side, a relatable young Indonesian office worker looking amazed while holding a glowing smartphone showing a clean 50/30/20 budget breakdown; on the right side, stacks of Indonesian rupiah banknotes, gold bars, and rising mutual fund & stock growth icons under warm golden rim lighting, bold 3D Indonesian text "GAJI SISA BANYAK!" in bright yellow and white with heavy black drop shadow at the top right, hyper-detailed, sharp focus, high contrast, 8k resolution --ar 16:9`);
+        setIsGeneratingSeo(false);
+      };
+
+      const copyWithBadge = (text, fieldId) => {
+        handleSafeCopy(text, (ok) => {
+          setCopySeoField(ok ? fieldId : '');
+        });
       };
 
       return (
-        <div className="min-h-screen bg-[#0b0f19] text-slate-100 flex flex-col justify-between">
-          <div>
-            {/* Header SuaraAI Style */}
-            <header className="border-b border-slate-800 bg-[#0f1523]/90 sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex items-center justify-between shadow-lg">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-500 flex items-center justify-center shadow-md shadow-purple-500/30">
-                  <SparklesIcon className="w-5 h-5 text-white" />
-                </div>
+        <div className="min-h-screen bg-[#0b0f19] text-slate-100 flex flex-col selection:bg-purple-600 selection:text-white">
+          {/* Toast Notification */}
+          {toastMsg && (
+            <div className="fixed bottom-5 right-5 z-50 bg-slate-800 border border-purple-500/50 text-slate-100 text-xs px-4 py-3 rounded-2xl shadow-2xl max-w-sm animate-fadeIn">
+              {toastMsg}
+            </div>
+          )}
+
+          {/* QRIS Support Splash Modal (Auto-closes in 10 seconds) */}
+          {showQrisModal && (
+            <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
+              <div className="bg-[#131b2e] border border-slate-700/80 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative text-center space-y-4">
+                <button
+                  onClick={() => setShowQrisModal(false)}
+                  aria-label="Tutup Popup QRIS"
+                  className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <Icon name="x" className="w-4 h-4" />
+                </button>
+
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-lg font-black tracking-wide text-white">Faceless<span className="text-purple-400">AI</span></h1>
-                    <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold border border-purple-500/30">PRO PWA</span>
-                  </div>
-                  <p className="text-[11px] text-slate-400">Automated YouTube & TikTok Studio</p>
+                  <h3 className="text-lg font-extrabold text-white tracking-tight">Dukung Aplikasi Ini</h3>
+                  <p className="text-xs text-slate-300 mt-1">Boleh Sawer Uang Kopi Seikhlasnya ☕</p>
+                </div>
+
+                {/* QRIS Image Container (Loads qris.jpg from public_html) */}
+                <div className="bg-white p-3 rounded-2xl shadow-inner mx-auto max-w-[260px]">
+                  <img
+                    src="qris.jpg"
+                    alt="QRIS AHMAD TAMZIZ ZUHRI"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = "https://placehold.co/400x520/ffffff/0f172a?text=QRIS+AHMAD+TAMZIZ+ZUHRI%0ANMID:+ID1026636894036";
+                    }}
+                    className="w-full h-auto rounded-xl object-contain"
+                  />
+                </div>
+
+                <div className="space-y-2 pt-1">
+                  <p className="text-[11px] text-slate-400 font-medium">
+                    AHMAD TAMZIZ ZUHRI (NMID: ID1026636894036)
+                  </p>
+                  <button
+                    onClick={() => setShowQrisModal(false)}
+                    className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-purple-600/30 transition-all"
+                  >
+                    Tutup ({qrisCountdown}s)
+                  </button>
                 </div>
               </div>
+            </div>
+          )}
 
-              {/* Top Right Buttons */}
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={handleInstallPWA}
-                  className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl flex items-center gap-1.5 border border-slate-700 transition-all"
-                >
-                  <SmartphoneIcon className="w-4 h-4 text-purple-400" />
-                  <span className="hidden sm:inline">Install PWA</span>
-                </button>
-
-                <button
-                  onClick={() => setShowApiModal(true)}
-                  className="px-3.5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-md shadow-purple-600/30"
-                >
-                  <KeyIcon className="w-4 h-4 text-purple-200" />
-                  <span>{(claudeApiKey || geminiApiKey) ? 'Key Tersimpan' : 'Atur API Key'}</span>
-                </button>
+          {/* Top Navigation Bar */}
+          <header className="border-b border-slate-800/80 bg-[#0f1523]/95 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex items-center justify-between shadow-lg">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-500 flex items-center justify-center shadow-md shadow-purple-500/30">
+                <Icon name="sparkles" className="w-5 h-5 text-white" />
               </div>
-            </header>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-lg font-black tracking-wide text-white">
+                    Faceless<span className="text-purple-400">AI</span>
+                  </h1>
+                  <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold border border-purple-500/30">
+                    PRO PWA
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 font-medium">Automated YouTube & TikTok Studio</p>
+              </div>
+            </div>
 
-            {/* QRIS Support Popup Modal */}
-            {showQrisModal && (
-              <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-                <div className="bg-[#131b2e] border border-purple-500/40 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4 relative">
-                  <button 
-                    onClick={() => setShowQrisModal(false)} 
-                    className="absolute top-4 right-4 text-slate-400 hover:text-white bg-slate-800/80 p-2 rounded-full transition-colors"
-                  >
-                    <XIcon className="w-4 h-4" />
-                  </button>
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={handleInstallPWA}
+                className="px-3 py-2 bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-all border border-slate-700/60"
+                title="Install Aplikasi di Android"
+              >
+                <Icon name="smartphone" className="w-4 h-4 text-purple-400" />
+                <span className="hidden sm:inline">Install PWA</span>
+              </button>
 
-                  <div>
-                    <h3 className="text-lg font-black text-white">Dukung Aplikasi Ini</h3>
-                    <p className="text-xs text-slate-300 mt-1">Boleh Sawer Uang Kopi Seikhlasnya ☕</p>
+              <button
+                onClick={() => setShowApiModal(true)}
+                className="px-3.5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold rounded-xl flex items-center gap-2 transition-all shadow-md shadow-purple-600/20"
+              >
+                <Icon name="key" className="w-4 h-4 text-purple-200" />
+                <span>{(claudeApiKey || geminiApiKey) ? 'Key Tersimpan' : 'Atur API Key'}</span>
+              </button>
+            </div>
+          </header>
+
+          {/* API Key Modal */}
+          {showApiModal && (
+            <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+              <div className="bg-[#131b2e] border border-slate-700/80 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 relative">
+                <button
+                  onClick={() => setShowApiModal(false)}
+                  className="absolute top-5 right-5 text-slate-400 hover:text-white bg-slate-800/80 p-2 rounded-full"
+                >
+                  <Icon name="x" className="w-5 h-5" />
+                </button>
+
+                <div>
+                  <div className="w-11 h-11 rounded-2xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center mb-3">
+                    <Icon name="key" className="w-5 h-5 text-purple-400" />
                   </div>
+                  <h3 className="text-xl font-bold text-white">Konfigurasi Kunci API</h3>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Masukkan API Key pribadi Anda (Mode BYOK). Tersimpan aman langsung di memori perangkat Anda.
+                  </p>
+                </div>
 
-                  <div className="bg-white p-3 rounded-2xl shadow-inner flex items-center justify-center">
-                    <img 
-                      src="facelessai/qris.jpeg" 
-                      alt="QRIS AHMAD TAMZIZ ZUHRI" 
-                      className="w-full h-auto rounded-xl object-contain max-h-72"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = "https://placehold.co/400x400/ffffff/000000?text=QRIS+AHMAD+TAMZIZ+ZUHRI";
-                      }}
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-semibold text-slate-300 uppercase">Claude API Key (Anthropic)</label>
+                      <a
+                        href="https://console.anthropic.com/settings/keys"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-bold text-purple-300 hover:text-white bg-purple-600/30 hover:bg-purple-600/50 px-2.5 py-1 rounded-lg border border-purple-500/40 flex items-center gap-1 transition-all"
+                      >
+                        Dapatkan Key Claude <Icon name="external" className="w-3 h-3" />
+                      </a>
+                    </div>
+                    <input
+                      type="password"
+                      value={claudeApiKey}
+                      onChange={(e) => setClaudeApiKey(e.target.value)}
+                      placeholder="sk-ant-api03-..."
+                      className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-purple-500"
                     />
                   </div>
 
-                  <div className="text-[11px] text-purple-300 font-bold">
-                    AHMAD TAMZIZ ZUHRI (NMID: ID1026636894036)
-                  </div>
-
-                  <button
-                    onClick={() => setShowQrisModal(false)}
-                    className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 text-white font-bold text-xs rounded-xl shadow-lg transition-all"
-                  >
-                    Tutup ({qrisTimer}s)
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* API Key Modal */}
-            {showApiModal && (
-              <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-                <div className="bg-[#131b2e] border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-6 relative">
-                  <button onClick={() => setShowApiModal(false)} className="absolute top-5 right-5 text-slate-400 hover:text-white bg-slate-800 p-2 rounded-full">
-                    <XIcon className="w-5 h-5" />
-                  </button>
                   <div>
-                    <h3 className="text-xl font-bold text-white">Konfigurasi Kunci API</h3>
-                    <p className="text-xs text-slate-400 mt-1">Masukkan API Key pribadi Anda (Mode BYOK aman di browser).</p>
-                  </div>
-                  <div className="space-y-4">
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-semibold text-slate-300 uppercase">Claude API Key (Anthropic)</label>
-                        <a 
-                          href="https://console.anthropic.com/settings/keys" 
-                          target="_blank" 
-                          rel="noopener noreferrer" 
-                          className="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1 font-medium bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/30 transition-colors"
-                        >
-                          Buat / Salin Key <ExternalLinkIcon className="w-3 h-3" />
-                        </a>
-                      </div>
-                      <input
-                        type="password"
-                        value={claudeApiKey}
-                        onChange={(e) => setClaudeApiKey(e.target.value)}
-                        placeholder="sk-ant-api03-..."
-                        className="w-full bg-[#0a0e17] border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-purple-500"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-semibold text-slate-300 uppercase">Google Gemini API Key</label>
-                        <a 
-                          href="https://aistudio.google.com/app/apikey" 
-                          target="_blank" 
-                          rel="noopener noreferrer" 
-                          className="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1 font-medium bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/30 transition-colors"
-                        >
-                          Buat / Salin Key <ExternalLinkIcon className="w-3 h-3" />
-                        </a>
-                      </div>
-                      <input
-                        type="password"
-                        value={geminiApiKey}
-                        onChange={(e) => setGeminiApiKey(e.target.value)}
-                        placeholder="AIzaSy..."
-                        className="w-full bg-[#0a0e17] border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-purple-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">Gemini Model</label>
-                      <select
-                        value={selectedGeminiModel}
-                        onChange={(e) => setSelectedGeminiModel(e.target.value)}
-                        className="w-full bg-[#0a0e17] border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-purple-500"
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-semibold text-slate-300 uppercase">Google Gemini API Key</label>
+                      <a
+                        href="https://aistudio.google.com/app/apikey"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-bold text-indigo-300 hover:text-white bg-indigo-600/30 hover:bg-indigo-600/50 px-2.5 py-1 rounded-lg border border-indigo-500/40 flex items-center gap-1 transition-all"
                       >
-                        {geminiModels.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+                        Dapatkan Key Gemini <Icon name="external" className="w-3 h-3" />
+                      </a>
+                    </div>
+                    <input
+                      type="password"
+                      value={geminiApiKey}
+                      onChange={(e) => setGeminiApiKey(e.target.value)}
+                      placeholder="AIzaSy..."
+                      className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Model Gemini</label>
+                    <select
+                      value={selectedGeminiModel}
+                      onChange={(e) => setSelectedGeminiModel(e.target.value)}
+                      className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-purple-500"
+                    >
+                      <option value="gemini-2.5-flash">Gemini 2.5 Flash (Cepat & Stabil)</option>
+                      <option value="gemini-2.5-pro">Gemini 2.5 Pro (Kualitas Tinggi)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end space-x-3 pt-2">
+                  {saveKeyStatus && (
+                    <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
+                      <Icon name="check" className="w-4 h-4" /> Tersimpan!
+                    </span>
+                  )}
+                  <button
+                    onClick={handleSaveKeys}
+                    className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm rounded-xl shadow-lg flex items-center gap-2"
+                  >
+                    <Icon name="save" className="w-4 h-4" /> Simpan & Tutup
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Main Content */}
+          <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 flex flex-col space-y-6">
+            {/* Hero Motivational Tagline & Step Tabs */}
+            <div className="bg-gradient-to-r from-purple-900/30 via-[#131b2e] to-indigo-900/30 border border-purple-500/20 p-5 sm:p-6 rounded-3xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 shadow-xl">
+              <div>
+                <span className="text-xs font-extrabold tracking-widest text-purple-400 uppercase">🚀 Semangat Berkarya Tanpa Batas</span>
+                <h2 className="text-xl sm:text-2xl font-black text-white mt-1">Rakit Konten Viral Otomatis & Cuan Mengalir!</h2>
+                <p className="text-slate-300 text-xs sm:text-sm mt-1">
+                  Ubah ide menjadi narasi memikat, prompt visual Google Flow & Veo 3, serta paket SEO lengkap dalam hitungan detik.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center bg-[#0a0e17] p-1.5 rounded-2xl border border-slate-800 self-stretch lg:self-auto gap-1">
+                <button
+                  onClick={() => setActiveTab('narration')}
+                  className={`flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                    activeTab === 'narration'
+                      ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Icon name="wand" className="w-4 h-4" /> 1. Generator Narasi
+                </button>
+                <button
+                  onClick={() => setActiveTab('prompts')}
+                  className={`flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                    activeTab === 'prompts'
+                      ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Icon name="clapperboard" className="w-4 h-4" /> 2. Master Flow & Veo
+                </button>
+                <button
+                  onClick={() => setActiveTab('seo')}
+                  className={`flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                    activeTab === 'seo'
+                      ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Icon name="tag" className="w-4 h-4" /> 3. SEO & Caption
+                </button>
+              </div>
+            </div>
+
+            {/* TAB 1: TOPIC GENERATOR + NARRATION */}
+            {activeTab === 'narration' && (
+              <div className="space-y-6 animate-fadeIn">
+                {/* Channel Topic & Video Title Idea Generator Card */}
+                <div className="bg-[#121929]/95 border border-purple-500/25 p-5 sm:p-6 rounded-3xl shadow-xl space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                      <h3 className="text-base font-bold text-white flex items-center gap-2">
+                        <Icon name="lightbulb" className="w-5 h-5 text-amber-400" /> Generator Ide Judul & Topik — Channel Ruang Inves
+                      </h3>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        Khusus pekerja muda pemula: atur gaji, dana darurat, 50/30/20, bebas utang, investasi (reksadana, emas, saham, obligasi) & bedah usaha.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={selectedNicheFilter}
+                        onChange={(e) => setSelectedNicheFilter(e.target.value)}
+                        className="bg-[#0a0e17] border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-purple-500"
+                      >
+                        <option value="Semua Pilar">Semua Pilar Ruang Inves</option>
+                        <option value="Atur Gaji & 50/30/20">Atur Gaji & 50/30/20</option>
+                        <option value="Dana Darurat & Bebas Utang">Dana Darurat & Bebas Utang</option>
+                        <option value="Investasi Pemula">Investasi Pemula (Reksadana/Emas/Saham/Obligasi)</option>
+                        <option value="Bedah Angka Usaha">Bedah Angka Usaha Kecil</option>
+                        <option value="Ide Usaha Anti Krisis">Ide Usaha Anti Krisis</option>
                       </select>
+                      <button
+                        onClick={handleGenerateTopicIdeas}
+                        disabled={isGeneratingTopics}
+                        className="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 text-xs font-extrabold rounded-xl shadow-md flex items-center gap-1.5 transition-all"
+                      >
+                        {isGeneratingTopics ? <Icon name="refresh" className="w-4 h-4 animate-spin" /> : <Icon name="sparkles" className="w-4 h-4" />}
+                        Hasilkan Ide Judul
+                      </button>
                     </div>
                   </div>
-                  <div className="flex items-center justify-end space-x-3 pt-2">
-                    {saveKeyStatus && <span className="text-xs text-emerald-400 font-semibold">Berhasil Disimpan!</span>}
-                    <button onClick={handleSaveKeys} className="px-6 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-purple-600/30 flex items-center gap-2">
-                      <SaveIcon className="w-4 h-4" /> Simpan & Tutup
-                    </button>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {suggestedTopics.map((item, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setVideoTopic(item.title);
+                          triggerToast("Judul dipilih ke kolom topik!");
+                        }}
+                        className="text-left p-3.5 rounded-2xl bg-[#0a0e17] hover:bg-purple-950/30 border border-slate-800 hover:border-purple-500/50 transition-all group flex items-start justify-between gap-3"
+                      >
+                        <div>
+                          <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md mb-1">
+                            {item.category}
+                          </span>
+                          <p className="text-xs sm:text-sm font-semibold text-slate-200 group-hover:text-white leading-snug">
+                            {item.title}
+                          </p>
+                        </div>
+                        <span className="text-[11px] font-bold text-purple-400 opacity-75 group-hover:opacity-100 shrink-0 mt-1">
+                          Pakai →
+                        </span>
+                      </button>
+                    ))}
                   </div>
                 </div>
-              </div>
-            )}
 
-            {/* Main Content */}
-            <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 flex flex-col space-y-6">
-              {/* Banner */}
-              <div className="bg-gradient-to-r from-purple-900/30 via-[#131b2e] to-indigo-900/30 border border-purple-500/20 p-5 sm:p-6 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
-                <div>
-                  <span className="text-xs font-extrabold tracking-widest text-purple-400 uppercase">🚀 Semangat Berkarya Tanpa Batas</span>
-                  <h2 className="text-xl sm:text-2xl font-black text-white mt-1">Rakit Konten Viral Otomatis & Cuan Mengalir!</h2>
-                  <p className="text-slate-300 text-xs sm:text-sm mt-1 max-w-2xl">Ubah ide jadi narasi super memikat berteknologi tinggi dalam hitungan detik.</p>
-                </div>
-                <div className="flex flex-wrap items-center bg-[#0a0e17] p-1.5 rounded-2xl border border-slate-800 self-stretch sm:self-auto gap-1">
-                  <button
-                    onClick={() => setActiveTab('narration')}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${activeTab === 'narration' ? 'bg-purple-600 text-white shadow-md' : 'text-slate-400'}`}
-                  >
-                    <WandIcon className="w-3.5 h-3.5" /> 1. Narasi
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('prompts')}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${activeTab === 'prompts' ? 'bg-purple-600 text-white shadow-md' : 'text-slate-400'}`}
-                  >
-                    <ClapperboardIcon className="w-3.5 h-3.5" /> 2. Flow & Veo
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('captions')}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${activeTab === 'captions' ? 'bg-purple-600 text-white shadow-md' : 'text-slate-400'}`}
-                  >
-                    <TagIcon className="w-3.5 h-3.5" /> 3. SEO & Caption
-                  </button>
-                </div>
-              </div>
-
-              {/* TAB 1: NARRATION */}
-              {activeTab === 'narration' && (
+                {/* Narration Parameter & Output Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  <div className="bg-[#121929] border border-slate-800 p-6 rounded-3xl space-y-5 shadow-xl">
+                  <div className="bg-[#121929]/90 border border-slate-800/80 p-6 rounded-3xl space-y-5 shadow-xl">
                     <h3 className="text-base font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
-                      <SettingsIcon className="w-4 h-4 text-purple-400" /> Parameter Narasi (@narasi-vo)
+                      <Icon name="settings" className="w-4 h-4 text-purple-400" /> Parameter Narasi (@narasi-vo)
                     </h3>
+
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase">Topik & Konsep Video</label>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase">Topik / Judul Video Terpilih</label>
                       <textarea
                         rows={4}
                         value={videoTopic}
                         onChange={(e) => setVideoTopic(e.target.value)}
-                        className="w-full bg-[#0a0e17] border border-slate-700 rounded-2xl p-3.5 text-sm text-slate-200 focus:outline-none focus:border-purple-500"
+                        className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-2xl p-3.5 text-sm text-slate-200 focus:outline-none focus:border-purple-500"
                       />
                     </div>
-                    <div className="grid grid-cols-1 gap-4">
+
+                    <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <div className="flex justify-between items-center mb-1.5">
-                          <label className="text-xs font-semibold text-slate-300 uppercase">Durasi Video</label>
-                          <span className="text-xs font-bold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/30">{videoDuration} Menit</span>
-                        </div>
-                        <input 
-                          type="range" 
-                          min="0.5" 
-                          max="10" 
-                          step="0.5" 
-                          value={videoDuration} 
-                          onChange={(e) => setVideoDuration(parseFloat(e.target.value))} 
-                          className="w-full accent-purple-500 mt-1 cursor-pointer" 
+                        <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase">Durasi ({videoDuration} Menit)</label>
+                        <input
+                          type="range"
+                          min="0.5"
+                          max="10"
+                          step="0.5"
+                          value={videoDuration}
+                          onChange={(e) => setVideoDuration(parseFloat(e.target.value))}
+                          className="w-full accent-purple-500 cursor-pointer mt-2"
                         />
                         <div className="flex justify-between text-[10px] text-slate-400 mt-1">
                           <span>30 Detik</span>
-                          <span>5 Menit</span>
                           <span>10 Menit</span>
                         </div>
                       </div>
+
                       <div>
                         <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase">Rasio Video</label>
-                        <select value={videoAspectRatio} onChange={(e) => setVideoAspectRatio(e.target.value)} className="w-full bg-[#0a0e17] border border-slate-700 rounded-2xl px-3 py-2.5 text-xs text-slate-200">
+                        <select
+                          value={videoAspectRatio}
+                          onChange={(e) => setVideoAspectRatio(e.target.value)}
+                          className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-2xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-purple-500"
+                        >
                           <option value="9:16">9:16 (Reels/TikTok)</option>
                           <option value="16:9">16:9 (YouTube)</option>
                         </select>
                       </div>
                     </div>
+
                     <div>
                       <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase">Pilih Gaya Visual</label>
-                      <select value={selectedStylePreset} onChange={(e) => setSelectedStylePreset(e.target.value)} className="w-full bg-[#0a0e17] border border-slate-700 rounded-2xl px-4 py-3 text-xs text-slate-200">
-                        {STYLE_PRESETS.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                      <select
+                        value={selectedStylePreset}
+                        onChange={(e) => setSelectedStylePreset(e.target.value)}
+                        className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-2xl px-4 py-3 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-purple-500"
+                      >
+                        {STYLE_PRESETS.map(preset => (
+                          <option key={preset.id} value={preset.id}>{preset.name}</option>
+                        ))}
                       </select>
                     </div>
+
                     <button
                       onClick={handleGenerateNarration}
                       disabled={isGeneratingScript}
-                      className="w-full py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 text-white font-bold rounded-2xl shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2 transition-all"
+                      className="w-full py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all"
                     >
-                      {isGeneratingScript ? <RefreshCwIcon className="w-5 h-5 animate-spin" /> : <SparklesIcon className="w-5 h-5" />}
-                      {isGeneratingScript ? 'Meracik Narasi...' : 'Buat Narasi Bersih (@narasi-vo)'}
+                      {isGeneratingScript ? (
+                        <><Icon name="refresh" className="w-5 h-5 animate-spin" /> Meracik Narasi...</>
+                      ) : (
+                        <><Icon name="sparkles" className="w-5 h-5" /> Buat Narasi Bersih (@narasi-vo)</>
+                      )}
                     </button>
                   </div>
 
-                  <div className="bg-[#121929] border border-slate-800 p-6 rounded-3xl space-y-4 lg:col-span-2 flex flex-col shadow-xl">
+                  <div className="bg-[#121929]/90 border border-slate-800/80 p-6 rounded-3xl space-y-4 lg:col-span-2 flex flex-col shadow-xl">
                     <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                       <div>
-                        <h3 className="text-base font-bold text-white flex items-center gap-2"><FileTextIcon className="w-5 h-5 text-purple-400" /> Hasil Naskah Narasi Siap TTS</h3>
-                        <p className="text-xs text-slate-400">Estimasi ~{Math.round(videoDuration * 130)} kata dengan tanda baca natural.</p>
+                        <h3 className="text-base font-bold text-white flex items-center gap-2">
+                          <Icon name="filetext" className="w-5 h-5 text-purple-400" /> Hasil Naskah Narasi Siap TTS
+                        </h3>
+                        <p className="text-xs text-slate-400">
+                          Target {videoDuration} menit (~{Math.round(videoDuration * 135)} kata) • Aktual: <span className="text-purple-300 font-bold">{fullNarration.trim().split(/\s+/).filter(Boolean).length} kata</span>
+                        </p>
                       </div>
                       <button
                         onClick={() => handleSafeCopy(fullNarration, setCopyNarrationStatus)}
-                        className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-2"
+                        className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-2"
                       >
-                        {copyNarrationStatus ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
-                        {copyNarrationStatus ? 'Tersalin!' : '📋 Salin Narasi'}
+                        {copyNarrationStatus ? <Icon name="check" className="w-4 h-4" /> : <Icon name="copy" className="w-4 h-4" />}
+                        {copyNarrationStatus ? 'Tersalin!' : 'Salin Narasi'}
                       </button>
                     </div>
+
                     <textarea
                       value={fullNarration}
                       onChange={(e) => setFullNarration(e.target.value)}
                       rows={12}
-                      className="w-full flex-1 bg-[#0a0e17] border border-slate-700 rounded-2xl p-4 text-sm text-slate-200 leading-relaxed focus:outline-none focus:border-purple-500 resize-none"
+                      className="w-full flex-1 bg-[#0a0e17] border border-slate-700/80 rounded-2xl p-4 text-sm text-slate-200 leading-relaxed focus:outline-none focus:border-purple-500 resize-none"
                     />
-                    <div className="flex justify-end pt-2">
-                      <button onClick={() => setActiveTab('prompts')} className="px-6 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm rounded-2xl flex items-center gap-2 shadow-lg">
-                        Lanjut ke Master Prompts Hub <ArrowRightIcon className="w-4 h-4" />
+
+                    <div className="flex flex-wrap justify-end gap-3 pt-2">
+                      <button
+                        onClick={() => setActiveTab('prompts')}
+                        className="px-5 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-lg flex items-center gap-2"
+                      >
+                        Lanjut ke Master Flow & Veo <Icon name="arrowright" className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* TAB 2: PROMPTS HUB */}
-              {activeTab === 'prompts' && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="bg-[#121929] border border-slate-800 p-6 rounded-3xl space-y-4 flex flex-col shadow-xl">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                      <div>
-                        <h3 className="text-base font-bold text-white flex items-center gap-2"><ImageIcon className="w-5 h-5 text-purple-400" /> Google Flow (Gambar)</h3>
-                        <p className="text-xs text-slate-400">Total {totalAssetsCount} aset gambar (@3-5s).</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button onClick={handleGenerateFlowPrompt} disabled={isGeneratingFlowPrompt} className="px-3 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl flex items-center gap-1">
-                          <SparklesIcon className="w-3.5 h-3.5" /> Buat Prompt
-                        </button>
-                        {masterFlowPromptText && (
-                          <button onClick={() => handleSafeCopy(masterFlowPromptText, setCopyFlowStatus)} className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-purple-300 text-xs font-bold rounded-xl border border-slate-700 flex items-center gap-1">
-                            {copyFlowStatus ? <CheckIcon className="w-3.5 h-3.5" /> : <CopyIcon className="w-3.5 h-3.5" />} {copyFlowStatus ? 'Tersalin' : 'Salin'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <textarea readOnly placeholder="Klik 'Buat Prompt'..." value={masterFlowPromptText} rows={12} className="w-full bg-[#0a0e17] border border-slate-700 rounded-2xl p-4 text-xs font-mono text-slate-300 focus:outline-none" />
-                  </div>
-
-                  <div className="bg-[#121929] border border-slate-800 p-6 rounded-3xl space-y-4 flex flex-col shadow-xl">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                      <div>
-                        <h3 className="text-base font-bold text-white flex items-center gap-2"><VideoIcon className="w-5 h-5 text-indigo-400" /> Veo 3 (Video Footage)</h3>
-                        <p className="text-xs text-slate-400">Total {totalVeoCount} klip video (@8s).</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button onClick={handleGenerateVeoPrompt} disabled={isGeneratingVeoPrompt} className="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center gap-1">
-                          <SparklesIcon className="w-3.5 h-3.5" /> Buat Prompt
-                        </button>
-                        {masterVeoPromptText && (
-                          <button onClick={() => handleSafeCopy(masterVeoPromptText, setCopyVeoStatus)} className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-bold rounded-xl border border-slate-700 flex items-center gap-1">
-                            {copyVeoStatus ? <CheckIcon className="w-3.5 h-3.5" /> : <CopyIcon className="w-3.5 h-3.5" />} {copyVeoStatus ? 'Tersalin' : 'Salin'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <textarea readOnly placeholder="Klik 'Buat Prompt'..." value={masterVeoPromptText} rows={12} className="w-full bg-[#0a0e17] border border-slate-700 rounded-2xl p-4 text-xs font-mono text-slate-300 focus:outline-none" />
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 3: SEO CAPTIONS & THUMBNAIL */}
-              {activeTab === 'captions' && (
-                <div className="space-y-6">
-                  <div className="bg-[#121929] border border-slate-800 p-6 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+            {/* TAB 2: GOOGLE FLOW & VEO 3 MASTER PROMPTS */}
+            {activeTab === 'prompts' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fadeIn">
+                <div className="bg-[#121929]/90 border border-slate-800/80 p-6 rounded-3xl space-y-4 flex flex-col shadow-xl">
+                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                     <div>
-                      <h3 className="text-base font-bold text-white flex items-center gap-2"><TagIcon className="w-5 h-5 text-purple-400" /> Generator SEO & Thumbnail Otomatis</h3>
-                      <p className="text-xs text-slate-300 mt-1">Buat caption Reels/TikTok, judul (maks 100 char), deskripsi (maks 5000 char), tag (maks 500 char), dan prompt thumbnail pro dalam 1-klik.</p>
+                      <h3 className="text-base font-bold text-white flex items-center gap-2">
+                        <Icon name="image" className="w-5 h-5 text-purple-400" /> Google Flow (Gambar)
+                      </h3>
+                      <p className="text-xs text-slate-400">Master prompt agent ({totalAssetsCount} gambar berurutan).</p>
                     </div>
-                    <button
-                      onClick={handleGenerateSeoAndCaption}
-                      disabled={isGeneratingCaption}
-                      className="px-6 py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 text-white font-bold text-xs rounded-2xl shadow-lg flex items-center gap-2 whitespace-nowrap"
-                    >
-                      {isGeneratingCaption ? <RefreshCwIcon className="w-4 h-4 animate-spin" /> : <SparklesIcon className="w-4 h-4" />}
-                      {isGeneratingCaption ? 'Meracik SEO...' : '✨ Buat Caption & SEO'}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={handleGenerateFlowPrompt}
+                        disabled={isGeneratingFlowPrompt}
+                        className="px-3 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-1"
+                      >
+                        {isGeneratingFlowPrompt ? <Icon name="refresh" className="w-3.5 h-3.5 animate-spin" /> : <Icon name="sparkles" className="w-3.5 h-3.5" />}
+                        Buat Prompt
+                      </button>
+                      {masterFlowPromptText && (
+                        <button
+                          onClick={() => handleSafeCopy(masterFlowPromptText, setCopyFlowStatus)}
+                          className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-purple-300 text-xs font-bold rounded-xl border border-slate-700 flex items-center gap-1"
+                        >
+                          {copyFlowStatus ? <Icon name="check" className="w-3.5 h-3.5" /> : <Icon name="copy" className="w-3.5 h-3.5" />}
+                          {copyFlowStatus ? 'Tersalin' : 'Salin'}
+                        </button>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Reels / TikTok Caption */}
-                    <div className="bg-[#121929] border border-slate-800 p-6 rounded-3xl space-y-3 flex flex-col">
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                        <h4 className="text-sm font-bold text-white">1. Caption Reels & TikTok (+ 5 Hashtag)</h4>
-                        <button onClick={() => handleSafeCopy(reelsCaption, setCopyReelsStatus)} className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
-                          {copyReelsStatus ? <CheckIcon className="w-3.5 h-3.5" /> : <CopyIcon className="w-3.5 h-3.5" />} {copyReelsStatus ? 'Tersalin' : 'Salin Caption'}
-                        </button>
-                      </div>
-                      <textarea value={reelsCaption} onChange={(e) => setReelsCaption(e.target.value)} rows={5} className="w-full bg-[#0a0e17] border border-slate-700 rounded-xl p-3 text-xs text-slate-200 focus:outline-none" />
-                    </div>
+                  <textarea
+                    readOnly
+                    placeholder="Klik 'Buat Prompt' untuk menghasilkan master prompt agent Google Flow lengkap..."
+                    value={masterFlowPromptText}
+                    rows={14}
+                    className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-2xl p-4 text-xs font-mono text-slate-300 focus:outline-none"
+                  />
+                </div>
 
-                    {/* YouTube Thumbnail Prompt */}
-                    <div className="bg-[#121929] border border-slate-800 p-6 rounded-3xl space-y-3 flex flex-col">
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                        <h4 className="text-sm font-bold text-white">2. Prompt Thumbnail Pro (ChatGPT / Google Flow)</h4>
-                        <button onClick={() => handleSafeCopy(thumbnailPrompt, setCopyThumbStatus)} className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
-                          {copyThumbStatus ? <CheckIcon className="w-3.5 h-3.5" /> : <CopyIcon className="w-3.5 h-3.5" />} {copyThumbStatus ? 'Tersalin' : 'Salin Prompt'}
-                        </button>
-                      </div>
-                      <textarea value={thumbnailPrompt} onChange={(e) => setThumbnailPrompt(e.target.value)} rows={5} className="w-full bg-[#0a0e17] border border-slate-700 rounded-xl p-3 text-xs text-slate-200 focus:outline-none" />
+                <div className="bg-[#121929]/90 border border-slate-800/80 p-6 rounded-3xl space-y-4 flex flex-col shadow-xl">
+                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div>
+                      <h3 className="text-base font-bold text-white flex items-center gap-2">
+                        <Icon name="video" className="w-5 h-5 text-indigo-400" /> Veo 3 (Video Footage)
+                      </h3>
+                      <p className="text-xs text-slate-400">Master prompt agent ({totalVeoCount} klip @8 detik).</p>
                     </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={handleGenerateVeoPrompt}
+                        disabled={isGeneratingVeoPrompt}
+                        className="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-1"
+                      >
+                        {isGeneratingVeoPrompt ? <Icon name="refresh" className="w-3.5 h-3.5 animate-spin" /> : <Icon name="sparkles" className="w-3.5 h-3.5" />}
+                        Buat Prompt
+                      </button>
+                      {masterVeoPromptText && (
+                        <button
+                          onClick={() => handleSafeCopy(masterVeoPromptText, setCopyVeoStatus)}
+                          className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-bold rounded-xl border border-slate-700 flex items-center gap-1"
+                        >
+                          {copyVeoStatus ? <Icon name="check" className="w-3.5 h-3.5" /> : <Icon name="copy" className="w-3.5 h-3.5" />}
+                          {copyVeoStatus ? 'Tersalin' : 'Salin'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
 
-                    {/* YouTube Title */}
-                    <div className="bg-[#121929] border border-slate-800 p-6 rounded-3xl space-y-3 flex flex-col">
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                        <h4 className="text-sm font-bold text-white">3. Judul YouTube SEO (Maks 100 Karakter)</h4>
-                        <button onClick={() => handleSafeCopy(ytTitle, setCopyYtTitleStatus)} className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
-                          {copyYtTitleStatus ? <CheckIcon className="w-3.5 h-3.5" /> : <CopyIcon className="w-3.5 h-3.5" />} {copyYtTitleStatus ? 'Tersalin' : 'Salin Judul'}
-                        </button>
-                      </div>
-                      <input type="text" maxLength={100} value={ytTitle} onChange={(e) => setYtTitle(e.target.value)} className="w-full bg-[#0a0e17] border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none" />
-                      <span className="text-[10px] text-slate-400 text-right">{ytTitle.length}/100 Karakter</span>
-                    </div>
+                  <textarea
+                    readOnly
+                    placeholder="Klik 'Buat Prompt' untuk menghasilkan master prompt agent Veo 3..."
+                    value={masterVeoPromptText}
+                    rows={14}
+                    className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-2xl p-4 text-xs font-mono text-slate-300 focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
 
-                    {/* YouTube Tags */}
-                    <div className="bg-[#121929] border border-slate-800 p-6 rounded-3xl space-y-3 flex flex-col">
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                        <h4 className="text-sm font-bold text-white">4. Tag YouTube (Maks 500 Karakter)</h4>
-                        <button onClick={() => handleSafeCopy(ytTags, setCopyYtTagsStatus)} className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
-                          {copyYtTagsStatus ? <CheckIcon className="w-3.5 h-3.5" /> : <CopyIcon className="w-3.5 h-3.5" />} {copyYtTagsStatus ? 'Tersalin' : 'Salin Tag'}
-                        </button>
-                      </div>
-                      <input type="text" maxLength={500} value={ytTags} onChange={(e) => setYtTags(e.target.value)} className="w-full bg-[#0a0e17] border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none" />
-                      <span className="text-[10px] text-slate-400 text-right">{ytTags.length}/500 Karakter</span>
-                    </div>
+            {/* TAB 3: SEO CAPTIONS, YOUTUBE METADATA & THUMBNAIL PROMPT */}
+            {activeTab === 'seo' && (
+              <div className="space-y-6 animate-fadeIn">
+                <div className="bg-[#121929]/90 border border-slate-800/80 p-5 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+                  <div>
+                    <h3 className="text-base font-bold text-white flex items-center gap-2">
+                      <Icon name="tag" className="w-5 h-5 text-purple-400" /> Generator SEO, Caption & Thumbnail AI
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Seluruh elemen disusun otomatis sesuai isi narasi Anda dengan standar algoritma SEO agar siap viral.
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleGenerateSeoAndCaptions}
+                    disabled={isGeneratingSeo}
+                    className="px-5 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg flex items-center gap-2 transition-all"
+                  >
+                    {isGeneratingSeo ? <Icon name="refresh" className="w-4 h-4 animate-spin" /> : <Icon name="sparkles" className="w-4 h-4" />}
+                    {isGeneratingSeo ? 'Meracik Paket SEO...' : 'Buat Caption & SEO'}
+                  </button>
+                </div>
 
-                    {/* YouTube Description */}
-                    <div className="bg-[#121929] border border-slate-800 p-6 rounded-3xl space-y-3 lg:col-span-2 flex flex-col">
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                        <h4 className="text-sm font-bold text-white">5. Deskripsi YouTube (Maks 5.000 Karakter)</h4>
-                        <button onClick={() => handleSafeCopy(ytDesc, setCopyYtDescStatus)} className="px-3.5 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5">
-                          {copyYtDescStatus ? <CheckIcon className="w-3.5 h-3.5" /> : <CopyIcon className="w-3.5 h-3.5" />} {copyYtDescStatus ? 'Tersalin' : 'Salin Deskripsi'}
-                        </button>
-                      </div>
-                      <textarea maxLength={5000} value={ytDesc} onChange={(e) => setYtDesc(e.target.value)} rows={6} className="w-full bg-[#0a0e17] border border-slate-700 rounded-xl p-3 text-xs text-slate-200 focus:outline-none" />
-                      <span className="text-[10px] text-slate-400 text-right">{ytDesc.length}/5000 Karakter</span>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* 1. Reels & TikTok Caption */}
+                  <div className="bg-[#121929]/90 border border-slate-800/80 p-5 rounded-3xl space-y-3 shadow-xl">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-pink-400">1. Caption Reels & TikTok (+ 5 Hashtag)</span>
+                      <button
+                        onClick={() => copyWithBadge(reelsCaption, 'reels')}
+                        className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl flex items-center gap-1.5 border border-slate-700"
+                      >
+                        <Icon name={copySeoField === 'reels' ? 'check' : 'copy'} className="w-3.5 h-3.5 text-pink-400" />
+                        {copySeoField === 'reels' ? 'Tersalin!' : 'Salin Caption'}
+                      </button>
                     </div>
+                    <textarea
+                      rows={6}
+                      value={reelsCaption}
+                      onChange={(e) => setReelsCaption(e.target.value)}
+                      placeholder="Klik 'Buat Caption & SEO' di atas..."
+                      className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-pink-500"
+                    />
+                  </div>
+
+                  {/* 2. AI Thumbnail Prompt */}
+                  <div className="bg-[#121929]/90 border border-slate-800/80 p-5 rounded-3xl space-y-3 shadow-xl">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-xs font-bold uppercase tracking-wider text-amber-400">2. Prompt Thumbnail (ChatGPT / Google Flow)</span>
+                        <p className="text-[11px] text-slate-400">Rekomendasi: Tempel ke ChatGPT atau Google Flow untuk hasil thumbnail HD.</p>
+                      </div>
+                      <button
+                        onClick={() => copyWithBadge(thumbnailPrompt, 'thumb')}
+                        className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl flex items-center gap-1.5 border border-slate-700 shrink-0"
+                      >
+                        <Icon name={copySeoField === 'thumb' ? 'check' : 'copy'} className="w-3.5 h-3.5 text-amber-400" />
+                        {copySeoField === 'thumb' ? 'Tersalin!' : 'Salin Prompt'}
+                      </button>
+                    </div>
+                    <textarea
+                      rows={5}
+                      value={thumbnailPrompt}
+                      onChange={(e) => setThumbnailPrompt(e.target.value)}
+                      placeholder="Klik 'Buat Caption & SEO' di atas..."
+                      className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-2xl p-3.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+
+                  {/* 3. YouTube Title (Max 100 chars) */}
+                  <div className="bg-[#121929]/90 border border-slate-800/80 p-5 rounded-3xl space-y-3 shadow-xl">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-red-400">
+                        3. Judul YouTube SEO ({youtubeTitle.length}/100 Karakter)
+                      </span>
+                      <button
+                        onClick={() => copyWithBadge(youtubeTitle, 'yt_title')}
+                        className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl flex items-center gap-1.5 border border-slate-700"
+                      >
+                        <Icon name={copySeoField === 'yt_title' ? 'check' : 'copy'} className="w-3.5 h-3.5 text-red-400" />
+                        {copySeoField === 'yt_title' ? 'Tersalin!' : 'Salin Judul'}
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      maxLength={100}
+                      value={youtubeTitle}
+                      onChange={(e) => setYoutubeTitle(e.target.value)}
+                      placeholder="Judul YouTube SEO optimal..."
+                      className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-2xl px-4 py-3 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-red-500"
+                    />
+                  </div>
+
+                  {/* 4. YouTube Tags (Max 500 chars) */}
+                  <div className="bg-[#121929]/90 border border-slate-800/80 p-5 rounded-3xl space-y-3 shadow-xl">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                        4. Tag YouTube ({youtubeTags.length}/500 Karakter)
+                      </span>
+                      <button
+                        onClick={() => copyWithBadge(youtubeTags, 'yt_tags')}
+                        className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl flex items-center gap-1.5 border border-slate-700"
+                      >
+                        <Icon name={copySeoField === 'yt_tags' ? 'check' : 'copy'} className="w-3.5 h-3.5 text-emerald-400" />
+                        {copySeoField === 'yt_tags' ? 'Tersalin!' : 'Salin Tag'}
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      maxLength={500}
+                      value={youtubeTags}
+                      onChange={(e) => setYoutubeTags(e.target.value)}
+                      placeholder="tag1, tag2, tag3..."
+                      className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-2xl px-4 py-3 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-emerald-500"
+                    />
+                  </div>
+
+                  {/* 5. YouTube Description (Max 5000 chars) */}
+                  <div className="bg-[#121929]/90 border border-slate-800/80 p-5 rounded-3xl space-y-3 shadow-xl lg:col-span-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">
+                        5. Deskripsi YouTube SEO ({youtubeDesc.length}/5.000 Karakter)
+                      </span>
+                      <button
+                        onClick={() => copyWithBadge(youtubeDesc, 'yt_desc')}
+                        className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl flex items-center gap-1.5 border border-slate-700"
+                      >
+                        <Icon name={copySeoField === 'yt_desc' ? 'check' : 'copy'} className="w-3.5 h-3.5 text-indigo-400" />
+                        {copySeoField === 'yt_desc' ? 'Tersalin!' : 'Salin Deskripsi'}
+                      </button>
+                    </div>
+                    <textarea
+                      rows={8}
+                      maxLength={5000}
+                      value={youtubeDesc}
+                      onChange={(e) => setYoutubeDesc(e.target.value)}
+                      placeholder="Deskripsi video YouTube kaya kata kunci SEO..."
+                      className="w-full bg-[#0a0e17] border border-slate-700/80 rounded-2xl p-4 text-xs sm:text-sm text-slate-200 leading-relaxed focus:outline-none focus:border-indigo-500"
+                    />
                   </div>
                 </div>
-              )}
-            </main>
-          </div>
+              </div>
+            )}
+          </main>
 
-          {/* Footer Watermark & Quick Links */}
-          <footer className="w-full py-5 border-t border-slate-800/80 bg-[#0f1523]/80 text-xs text-slate-400 mt-12 flex flex-col items-center justify-center space-y-2">
-            <div className="flex flex-wrap items-center justify-center gap-2">
+          {/* Footer with Watermark, Sawer Seikhlasnya & sobatkarya.my.id */}
+          <footer className="border-t border-slate-800/70 bg-[#0d121f] py-6 px-4 text-center space-y-2.5">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-slate-300 font-medium">
               <span>© 2026 Faceless AI • Bagian dari</span>
-              <a href="https://sobatkarya.my.id" target="_blank" rel="noopener noreferrer" className="text-purple-400 font-bold hover:underline">sobatkarya.my.id</a>
-              <span>•</span>
-              <button onClick={() => setShowQrisModal(true)} className="text-amber-400 font-bold hover:underline flex items-center gap-1">
-                <CoffeeIcon className="w-3.5 h-3.5" /> Sawer Seikhlasnya
+              <a
+                href="https://sobatkarya.my.id"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-indigo-400 hover:text-indigo-300 underline decoration-indigo-500/40 underline-offset-4 transition-colors"
+              >
+                sobatkarya.my.id
+              </a>
+              <span className="text-slate-600">•</span>
+              <button
+                onClick={openQrisManual}
+                className="inline-flex items-center gap-1 font-bold text-amber-400 hover:text-amber-300 transition-colors"
+              >
+                <Icon name="coffee" className="w-3.5 h-3.5" /> Sawer Seikhlasnya
               </button>
-              <span>•</span>
-              <a href="https://sobatkarya.my.id" target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-white font-semibold flex items-center gap-1">
-                <GlobeIcon className="w-3.5 h-3.5" /> Kembali ke Website Utama
+              <span className="text-slate-600">•</span>
+              <a
+                href="https://sobatkarya.my.id"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-slate-300 hover:text-white transition-colors"
+              >
+                Kembali ke Website Utama
               </a>
             </div>
-            <div className="text-[11px] text-slate-500">
-              Crafted with ❤️ <a href="https://www.instagram.com/tamziz_pb" target="_blank" rel="noopener noreferrer" className="text-purple-400 font-bold hover:underline">by @tamziz_pb</a>
-            </div>
+
+            <p className="text-xs text-slate-400 flex items-center justify-center gap-1.5">
+              <span>by</span>
+              <a
+                href="https://www.instagram.com/tamziz_pb"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-purple-400 hover:text-purple-300 underline decoration-purple-500/40 underline-offset-4 transition-colors"
+              >
+                @tamziz_pb
+              </a>
+            </p>
           </footer>
         </div>
       );
     }
 
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+
+  <!-- Dynamic PWA Manifest & Service Worker Registration -->
+  <script>
+    (function setupPWA() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9333ea"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><path d="M256 112l28 86 86 28-86 28-28 86-28-86-86-28 86-28z" fill="#ffffff"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+        const manifest = {
+          name: "Faceless AI Studio",
+          short_name: "FacelessAI",
+          description: "Automated YouTube, Reels & TikTok AI Production Studio",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#0b0f19",
+          theme_color: "#0b0f19",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            self.addEventListener('install', (e) => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(fetch(e.request).catch(() => new Response('Offline mode')));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {}
+    })();
   </script>
 </body>
 </html>
