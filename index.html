@@ -445,13 +445,23 @@
         }
 
         // Form Submission Handler
-        function handleSubmission(event) {
+        async function handleSubmission(event) {
             event.preventDefault();
-            const name = document.getElementById('sub-name').value;
+            const API = 'https://ukhcjzvpjzfnggedwjwe.supabase.co/rest/v1/';
+            const KEY = 'sb_publishable_4vpQRGzPOXR7OB6-h9U9-Q_DeuNg26G';
+            const name = document.getElementById('sub-name').value.trim();
             const category = document.getElementById('sub-category').value;
-            
-            showModalMessage(`Terima kasih banyak, ${name}! Kontribusi kamu untuk kategori "${category}" telah berhasil terkirim dan akan segera kami tinjau. Semangat berkarya!`, "Kontribusi Berhasil!");
-            document.getElementById('submission-form').reset();
+            const message = document.getElementById('sub-message').value.trim();
+            try { if (Date.now() - Number(localStorage.getItem('sk_last') || 0) < 60000) return showModalMessage('Tunggu sebentar sebelum mengirim lagi.', 'Terlalu Cepat'); } catch (e) {}
+            try {
+                const r = await fetch(API + 'site_inbox', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ name, category, message }) });
+                if (!r.ok) throw new Error(r.status);
+                try { localStorage.setItem('sk_last', Date.now()); } catch (e) {}
+                showModalMessage(`Terima kasih banyak, ${name}! Kontribusi kamu untuk kategori "${category}" telah terkirim dan akan segera kami tinjau.`, 'Kontribusi Berhasil!');
+                document.getElementById('submission-form').reset();
+            } catch (e) {
+                showModalMessage('Pesan belum terkirim. Coba lagi beberapa saat.', 'Gagal Mengirim');
+            }
         }
     </script>
 
@@ -466,6 +476,21 @@
         const safe = u => /^(#|\/|https?:\/\/|mailto:)/i.test(u || '') ? u : '#';
         const ext = u => /^https?:/i.test(u || '') ? ' target="_blank" rel="noopener"' : '';
         const $ = id => document.getElementById(id);
+
+        fetch(API + 'site_sections?select=*&order=sort_order.asc,id.asc', { headers: { apikey: KEY } })
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(list => {
+                const foot = document.querySelector('footer');
+                list.forEach(x => {
+                    const el = $(x.key); if (!el) return;
+                    foot.before(el);
+                    el.classList.toggle('hidden', !x.visible);
+                    const h = el.querySelector('h2'); if (!h) return;
+                    const set = (node, v) => { if (node && v) node.textContent = v; };
+                    if (x.key === 'sawer') { set(h.previousElementSibling && h.previousElementSibling.querySelector('span'), x.eyebrow); set(h, x.title); set(h.nextElementSibling, x.subtitle); }
+                    else { const t = h.nextElementSibling; set(h, x.eyebrow); set(t, x.title); set(t && t.nextElementSibling, x.subtitle); }
+                });
+            }).catch(() => {});
 
         get('site_menu').then(m => {
             const links = m.filter(x => !x.is_cta), cta = m.find(x => x.is_cta);
