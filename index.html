@@ -47,7 +47,7 @@
             </div>
 
             <!-- Desktop Nav -->
-            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
+            <nav id="nav-main" class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
                 <a href="#tools" class="hover:text-brand-600 transition">Tools Gratis</a>
                 <a href="#marketplace" class="hover:text-brand-600 transition">Etalase Produk</a>
                 <a href="#komunitas" class="hover:text-brand-600 transition">Kontribusi & Ide</a>
@@ -55,7 +55,7 @@
                 <a href="#sawer" class="hover:text-brand-600 transition">Sawer Seikhlasnya</a>
             </nav>
 
-            <div class="hidden md:flex items-center space-x-4">
+            <div id="nav-cta" class="hidden md:flex items-center space-x-4">
                 <a href="#komunitas" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm shadow-lg shadow-brand-500/25 transition transform hover:-translate-y-0.5">
                     <i class="fa-solid fa-plus-circle mr-2"></i> Kirim Karya
                 </a>
@@ -203,7 +203,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div id="product-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <!-- Product 1 -->
                 <div class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition border border-slate-200 flex flex-col justify-between">
                     <div>
@@ -320,7 +320,7 @@
             <p class="text-3xl font-bold text-slate-900">Ikuti Sosial Media SobatKarya</p>
             <p class="text-slate-600 mt-2 max-w-xl mx-auto">Dapatkan update tools terbaru, tips seputar digital, dan behind the scenes pengembangan platform.</p>
 
-            <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+            <div id="social-grid" class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
                 <a href="https://tiktok.com" target="_blank" class="bg-white p-6 rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-lg transition flex flex-col items-center group">
                     <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center text-xl mb-3 group-hover:bg-black group-hover:text-white transition">
                         <i class="fa-brands fa-tiktok"></i>
@@ -377,7 +377,7 @@
                 <p class="text-xs text-slate-500 mt-1">Terima kasih banyak atas apresiasi dan dukungan tulusmu!</p>
 
                 <div class="mt-6 flex justify-center gap-3">
-                    <button onclick="showModalMessage('Terima kasih banyak atas dukunganmu! Kebaikanmu sangat berarti bagi perkembangan sobatkarya.my.id')" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-xl font-medium text-sm shadow-sm transition">
+                    <button id="sawer-btn" onclick="showModalMessage('Terima kasih banyak atas dukunganmu! Kebaikanmu sangat berarti bagi perkembangan sobatkarya.my.id')" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-xl font-medium text-sm shadow-sm transition">
                         <i class="fa-solid fa-heart mr-2 text-rose-300"></i> Sawer via Trakteer / Saweria
                     </button>
                 </div>
@@ -453,6 +453,65 @@
             showModalMessage(`Terima kasih banyak, ${name}! Kontribusi kamu untuk kategori "${category}" telah berhasil terkirim dan akan segera kami tinjau. Semangat berkarya!`, "Kontribusi Berhasil!");
             document.getElementById('submission-form').reset();
         }
+    </script>
+
+    <!-- Konten dinamis dari dashboard (/admin/). Jika gagal dimuat, isi statis di atas tetap tampil. -->
+    <script>
+    (function () {
+        const API = 'https://ukhcjzvpjzfnggedwjwe.supabase.co/rest/v1/';
+        const KEY = 'sb_publishable_4vpQRGzPOXR7OB6-h9U9-Q_DeuNg26G';
+        const get = t => fetch(API + t + '?select=*&visible=eq.true&order=sort_order.asc,id.asc', { headers: { apikey: KEY } })
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const safe = u => /^(#|\/|https?:\/\/|mailto:)/i.test(u || '') ? u : '#';
+        const ext = u => /^https?:/i.test(u || '') ? ' target="_blank" rel="noopener"' : '';
+        const $ = id => document.getElementById(id);
+
+        get('site_menu').then(m => {
+            const links = m.filter(x => !x.is_cta), cta = m.find(x => x.is_cta);
+            const a = (x, cls) => `<a href="${esc(safe(x.href))}"${ext(x.href)} class="${cls}">${esc(x.label)}</a>`;
+            $('nav-main').innerHTML = links.map(x => a(x, 'hover:text-brand-600 transition')).join('');
+            $('nav-cta').innerHTML = cta ? a(cta, 'bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm shadow-lg shadow-brand-500/25 transition transform hover:-translate-y-0.5') : '';
+            $('mobile-menu').innerHTML = links.map(x => a(x, 'block py-2 text-slate-600 hover:text-brand-600 font-medium')).join('')
+                + (cta ? a(cta, 'block text-center bg-brand-600 text-white py-2.5 rounded-xl font-medium text-sm') : '');
+        }).catch(() => {});
+
+        get('site_links').then(l => {
+            const sawer = l.find(x => x.slot === 'sawer'), b = $('sawer-btn');
+            if (sawer && sawer.url && b) {
+                b.onclick = () => window.open(safe(sawer.url), '_blank', 'noopener');
+                if (sawer.label && b.lastChild && b.lastChild.nodeType === 3) b.lastChild.textContent = ' ' + sawer.label;
+            }
+            $('social-grid').innerHTML = l.filter(x => x.slot !== 'sawer').map(x => `
+                <a href="${esc(safe(x.url))}"${ext(x.url)} class="bg-white p-6 rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-lg transition flex flex-col items-center group">
+                    <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center text-xl mb-3 group-hover:bg-brand-600 group-hover:text-white transition"><i class="${esc(x.icon)}"></i></div>
+                    <span class="font-bold text-slate-900">${esc(x.label)}</span>
+                    ${x.handle ? `<span class="text-xs text-slate-500 mt-0.5">${esc(x.handle)}</span>` : ''}
+                </a>`).join('');
+        }).catch(() => {});
+
+        get('site_products').then(p => {
+            const grads = ['from-brand-600 to-indigo-500', 'from-emerald-600 to-teal-500', 'from-amber-500 to-orange-500'];
+            $('product-grid').innerHTML = p.length ? p.map((x, i) => {
+                const bg = x.cover_url ? `style="background-image:linear-gradient(to top,rgba(15,23,42,.75),rgba(15,23,42,.15)),url('${esc(safe(x.cover_url))}');background-size:cover;background-position:center"` : '';
+                const action = x.button_url
+                    ? `<a href="${esc(safe(x.button_url))}"${ext(x.button_url)} class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition">${esc(x.button_label || 'Beli Produk')}</a>`
+                    : `<button onclick="showModalMessage('Produk ini belum tersedia untuk dibeli. Silakan kembali lagi nanti.')" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition">${esc(x.button_label || 'Beli Produk')}</button>`;
+                return `<div class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="h-48 bg-gradient-to-tr ${grads[i % 3]} p-6 flex flex-col justify-between text-white relative" ${bg}>
+                            <span class="absolute top-4 right-4 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-medium">${esc(x.category)}</span>
+                            <div class="mt-auto"><h3 class="text-xl font-bold">${esc(x.title)}</h3>${x.author ? `<p class="text-xs text-indigo-100 mt-1">Oleh: ${esc(x.author)}</p>` : ''}</div>
+                        </div>
+                        <div class="p-6"><p class="text-slate-600 text-sm">${esc(x.description)}</p></div>
+                    </div>
+                    <div class="p-6 pt-0 flex items-center justify-between border-t border-slate-100 mt-4 pt-4">
+                        <span class="text-lg font-extrabold text-slate-900">${esc(x.price_label)}</span>${action}
+                    </div>
+                </div>`;
+            }).join('') : '<p class="md:col-span-3 text-center text-slate-500">Produk akan segera hadir.</p>';
+        }).catch(() => {});
+    })();
     </script>
 </body>
 </html>
