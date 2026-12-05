@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Dashboard Admin | sobatkarya.my.id</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{font-family:Inter,system-ui,sans-serif}button:disabled{opacity:.4;cursor:not-allowed}</style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+<header class="bg-white border-b">
+  <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+    <b class="text-lg">Dashboard SobatKarya</b>
+    <div class="flex items-center gap-3 text-sm">
+      <span id="who" class="text-slate-500 hidden sm:inline"></span>
+      <button id="out" class="hidden px-3 py-1.5 border rounded-lg hover:bg-slate-50">Keluar</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-4 py-6">
+  <section id="login" class="hidden max-w-sm mx-auto bg-white border rounded-2xl p-6">
+    <h1 class="text-xl font-bold">Masuk admin</h1>
+    <p class="text-sm text-slate-500 mt-1">Pakai email dan password akun yang sama dengan halaman /member/.</p>
+    <form id="loginf" class="mt-4 space-y-3">
+      <input id="email" type="email" required placeholder="Email" autocomplete="email" class="w-full border rounded-lg px-3 py-2">
+      <input id="pw" type="password" required placeholder="Password" autocomplete="current-password" class="w-full border rounded-lg px-3 py-2">
+      <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg py-2 font-medium">Masuk</button>
+    </form>
+  </section>
+
+  <section id="noadmin" class="hidden bg-white border rounded-2xl p-6">
+    <h1 class="text-xl font-bold">Akun ini belum menjadi admin</h1>
+    <p class="text-sm text-slate-600 mt-2">Status admin tidak bisa diberikan lewat pendaftaran. Jalankan perintah ini sekali di Supabase &gt; SQL Editor, lalu tekan Periksa lagi. Pastikan email akun sudah terverifikasi.</p>
+    <pre id="sql" class="mt-3 bg-slate-900 text-slate-100 text-xs rounded-xl p-4 overflow-x-auto"></pre>
+    <div class="mt-3 flex gap-2">
+      <button id="copy" class="px-4 py-2 border rounded-lg text-sm">Salin SQL</button>
+      <button id="recheck" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm">Periksa lagi</button>
+    </div>
+  </section>
+
+  <section id="app" class="hidden">
+    <nav id="tabs" class="flex flex-wrap gap-2 mb-3"></nav>
+    <p id="hint" class="text-sm text-slate-500 mb-4"></p>
+    <div id="list" class="space-y-4"></div>
+    <button id="add" class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium">+ Tambah</button>
+  </section>
+</main>
+
+<div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-xl z-50"></div>
+
+<script>
+const db = supabase.createClient('https://ukhcjzvpjzfnggedwjwe.supabase.co', 'sb_publishable_4vpQRGzPOXR7OB6-h9U9-Q_DeuNg26G');
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 3500); };
+const show = id => ['login','noadmin','app'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+const INP = 'mt-1 w-full border rounded-lg px-3 py-2 text-sm font-normal text-slate-900';
+
+const T = {
+  site_menu: { name: 'Menu', blank: { label: 'Menu baru', href: '#' },
+    hint: 'Menu di bagian atas beranda. Tujuan bisa #bagian di halaman yang sama atau alamat https://… . Item bertanda tombol utama tampil sebagai tombol berwarna.',
+    fields: [['label','Teks menu','text'],['href','Tujuan (mis. #tools atau https://…)','text'],['is_cta','Jadikan tombol utama','check']] },
+  site_links: { name: 'Link', blank: { label: 'Link baru' },
+    hint: 'Link sosial media. Baris dengan slot "sawer": isi URL Trakteer/Saweria agar tombol sawer membuka link itu; teks tombol diambil dari Nama.',
+    fields: [['label','Nama','text'],['handle','Teks kecil (mis. @sobatkarya)','text'],['url','URL','text'],['icon','Ikon Font Awesome (mis. fa-brands fa-tiktok)','text']] },
+  site_products: { name: 'Produk', blank: { title: 'Produk baru' },
+    hint: 'Kartu di Etalase Produk. Tombol beli membuka Link beli (mis. halaman Lynk.id). File produk yang diunggah tersimpan privat dan hanya bisa dibuka admin.',
+    fields: [['category','Kategori','text'],['title','Judul','text'],['author','Pembuat','text'],['price_label','Harga (teks bebas)','text'],['button_label','Teks tombol','text'],['button_url','Link beli','text'],['description','Deskripsi','area'],['cover_url','URL gambar sampul','text']] }
+};
+let tab = 'site_menu', rows = [];
+
+const field = ([k, l, t], r) => t === 'check'
+  ? `<label class="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" data-f="${k}" ${r[k] ? 'checked' : ''}> ${l}</label>`
+  : `<label class="text-xs font-medium text-slate-600 ${t === 'area' ? 'sm:col-span-2' : ''}">${l}${t === 'area'
+      ? `<textarea data-f="${k}" rows="3" class="${INP}">${esc(r[k])}</textarea>`
+      : `<input data-f="${k}" value="${esc(r[k])}" class="${INP}">`}</label>`;
+
+const uploads = r => `<div class="mt-3 grid sm:grid-cols-2 gap-3 text-xs font-medium text-slate-600">
+  <label>Unggah gambar sampul (maks 5 MB)<input type="file" accept="image/*" data-up="cover" class="mt-1 block w-full text-sm font-normal"></label>
+  <div>File produk (privat, maks 50 MB)<input type="file" data-up="file" class="mt-1 block w-full text-sm font-normal">
+  ${r.file_path ? `<div class="mt-1 font-normal">Tersimpan: ${esc(r.file_path.split('/').pop())} <button data-a="openfile" class="text-indigo-600 underline">Buka</button></div>` : ''}</div></div>`;
+
+const btn = 'px-3 py-1.5 border rounded-lg hover:bg-slate-50';
+const card = (r, i) => `<article data-id="${r.id}" class="bg-white border rounded-2xl p-4 ${r.visible ? '' : 'opacity-60'}">
+  <div class="grid sm:grid-cols-2 gap-3">${T[tab].fields.map(f => field(f, r)).join('')}</div>
+  ${tab === 'site_products' ? uploads(r) : ''}
+  <div class="flex flex-wrap gap-2 mt-4 text-sm">
+    <button data-a="save" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg">Simpan</button>
+    <button data-a="up" class="${btn}" ${i === 0 ? 'disabled' : ''}>Naik</button>
+    <button data-a="down" class="${btn}" ${i === rows.length - 1 ? 'disabled' : ''}>Turun</button>
+    <button data-a="vis" class="${btn}">${r.visible ? 'Sembunyikan' : 'Tampilkan'}</button>
+    <button data-a="del" class="${btn} text-rose-600">Hapus</button>
+  </div></article>`;
+
+function tabs() {
+  $('tabs').innerHTML = Object.entries(T).map(([k, v]) => `<button data-tab="${k}" class="px-4 py-2 rounded-xl text-sm font-medium ${k === tab ? 'bg-indigo-600 text-white' : 'bg-white border'}">${v.name}</button>`).join('');
+  $('hint').textContent = T[tab].hint;
+}
+async function load() {
+  const { data, error } = await db.from(tab).select('*').order('sort_order').order('id');
+  if (error) return toast(error.message);
+  rows = data;
+  $('list').innerHTML = rows.length ? rows.map(card).join('') : '<p class="text-sm text-slate-500">Belum ada isi. Tekan Tambah untuk membuat yang pertama.</p>';
+}
+const collect = a => { const o = {}; a.querySelectorAll('[data-f]').forEach(e => o[e.dataset.f] = e.type === 'checkbox' ? e.checked : e.value.trim()); return o; };
+const done = (error, ok) => { toast(error ? error.message : ok); if (!error) load(); };
+
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; tabs(); load(); } });
+
+$('list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.closest('article'), id = +a.dataset.id, i = rows.findIndex(r => r.id === id), r = rows[i], act = b.dataset.a;
+  if (act === 'save') { const { error } = await db.from(tab).update(collect(a)).eq('id', id); done(error, 'Tersimpan'); }
+  else if (act === 'vis') { const { error } = await db.from(tab).update({ visible: !r.visible }).eq('id', id); done(error, r.visible ? 'Disembunyikan' : 'Ditampilkan'); }
+  else if (act === 'up' || act === 'down') {
+    const j = i + (act === 'up' ? -1 : 1); if (j < 0 || j >= rows.length) return;
+    const m = [...rows]; [m[i], m[j]] = [m[j], m[i]];
+    await Promise.all(m.map((x, n) => db.from(tab).update({ sort_order: n }).eq('id', x.id))); load();
+  }
+  else if (act === 'del') {
+    if (!confirm('Hapus item ini? Tindakan ini tidak bisa dibatalkan.')) return;
+    if (r.file_path) await db.storage.from('product-files').remove([r.file_path]);
+    const { error } = await db.from(tab).delete().eq('id', id); done(error, 'Dihapus');
+  }
+  else if (act === 'openfile') {
+    const { data, error } = await db.storage.from('product-files').createSignedUrl(r.file_path, 300);
+    error ? toast(error.message) : window.open(data.signedUrl, '_blank', 'noopener');
+  }
+});
+
+$('list').addEventListener('change', async e => {
+  const inp = e.target.closest('[data-up]'); if (!inp || !inp.files[0]) return;
+  const f = inp.files[0], a = inp.closest('article'), id = +a.dataset.id, kind = inp.dataset.up, cover = kind === 'cover';
+  if (f.size > (cover ? 5 : 50) * 1048576) return toast('File terlalu besar');
+  const bucket = cover ? 'site-media' : 'product-files';
+  const path = `${cover ? 'cover/' : ''}${Date.now()}-${f.name.replace(/[^\w.\-]+/g, '_')}`;
+  toast('Mengunggah…');
+  const { error } = await db.storage.from(bucket).upload(path, f, { contentType: f.type || 'application/octet-stream' });
+  if (error) return toast(error.message);
+  const patch = collect(a), old = rows.find(r => r.id === id)?.file_path;
+  if (cover) patch.cover_url = db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  else { patch.file_path = path; if (old) await db.storage.from(bucket).remove([old]); }
+  const { error: e2 } = await db.from(tab).update(patch).eq('id', id); done(e2, 'Terunggah dan tersimpan');
+});
+
+$('add').onclick = async () => {
+  const next = rows.length ? Math.max(...rows.map(r => r.sort_order)) + 1 : 0;
+  const { error } = await db.from(tab).insert({ ...T[tab].blank, sort_order: next }); done(error, 'Ditambahkan');
+};
+
+$('loginf').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
+  error ? toast(error.message) : boot();
+};
+$('out').onclick = async () => { await db.auth.signOut(); boot(); };
+$('recheck').onclick = () => boot();
+$('copy').onclick = () => navigator.clipboard.writeText($('sql').textContent).then(() => toast('SQL disalin'));
+
+async function boot() {
+  const { data: { user } } = await db.auth.getUser();
+  $('out').classList.toggle('hidden', !user); $('who').textContent = user ? user.email : '';
+  if (!user) return show('login');
+  const { data: ok, error } = await db.rpc('is_submission_admin');
+  if (error) { toast('Jalankan dulu supabase/dashboard-tahap1.sql di Supabase.'); return show('login'); }
+  if (ok !== true) {
+    $('sql').textContent = `insert into public.submission_admins (user_id)\nselect id from auth.users where email = '${user.email.replace(/'/g, "''")}'\non conflict do nothing;`;
+    return show('noadmin');
+  }
+  show('app'); tabs(); load();
+}
+boot();
+</script>
+</body>
+</html>
