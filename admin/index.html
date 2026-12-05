@@ -70,6 +70,12 @@ const T = {
   site_products: { name: 'Produk', blank: { title: 'Produk baru' },
     hint: 'Kartu di Etalase Produk. Tombol beli membuka Link beli (mis. halaman Lynk.id). File produk yang diunggah tersimpan privat dan hanya bisa dibuka admin.',
     fields: [['category','Kategori','text'],['title','Judul','text'],['author','Pembuat','text'],['price_label','Harga (teks bebas)','text'],['button_label','Teks tombol','text'],['button_url','Link beli','text'],['description','Deskripsi','area'],['cover_url','URL gambar sampul','text']] }
+  ,
+  site_inbox: { name: 'Pesan', noAdd: true, order: ['created_at', false],
+    hint: 'Kiriman dari form Kontribusi & Ide di beranda. Terbaru di atas.', fields: [] },
+  site_sections: { name: 'Section', noAdd: true, noDel: true, head: true, blank: {},
+    hint: 'Atur urutan dan tampil/sembunyi tiap bagian beranda, serta teks judulnya. Kosongkan kolom teks untuk memakai teks bawaan di halaman. Bagian paling atas (hero) tetap.',
+    fields: [['eyebrow','Label kecil di atas judul','text'],['title','Judul','text'],['subtitle','Teks pengantar','area']] }
 };
 let tab = 'site_menu', rows = [];
 
@@ -85,7 +91,17 @@ const uploads = r => `<div class="mt-3 grid sm:grid-cols-2 gap-3 text-xs font-me
   ${r.file_path ? `<div class="mt-1 font-normal">Tersimpan: ${esc(r.file_path.split('/').pop())} <button data-a="openfile" class="text-indigo-600 underline">Buka</button></div>` : ''}</div></div>`;
 
 const btn = 'px-3 py-1.5 border rounded-lg hover:bg-slate-50';
-const card = (r, i) => `<article data-id="${r.id}" class="bg-white border rounded-2xl p-4 ${r.visible ? '' : 'opacity-60'}">
+const inbox = r => `<article data-id="${r.id}" class="bg-white border rounded-2xl p-4 ${r.status === 'selesai' ? 'opacity-60' : ''}">
+  <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+    <span><b class="text-sm text-slate-900">${esc(r.name)}</b> &middot; ${esc(r.category)}</span>
+    <span>${new Date(r.created_at).toLocaleString('id-ID')} &middot; <b>${esc(r.status)}</b></span></div>
+  <p class="mt-3 text-sm whitespace-pre-wrap">${esc(r.message)}</p>
+  <div class="flex flex-wrap gap-2 mt-4 text-sm">
+    <button data-a="status" data-v="dibaca" class="${btn}">Tandai dibaca</button>
+    <button data-a="status" data-v="selesai" class="${btn}">Selesai</button>
+    <button data-a="del" class="${btn} text-rose-600">Hapus</button></div></article>`;
+const card = (r, i) => tab === 'site_inbox' ? inbox(r) : `<article data-id="${r.id}" class="bg-white border rounded-2xl p-4 ${r.visible ? '' : 'opacity-60'}">
+  ${T[tab].head ? `<h3 class="font-semibold mb-3">${esc(r.label)}</h3>` : ''}
   <div class="grid sm:grid-cols-2 gap-3">${T[tab].fields.map(f => field(f, r)).join('')}</div>
   ${tab === 'site_products' ? uploads(r) : ''}
   <div class="flex flex-wrap gap-2 mt-4 text-sm">
@@ -93,15 +109,16 @@ const card = (r, i) => `<article data-id="${r.id}" class="bg-white border rounde
     <button data-a="up" class="${btn}" ${i === 0 ? 'disabled' : ''}>Naik</button>
     <button data-a="down" class="${btn}" ${i === rows.length - 1 ? 'disabled' : ''}>Turun</button>
     <button data-a="vis" class="${btn}">${r.visible ? 'Sembunyikan' : 'Tampilkan'}</button>
-    <button data-a="del" class="${btn} text-rose-600">Hapus</button>
+    ${T[tab].noDel ? '' : `<button data-a="del" class="${btn} text-rose-600">Hapus</button>`}
   </div></article>`;
 
 function tabs() {
   $('tabs').innerHTML = Object.entries(T).map(([k, v]) => `<button data-tab="${k}" class="px-4 py-2 rounded-xl text-sm font-medium ${k === tab ? 'bg-indigo-600 text-white' : 'bg-white border'}">${v.name}</button>`).join('');
-  $('hint').textContent = T[tab].hint;
+  $('hint').textContent = T[tab].hint; $('add').classList.toggle('hidden', !!T[tab].noAdd);
 }
 async function load() {
-  const { data, error } = await db.from(tab).select('*').order('sort_order').order('id');
+  const o = T[tab].order;
+  const { data, error } = o ? await db.from(tab).select('*').order(o[0], { ascending: o[1] }) : await db.from(tab).select('*').order('sort_order').order('id');
   if (error) return toast(error.message);
   rows = data;
   $('list').innerHTML = rows.length ? rows.map(card).join('') : '<p class="text-sm text-slate-500">Belum ada isi. Tekan Tambah untuk membuat yang pertama.</p>';
@@ -115,6 +132,7 @@ $('list').addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.closest('article'), id = +a.dataset.id, i = rows.findIndex(r => r.id === id), r = rows[i], act = b.dataset.a;
   if (act === 'save') { const { error } = await db.from(tab).update(collect(a)).eq('id', id); done(error, 'Tersimpan'); }
+  else if (act === 'status') { const { error } = await db.from(tab).update({ status: b.dataset.v }).eq('id', id); done(error, 'Status diubah'); }
   else if (act === 'vis') { const { error } = await db.from(tab).update({ visible: !r.visible }).eq('id', id); done(error, r.visible ? 'Disembunyikan' : 'Ditampilkan'); }
   else if (act === 'up' || act === 'down') {
     const j = i + (act === 'up' ? -1 : 1); if (j < 0 || j >= rows.length) return;
