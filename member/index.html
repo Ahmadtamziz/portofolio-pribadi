@@ -43,6 +43,8 @@
       <form id="upload-form" class="mt-5 space-y-3">
         <label class="block text-sm">Judul karya<input id="title" maxlength="100" required class="mt-1 w-full border rounded-xl p-3"></label>
         <label class="block text-sm">Deskripsi (opsional)<textarea id="description" maxlength="1000" rows="3" class="mt-1 w-full border rounded-xl p-3"></textarea></label>
+        <label class="block text-sm">Nama pembuat yang ditampilkan<input id="author-name" maxlength="60" required placeholder="Nama atau nama panggilan" class="mt-1 w-full border rounded-xl p-3"></label>
+        <label class="block text-sm">Link profil atau dukungan (opsional)<input id="author-link" type="url" maxlength="200" placeholder="https://instagram.com/... atau https://trakteer.id/..." class="mt-1 w-full border rounded-xl p-3"></label>
         <label class="block text-sm">File .zip, .skill, atau .md (maks. 10 MB)<input id="file" type="file" required accept=".zip,.skill,.md" class="mt-1 block w-full border rounded-xl p-3"></label>
         <button id="upload-btn" class="rounded-xl bg-indigo-600 text-white px-5 py-3 font-semibold">Unggah untuk ditinjau</button>
       </form>
@@ -102,7 +104,7 @@
     try {
       const { error: storageError } = await client.storage.from('member-submissions').upload(path, file, { upsert: false, contentType: file.type || 'application/octet-stream' });
       if (storageError) throw storageError;
-      const { error: dbError } = await client.from('submissions').insert({ title: $('title').value.trim(), description: $('description').value.trim(), file_name: file.name, storage_path: path });
+      const { error: dbError } = await client.from('submissions').insert({ title: $('title').value.trim(), description: $('description').value.trim(), file_name: file.name, storage_path: path, author_name: $('author-name').value.trim(), author_link: $('author-link').value.trim() });
       if (dbError) { await client.storage.from('member-submissions').remove([path]); throw dbError; }
       $('upload-form').reset(); notify('Unggahan terkirim dan menunggu persetujuan admin.'); await loadMemberData(user);
     } catch (error) { notify(error.message || 'Unggahan gagal.'); }
