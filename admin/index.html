@@ -126,7 +126,7 @@ const sub = r => `<article data-id="${r.id}" class="bg-white border rounded-2xl 
   <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><b class="text-sm text-slate-900">${esc(r.title)}</b>
     <span>${new Date(r.created_at).toLocaleString('id-ID')} &middot; <b>${SL[r.status] || esc(r.status)}</b></span></div>
   <p class="mt-2 text-sm whitespace-pre-wrap">${esc(r.description || '')}</p>
-  <p class="text-xs text-slate-500 mt-1">File: ${esc(r.file_name)}</p>
+  <p class="text-xs text-slate-500 mt-1">Pembuat: ${esc(r.author_name || "-")} &middot; ${esc(r.author_link || "tanpa link")} &middot; ${r.downloads || 0} unduhan<br>File: ${esc(r.file_name)}</p>
   <div class="flex flex-wrap gap-2 mt-4 text-sm">
     <button data-a="sstatus" data-v="approved" class="${btn}" ${r.status === 'approved' ? 'disabled' : ''}>Setujui</button>
     <button data-a="sstatus" data-v="rejected" class="${btn}" ${r.status === 'rejected' ? 'disabled' : ''}>Tolak</button>
