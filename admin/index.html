@@ -79,6 +79,9 @@ const T = {
   ,
   download_tokens: { name: 'Unduhan', noAdd: true, order: ['created_at', false], fields: [],
     hint: 'Setelah pembayaran terkonfirmasi, buat link unduhan sementara untuk pembeli lalu kirim lewat WhatsApp atau email. Link punya batas waktu dan jumlah unduhan, dan bisa dicabut.' }
+  ,
+  submissions: { name: 'Karya', noAdd: true, order: ['created_at', false], fields: [],
+    hint: 'Karya kiriman member. Karya berstatus disetujui tampil di beranda (bagian Karya Komunitas) dan di halaman /member/. Unduh file untuk memeriksanya sebelum menyetujui.' }
 };
 let tab = 'site_menu', rows = [], prods = [];
 
@@ -118,7 +121,18 @@ const dl = r => { const link = `https://sobatkarya.my.id/unduh/?t=${r.token}`, e
   <p class="text-xs text-slate-500 mt-1">Diunduh ${r.downloads}/${r.max_downloads}x &middot; berlaku sampai ${exp.toLocaleString('id-ID')} &middot; ${r.revoked ? 'dicabut' : dead ? 'tidak aktif' : 'aktif'}</p>
   <input readonly value="${esc(link)}" class="${INP} text-xs">
   <div class="flex gap-2 mt-3 text-sm"><button data-a="copy" class="${btn}">Salin link</button><button data-a="revoke" class="${btn}" ${r.revoked ? 'disabled' : ''}>Cabut</button><button data-a="del" class="${btn} text-rose-600">Hapus</button></div></article>`; };
-const card = (r, i) => tab === 'site_inbox' ? inbox(r) : tab === 'download_tokens' ? dl(r) : `<article data-id="${r.id}" class="bg-white border rounded-2xl p-4 ${r.visible ? '' : 'opacity-60'}">
+const SL = { pending: 'menunggu tinjauan', approved: 'disetujui', rejected: 'ditolak' };
+const sub = r => `<article data-id="${r.id}" class="bg-white border rounded-2xl p-4 ${r.status === 'rejected' ? 'opacity-60' : ''}">
+  <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><b class="text-sm text-slate-900">${esc(r.title)}</b>
+    <span>${new Date(r.created_at).toLocaleString('id-ID')} &middot; <b>${SL[r.status] || esc(r.status)}</b></span></div>
+  <p class="mt-2 text-sm whitespace-pre-wrap">${esc(r.description || '')}</p>
+  <p class="text-xs text-slate-500 mt-1">File: ${esc(r.file_name)}</p>
+  <div class="flex flex-wrap gap-2 mt-4 text-sm">
+    <button data-a="sstatus" data-v="approved" class="${btn}" ${r.status === 'approved' ? 'disabled' : ''}>Setujui</button>
+    <button data-a="sstatus" data-v="rejected" class="${btn}" ${r.status === 'rejected' ? 'disabled' : ''}>Tolak</button>
+    <button data-a="sfile" class="${btn}">Unduh file</button>
+    <button data-a="sdel" class="${btn} text-rose-600">Hapus</button></div></article>`;
+const card = (r, i) => tab === 'site_inbox' ? inbox(r) : tab === 'download_tokens' ? dl(r) : tab === 'submissions' ? sub(r) : `<article data-id="${r.id}" class="bg-white border rounded-2xl p-4 ${r.visible ? '' : 'opacity-60'}">
   ${T[tab].head ? `<h3 class="font-semibold mb-3">${esc(r.label)}</h3>` : ''}
   <div class="grid sm:grid-cols-2 gap-3">${T[tab].fields.map(f => field(f, r)).join('')}</div>
   ${tab === 'site_products' ? uploads(r) : ''}
@@ -155,9 +169,16 @@ $('list').addEventListener('click', async e => {
     const { error } = await db.from('download_tokens').insert({ token: tk, product_id: +$('dl-prod').value, buyer: $('dl-buyer').value.trim(), expires_at: new Date(Date.now() + days * 864e5).toISOString(), max_downloads: max });
     return done(error, 'Link dibuat. Salin dan kirim ke pembeli.');
   }
-  const a = b.closest('article'), id = +a.dataset.id, i = rows.findIndex(r => r.id === id), r = rows[i], act = b.dataset.a;
+  const a = b.closest('article'), id = tab === 'submissions' ? a.dataset.id : +a.dataset.id, i = rows.findIndex(r => r.id === id), r = rows[i], act = b.dataset.a;
   if (act === 'save') { const { error } = await db.from(tab).update(collect(a)).eq('id', id); done(error, 'Tersimpan'); }
   else if (act === 'status') { const { error } = await db.from(tab).update({ status: b.dataset.v }).eq('id', id); done(error, 'Status diubah'); }
+  else if (act === 'sstatus') { const { error } = await db.rpc('admin_set_submission_status', { submission_id: id, new_status: b.dataset.v }); done(error, 'Status diubah'); }
+  else if (act === 'sfile') { const { data, error } = await db.storage.from('member-submissions').createSignedUrl(r.storage_path, 300); error ? toast(error.message) : window.open(data.signedUrl, '_blank', 'noopener'); }
+  else if (act === 'sdel') {
+    if (!confirm('Hapus karya ini beserta filenya?')) return;
+    await db.storage.from('member-submissions').remove([r.storage_path]);
+    const { error } = await db.from('submissions').delete().eq('id', id); done(error, 'Karya dihapus');
+  }
   else if (act === 'copy') navigator.clipboard.writeText(a.dataset.link).then(() => toast('Link disalin'));
   else if (act === 'revoke') { const { error } = await db.from(tab).update({ revoked: true }).eq('id', id); done(error, 'Link dicabut'); }
   else if (act === 'vis') { const { error } = await db.from(tab).update({ visible: !r.visible }).eq('id', id); done(error, r.visible ? 'Disembunyikan' : 'Ditampilkan'); }
