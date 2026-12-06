@@ -76,8 +76,11 @@ const T = {
   site_sections: { name: 'Section', noAdd: true, noDel: true, head: true, blank: {},
     hint: 'Atur urutan dan tampil/sembunyi tiap bagian beranda, serta teks judulnya. Kosongkan kolom teks untuk memakai teks bawaan di halaman. Bagian paling atas (hero) tetap.',
     fields: [['eyebrow','Label kecil di atas judul','text'],['title','Judul','text'],['subtitle','Teks pengantar','area']] }
+  ,
+  download_tokens: { name: 'Unduhan', noAdd: true, order: ['created_at', false], fields: [],
+    hint: 'Setelah pembayaran terkonfirmasi, buat link unduhan sementara untuk pembeli lalu kirim lewat WhatsApp atau email. Link punya batas waktu dan jumlah unduhan, dan bisa dicabut.' }
 };
-let tab = 'site_menu', rows = [];
+let tab = 'site_menu', rows = [], prods = [];
 
 const field = ([k, l, t], r) => t === 'check'
   ? `<label class="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" data-f="${k}" ${r[k] ? 'checked' : ''}> ${l}</label>`
@@ -100,7 +103,22 @@ const inbox = r => `<article data-id="${r.id}" class="bg-white border rounded-2x
     <button data-a="status" data-v="dibaca" class="${btn}">Tandai dibaca</button>
     <button data-a="status" data-v="selesai" class="${btn}">Selesai</button>
     <button data-a="del" class="${btn} text-rose-600">Hapus</button></div></article>`;
-const card = (r, i) => tab === 'site_inbox' ? inbox(r) : `<article data-id="${r.id}" class="bg-white border rounded-2xl p-4 ${r.visible ? '' : 'opacity-60'}">
+const prodName = id => (prods.find(p => p.id === id) || {}).title || 'Produk dihapus';
+const dlForm = () => { const w = prods.filter(p => p.file_path); return w.length ? `<div class="bg-white border rounded-2xl p-4"><div class="grid sm:grid-cols-2 gap-3">
+  <label class="text-xs font-medium text-slate-600 sm:col-span-2">Produk<select id="dl-prod" class="${INP}">${w.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select></label>
+  <label class="text-xs font-medium text-slate-600 sm:col-span-2">Catatan pembeli (nama atau kontak, hanya untukmu)<input id="dl-buyer" class="${INP}"></label>
+  <label class="text-xs font-medium text-slate-600">Masa berlaku (hari)<input id="dl-days" type="number" min="1" value="7" class="${INP}"></label>
+  <label class="text-xs font-medium text-slate-600">Maksimal unduhan<input id="dl-max" type="number" min="1" value="3" class="${INP}"></label></div>
+  <button data-a="mk" class="mt-3 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm">Buat link unduhan</button></div>`
+  : '<p class="text-sm text-slate-500">Belum ada produk dengan file. Unggah file produk di tab Produk dulu.</p>'; };
+const dl = r => { const link = `https://sobatkarya.my.id/unduh/?t=${r.token}`, exp = new Date(r.expires_at);
+  const dead = r.revoked || exp < new Date() || r.downloads >= r.max_downloads;
+  return `<article data-id="${r.id}" data-link="${esc(link)}" class="bg-white border rounded-2xl p-4 ${dead ? 'opacity-60' : ''}">
+  <div class="flex flex-wrap justify-between gap-2 text-sm"><b>${esc(prodName(r.product_id))}</b><span class="text-xs text-slate-500">${esc(r.buyer || 'tanpa catatan')}</span></div>
+  <p class="text-xs text-slate-500 mt-1">Diunduh ${r.downloads}/${r.max_downloads}x &middot; berlaku sampai ${exp.toLocaleString('id-ID')} &middot; ${r.revoked ? 'dicabut' : dead ? 'tidak aktif' : 'aktif'}</p>
+  <input readonly value="${esc(link)}" class="${INP} text-xs">
+  <div class="flex gap-2 mt-3 text-sm"><button data-a="copy" class="${btn}">Salin link</button><button data-a="revoke" class="${btn}" ${r.revoked ? 'disabled' : ''}>Cabut</button><button data-a="del" class="${btn} text-rose-600">Hapus</button></div></article>`; };
+const card = (r, i) => tab === 'site_inbox' ? inbox(r) : tab === 'download_tokens' ? dl(r) : `<article data-id="${r.id}" class="bg-white border rounded-2xl p-4 ${r.visible ? '' : 'opacity-60'}">
   ${T[tab].head ? `<h3 class="font-semibold mb-3">${esc(r.label)}</h3>` : ''}
   <div class="grid sm:grid-cols-2 gap-3">${T[tab].fields.map(f => field(f, r)).join('')}</div>
   ${tab === 'site_products' ? uploads(r) : ''}
@@ -121,7 +139,8 @@ async function load() {
   const { data, error } = o ? await db.from(tab).select('*').order(o[0], { ascending: o[1] }) : await db.from(tab).select('*').order('sort_order').order('id');
   if (error) return toast(error.message);
   rows = data;
-  $('list').innerHTML = rows.length ? rows.map(card).join('') : '<p class="text-sm text-slate-500">Belum ada isi. Tekan Tambah untuk membuat yang pertama.</p>';
+  if (tab === 'download_tokens') { const { data: pr } = await db.from('site_products').select('id,title,file_path').order('sort_order'); prods = pr || []; }
+  $('list').innerHTML = (tab === 'download_tokens' ? dlForm() : '') + (rows.length ? rows.map(card).join('') : '<p class="text-sm text-slate-500">Belum ada isi. Tekan Tambah untuk membuat yang pertama.</p>');
 }
 const collect = a => { const o = {}; a.querySelectorAll('[data-f]').forEach(e => o[e.dataset.f] = e.type === 'checkbox' ? e.checked : e.value.trim()); return o; };
 const done = (error, ok) => { toast(error ? error.message : ok); if (!error) load(); };
@@ -130,9 +149,17 @@ $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab
 
 $('list').addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
+  if (b.dataset.a === 'mk') {
+    const tk = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const days = Math.max(1, +$('dl-days').value || 7), max = Math.max(1, +$('dl-max').value || 3);
+    const { error } = await db.from('download_tokens').insert({ token: tk, product_id: +$('dl-prod').value, buyer: $('dl-buyer').value.trim(), expires_at: new Date(Date.now() + days * 864e5).toISOString(), max_downloads: max });
+    return done(error, 'Link dibuat. Salin dan kirim ke pembeli.');
+  }
   const a = b.closest('article'), id = +a.dataset.id, i = rows.findIndex(r => r.id === id), r = rows[i], act = b.dataset.a;
   if (act === 'save') { const { error } = await db.from(tab).update(collect(a)).eq('id', id); done(error, 'Tersimpan'); }
   else if (act === 'status') { const { error } = await db.from(tab).update({ status: b.dataset.v }).eq('id', id); done(error, 'Status diubah'); }
+  else if (act === 'copy') navigator.clipboard.writeText(a.dataset.link).then(() => toast('Link disalin'));
+  else if (act === 'revoke') { const { error } = await db.from(tab).update({ revoked: true }).eq('id', id); done(error, 'Link dicabut'); }
   else if (act === 'vis') { const { error } = await db.from(tab).update({ visible: !r.visible }).eq('id', id); done(error, r.visible ? 'Disembunyikan' : 'Ditampilkan'); }
   else if (act === 'up' || act === 'down') {
     const j = i + (act === 'up' ? -1 : 1); if (j < 0 || j >= rows.length) return;
