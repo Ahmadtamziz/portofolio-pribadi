@@ -7,29 +7,42 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Inter & FontAwesome Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
             darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                        }
-                    }
+            theme: { extend: {
+                fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], serif: ['"Source Serif 4"', 'Georgia', 'serif'] },
+                colors: {
+                    brand: { 50: '#FBF1EC', 100: '#F6E1D6', 500: '#D97757', 600: '#C15F3C', 700: '#A64D2F' },
+                    indigo: { 50: '#FBF1EC', 100: '#F6E1D6', 200: '#EDC5B2', 300: '#E6A98F', 400: '#E39A7E', 500: '#D97757', 600: '#C15F3C', 700: '#A64D2F' },
+                    slate: { 50: '#FAF9F5', 100: '#F0EEE6', 200: '#E8E6DC', 300: '#D1CFC5', 400: '#A8A69C', 500: '#73726C', 600: '#5E5D59', 700: '#3D3D3A', 800: '#262624', 900: '#141413' },
+                    emerald: { 50: '#F2F5EC', 100: '#E4EAD7', 600: '#5F7247', 700: '#4E5F3B' },
+                    sky: { 50: '#EEF4FA', 500: '#6A9BCC', 600: '#4F82B3' }
                 }
-            }
+            } }
         }
     </script>
+
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <style>
+        html, body { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+        body { background: #FAF9F5; color: #141413; -webkit-font-smoothing: antialiased; }
+        body h1, body h3, body section p.text-3xl, body section p.text-4xl { font-family: 'Source Serif 4', Georgia, serif; font-weight: 500 !important; letter-spacing: -0.015em; }
+        body h1 { line-height: 1.12; }
+        body .font-extrabold { font-weight: 600; }
+        body header.sticky { background: rgba(250, 249, 245, .88); }
+        body .shadow-sm, body .shadow-md, body .shadow-lg, body .shadow-xl, body .shadow-2xl { box-shadow: 0 1px 2px rgba(20,20,19,.05), 0 8px 24px rgba(20,20,19,.06) !important; }
+        body .rounded-3xl { border-radius: 1.5rem; }
+        body a, body button { -webkit-tap-highlight-color: transparent; }
+        #mobile-menu a { padding-top: .85rem; padding-bottom: .85rem; }
+        @media (max-width: 640px) {
+            body section { scroll-margin-top: 4.5rem; }
+            body h1 { font-size: 2.1rem; }
+            body section p.text-3xl, body section p.text-4xl { font-size: 1.75rem; line-height: 1.2; }
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
 
@@ -56,7 +69,7 @@
             </nav>
 
             <div id="nav-cta" class="hidden md:flex items-center space-x-4">
-                <a href="#komunitas" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm shadow-lg shadow-brand-500/25 transition transform hover:-translate-y-0.5">
+                <a href="/member/" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm shadow-lg shadow-brand-500/25 transition transform hover:-translate-y-0.5">
                     <i class="fa-solid fa-plus-circle mr-2"></i> Kirim Karya
                 </a>
             </div>
@@ -74,20 +87,19 @@
             <a href="#komunitas" class="block py-2 text-slate-600 hover:text-brand-600 font-medium">Kontribusi & Ide</a>
             <a href="#sosmed" class="block py-2 text-slate-600 hover:text-brand-600 font-medium">Sosial Media</a>
             <a href="#sawer" class="block py-2 text-slate-600 hover:text-brand-600 font-medium">Sawer Seikhlasnya</a>
-            <a href="#komunitas" class="block text-center bg-brand-600 text-white py-2.5 rounded-xl font-medium text-sm">Kirim Karya Kamu</a>
+            <a href="/member/" class="block text-center bg-brand-600 text-white py-2.5 rounded-xl font-medium text-sm">Kirim Karya Kamu</a>
         </div>
     </header>
 
     <!-- Hero Section -->
-    <section class="relative overflow-hidden pt-16 pb-24 lg:pt-24 lg:pb-32 bg-gradient-to-b from-indigo-50/50 via-white to-white">
-        <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
+    <section class="relative overflow-hidden pt-16 pb-24 lg:pt-24 lg:pb-32 bg-slate-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
             <div class="inline-flex items-center space-x-2 bg-brand-50 border border-brand-100 px-3.5 py-1.5 rounded-full text-brand-700 text-xs font-semibold mb-6 shadow-sm">
                 <span class="flex h-2 w-2 rounded-full bg-brand-600 animate-pulse"></span>
                 <span>Wadah Kolaborasi, Tools & Produk Kreator Indonesia</span>
             </div>
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
-                Satu Tempat untuk <span class="bg-gradient-to-r from-brand-600 to-indigo-500 bg-clip-text text-transparent">Berkarya, Berbagi & Tumbuh</span> Bersama.
+                Satu Tempat untuk <span class="text-brand-600 italic">Berkarya, Berbagi & Tumbuh</span> Bersama.
             </h1>
             <p class="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
                 Nikmati *tools* gratis siap pakai, temukan produk digital berkualitas, bagikan ide atau karyamu, dan dukung kreator lokal sepenuh hati.
@@ -317,6 +329,7 @@
                             <label class="block text-xs font-semibold text-indigo-100 mb-1">Pesan / Detail Tautan Produk</label>
                             <textarea id="sub-message" required rows="4" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-indigo-300 focus:outline-none focus:border-white text-sm" placeholder="Tuliskan masukanmu atau deskripsi & link karya yang ingin dibagikan..."></textarea>
                         </div>
+                        <div id="ts-box" class="flex justify-center"></div>
                         <button type="submit" class="w-full bg-white text-brand-700 font-bold py-3.5 rounded-xl shadow-lg hover:bg-indigo-50 transition text-sm">
                             <i class="fa-solid fa-paper-plane mr-2"></i> Kirim Kontribusi Sobat
                         </button>
@@ -425,6 +438,8 @@
                 <a href="/privasi/" class="hover:text-white transition">Kebijakan Privasi</a>
                 <a href="/syarat/" class="hover:text-white transition">Syarat &amp; Ketentuan</a>
                 <a href="/kontak/" class="hover:text-white transition">Kontak</a>
+                <a href="/member/" class="hover:text-white transition">Area Member</a>
+                <a href="/admin/" class="hover:text-white transition">Admin</a>
             </div>
         </div>
     </footer>
@@ -469,23 +484,36 @@
         }
 
         // Form Submission Handler
+        let tsId = null;
+        const TS_SITEKEY = '0x4AAAAAAGi88Ha5Uo3MT014';
+        (function tsInit(n) {
+            n = n || 0;
+            if (window.turnstile) { if (!TS_SITEKEY.startsWith('ISI_')) tsId = turnstile.render('#ts-box', { sitekey: TS_SITEKEY, theme: 'light' }); }
+            else if (n < 50) setTimeout(() => tsInit(n + 1), 200);
+        })();
         async function handleSubmission(event) {
             event.preventDefault();
-            const API = 'https://ukhcjzvpjzfnggedwjwe.supabase.co/rest/v1/';
-            const KEY = 'sb_publishable_4vpQRGzPOXR7OB6-h9U9-Q_DeuNg26G';
             const name = document.getElementById('sub-name').value.trim();
             const category = document.getElementById('sub-category').value;
             const message = document.getElementById('sub-message').value.trim();
+            const token = (window.turnstile && tsId !== null) ? turnstile.getResponse(tsId) : '';
+            if (!token) return showModalMessage('Selesaikan verifikasi "bukan robot" dulu, lalu kirim lagi.', 'Verifikasi Dibutuhkan');
             try { if (Date.now() - Number(localStorage.getItem('sk_last') || 0) < 60000) return showModalMessage('Tunggu sebentar sebelum mengirim lagi.', 'Terlalu Cepat'); } catch (e) {}
             try {
-                const r = await fetch(API + 'site_inbox', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ name, category, message }) });
-                if (!r.ok) throw new Error(r.status);
+                const r = await fetch('https://ukhcjzvpjzfnggedwjwe.supabase.co/functions/v1/contribute', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_4vpQRGzPOXR7OB6-h9U9-Q_DeuNg26G' },
+                    body: JSON.stringify({ name, category, message, token })
+                });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok) throw new Error(d.error || 'gagal');
                 try { localStorage.setItem('sk_last', Date.now()); } catch (e) {}
                 showModalMessage(`Terima kasih banyak, ${name}! Kontribusi kamu untuk kategori "${category}" telah terkirim dan akan segera kami tinjau.`, 'Kontribusi Berhasil!');
                 document.getElementById('submission-form').reset();
             } catch (e) {
-                showModalMessage('Pesan belum terkirim. Coba lagi beberapa saat.', 'Gagal Mengirim');
+                showModalMessage(e.message && e.message !== 'gagal' ? e.message : 'Pesan belum terkirim. Coba lagi beberapa saat.', 'Gagal Mengirim');
             }
+            if (tsId !== null) turnstile.reset(tsId);
         }
     </script>
 
@@ -500,6 +528,7 @@
         const safe = u => /^(#|\/|https?:\/\/|mailto:)/i.test(u || '') ? u : '#';
         const ext = u => /^https?:/i.test(u || '') ? ' target="_blank" rel="noopener"' : '';
         const $ = id => document.getElementById(id);
+        $('mobile-menu').addEventListener('click', e => { if (e.target.closest('a')) $('mobile-menu').classList.add('hidden'); });
 
         fetch(API + 'site_sections?select=*&order=sort_order.asc,id.asc', { headers: { apikey: KEY } })
             .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -561,7 +590,7 @@
         }).catch(() => {});
 
         get('site_products').then(p => {
-            const grads = ['from-brand-600 to-indigo-500', 'from-emerald-600 to-teal-500', 'from-amber-500 to-orange-500'];
+            const grads = ['from-[#C15F3C] to-[#D97757]', 'from-[#5F7247] to-[#788C5D]', 'from-[#4F82B3] to-[#6A9BCC]'];
             $('product-grid').innerHTML = p.length ? p.map((x, i) => {
                 const bg = x.cover_url ? `style="background-image:linear-gradient(to top,rgba(15,23,42,.75),rgba(15,23,42,.15)),url('${esc(safe(x.cover_url))}');background-size:cover;background-position:center"` : '';
                 const action = x.button_url
