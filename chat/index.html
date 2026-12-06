@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tanya Karya – Chatbot DeepSeek | SobatKarya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--panel:#fff;--ink:#14213d;--mute:#6b7690;--line:#d9dfeb;--acc:#1f5eff;--acc-ink:#fff;--bot:#fff;--code:#101a30;--warn:#ffc23c}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1424;--panel:#141d33;--ink:#e8edf8;--mute:#8e9ab5;--line:#25314f;--acc:#4d83ff;--bot:#18233d;--code:#0a1020}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;justify-content:center}
+.app{width:100%;max-width:860px;height:100%;display:flex;flex-direction:column;background:var(--panel);border-inline:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;font-weight:800;margin:0;flex:1;letter-spacing:-.02em}
+header h1 small{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
+select,input,textarea,button{font:inherit;color:inherit}
+select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;max-width:190px}
+.ib{background:none;border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer}
+.ib:hover{background:var(--bg)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#log{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:88%;padding:11px 14px;border-radius:14px;line-height:1.6;font-size:15px;word-wrap:break-word;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:4px;white-space:pre-wrap}
+.msg.bot{align-self:flex-start;background:var(--bot);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.err{border-color:#d33;color:#d33}
+.msg p{margin:0 0 .7em}.msg p:last-child{margin:0}
+.msg ul{margin:.3em 0 .7em;padding-left:1.3em}
+.msg h3,.msg h4{margin:.6em 0 .3em}
+.msg code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:.9em}
+.msg pre{background:var(--code);color:#e6ecff;padding:12px;border-radius:10px;overflow-x:auto;position:relative;margin:.6em 0}
+.msg pre code{background:none;padding:0;color:inherit}
+.cp{position:absolute;top:6px;right:6px;font-size:11px;background:#ffffff1f;border:0;color:#e6ecff;border-radius:6px;padding:3px 8px;cursor:pointer}
+.empty{margin:auto;text-align:center;color:var(--mute);max-width:380px}
+.empty b{display:block;font-size:22px;color:var(--ink);margin-bottom:6px;letter-spacing:-.02em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chips button{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:13px}
+.chips button:hover{border-color:var(--acc)}
+.dots::after{content:'●●●';letter-spacing:3px;font-size:10px;color:var(--mute);animation:b 1s infinite}
+@keyframes b{50%{opacity:.25}}
+form{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);align-items:flex-end}
+textarea{flex:1;resize:none;max-height:160px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;line-height:1.4}
+#send{background:var(--acc);color:var(--acc-ink);border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer}
+#send.stop{background:#d33}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(440px,92vw);padding:20px}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 12px;font-size:18px}
+dialog label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+dialog input,dialog textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.note{font-size:12px;color:var(--mute);margin-top:4px}
+.warn{background:color-mix(in srgb,var(--warn) 25%,transparent);border-radius:8px;padding:8px 10px;font-size:12px;margin-top:12px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.row button{padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer}
+.row .pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Tanya Karya<small>Chatbot DeepSeek · SobatKarya</small></h1>
+    <select id="model" aria-label="Model">
+      <option>deepseek-flash</option>
+      <option>deepseek-v4-flash</option>
+      <option>deepseek-v4.1-flash-1017</option>
+      <option>deepseek-v4.1-flash:fast</option>
+      <option>deepseek-v4.1-flash:night</option>
+    </select>
+    <button class="ib" id="newBtn" title="Percakapan baru">Baru</button>
+    <button class="ib" id="setBtn" title="Pengaturan">Atur</button>
+  </header>
+  <div id="log" aria-live="polite"></div>
+  <form id="f">
+    <textarea id="in" rows="1" placeholder="Tulis pertanyaan, Enter untuk kirim" aria-label="Pesan"></textarea>
+    <button id="send" type="submit">Kirim</button>
+  </form>
+</div>
+
+<dialog id="dlg">
+  <h2>Pengaturan</h2>
+  <label for="key">API key</label>
+  <input id="key" type="password" placeholder="sk-..." autocomplete="off">
+  <div class="note">Disimpan hanya di browser kamu (localStorage), tidak ikut ke GitHub.</div>
+  <label for="base">Alamat API</label>
+  <input id="base" type="text">
+  <label for="sys">Instruksi sistem</label>
+  <textarea id="sys" rows="3"></textarea>
+  <label for="temp">Kreativitas (0–2): <span id="tv"></span></label>
+  <input id="temp" type="range" min="0" max="2" step="0.1">
+  <div class="warn">Jangan tulis API key langsung di file HTML. Semua file di GitHub Pages bisa dibaca siapa saja.</div>
+  <div class="row"><button id="clr">Hapus riwayat</button><button class="pri" id="save">Simpan</button></div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const S={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const DEF_BASE='https://router.ariaseta.com/v1';
+let msgs=[];try{msgs=JSON.parse(S.get('sk_chat','[]'))}catch(e){}
+let ctrl=null;
+const log=$('log'),inp=$('in'),send=$('send');
+
+$('model').value=S.get('sk_model','deepseek-v4-flash');
+$('model').onchange=e=>S.set('sk_model',e.target.value);
+
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function md(t){
+  const parts=t.split(/```/);
+  return parts.map((p,i)=>{
+    if(i%2){const nl=p.indexOf('\n');return '<pre><button class="cp" type="button">Salin</button><code>'+esc(nl>=0?p.slice(nl+1):p)+'</code></pre>'}
+    let h=esc(p).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/^#{1,2} (.+)$/gm,'<h3>$1</h3>').replace(/^#{3,} (.+)$/gm,'<h4>$1</h4>');
+    h=h.replace(/(?:^[-*] .+(?:\n|$))+/gm,m=>'<ul>'+m.trim().split('\n').map(l=>'<li>'+l.slice(2)+'</li>').join('')+'</ul>');
+    return h.split(/\n{2,}/).map(b=>/^<(ul|h3|h4)/.test(b.trim())?b:'<p>'+b.replace(/\n/g,'<br>')+'</p>').join('');
+  }).join('');
+}
+function add(role,text,cls){
+  const d=document.createElement('div');d.className='msg '+role+(cls?' '+cls:'');
+  if(role==='user')d.textContent=text;else d.innerHTML=md(text);
+  log.appendChild(d);log.scrollTop=log.scrollHeight;return d;
+}
+log.addEventListener('click',e=>{
+  if(e.target.classList.contains('cp')){
+    const c=e.target.nextElementSibling.textContent;
+    try{navigator.clipboard.writeText(c);e.target.textContent='Tersalin';setTimeout(()=>e.target.textContent='Salin',1200)}catch(x){}
+  }
+});
+function render(){
+  log.innerHTML='';
+  if(!msgs.length){
+    log.innerHTML='<div class="empty"><b>Mau tanya apa hari ini?</b>Jawaban datang langsung dari DeepSeek.<div class="chips"></div></div>';
+    ['Buatkan caption Instagram untuk toko roti','Jelaskan cara kerja API dengan sederhana','Perbaiki kalimat: saya mau tanya soal pesanan'].forEach(t=>{
+      const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{inp.value=t;f.requestSubmit()};log.querySelector('.chips').appendChild(b);
+    });
+  } else msgs.forEach(m=>add(m.role==='user'?'user':'bot',m.content));
+}
+const save=()=>S.set('sk_chat',JSON.stringify(msgs.slice(-40)));
+
+function setBusy(b){send.textContent=b?'Stop':'Kirim';send.classList.toggle('stop',b)}
+
+async function ask(){
+  const text=inp.value.trim();if(!text)return;
+  const key=S.get('sk_key','');
+  if(!key){$('dlg').showModal();return}
+  if(!msgs.length)log.innerHTML='';
+  inp.value='';inp.style.height='auto';
+  msgs.push({role:'user',content:text});add('user',text);
+  const out=add('bot','','');out.classList.add('dots');
+  const sys=S.get('sk_sys','Kamu asisten yang membantu. Jawab dalam bahasa yang dipakai pengguna.');
+  const body={model:$('model').value,stream:true,temperature:parseFloat(S.get('sk_temp','0.7')),
+    messages:[{role:'system',content:sys},...msgs.slice(-20)]};
+  ctrl=new AbortController();setBusy(true);
+  let acc='';
+  try{
+    const base=S.get('sk_base',DEF_BASE).replace(/\/+$/,'');
+    const r=await fetch(base+'/chat/completions',{method:'POST',signal:ctrl.signal,
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body)});
+    if(!r.ok){let m=await r.text();try{m=JSON.parse(m).error.message||m}catch(e){}throw new Error('Server menjawab '+r.status+': '+m.slice(0,200))}
+    out.classList.remove('dots');
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){
+      const {done,value}=await rd.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split('\n');buf=lines.pop();
+      for(const l of lines){
+        if(!l.startsWith('data:'))continue;
+        const d=l.slice(5).trim();if(d==='[DONE]')continue;
+        try{const c=JSON.parse(d).choices?.[0]?.delta?.content;if(c){acc+=c;out.innerHTML=md(acc);log.scrollTop=log.scrollHeight}}catch(e){}
+      }
+    }
+    if(!acc)out.textContent='(Jawaban kosong)';
+    else{msgs.push({role:'assistant',content:acc});save()}
+  }catch(e){
+    out.classList.remove('dots');
+    if(e.name==='AbortError'){if(acc){msgs.push({role:'assistant',content:acc});save()}else out.remove()}
+    else{
+      msgs.pop();
+      out.classList.add('err');
+      out.textContent=e.message==='Failed to fetch'?'Tidak bisa terhubung. Cek alamat API, koneksi, atau apakah server mengizinkan akses dari domain ini (CORS).':e.message;
+    }
+  }
+  ctrl=null;setBusy(false);inp.focus();
+}
+const f=$('f');
+f.onsubmit=e=>{e.preventDefault();ctrl?ctrl.abort():ask()};
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit()}});
+inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,160)+'px'});
+
+$('newBtn').onclick=()=>{if(ctrl)ctrl.abort();msgs=[];save();render()};
+$('setBtn').onclick=()=>{
+  $('key').value=S.get('sk_key','');$('base').value=S.get('sk_base',DEF_BASE);
+  $('sys').value=S.get('sk_sys','Kamu asisten yang membantu. Jawab dalam bahasa yang dipakai pengguna.');
+  $('temp').value=S.get('sk_temp','0.7');$('tv').textContent=$('temp').value;$('dlg').showModal();
+};
+$('temp').oninput=e=>$('tv').textContent=e.target.value;
+$('save').onclick=()=>{S.set('sk_key',$('key').value.trim());S.set('sk_base',$('base').value.trim()||DEF_BASE);S.set('sk_sys',$('sys').value);S.set('sk_temp',$('temp').value);$('dlg').close()};
+$('clr').onclick=()=>{msgs=[];save();render();$('dlg').close()};
+render();
+</script>
+</body>
+</html>
