@@ -274,6 +274,19 @@
     </section>
 
     <!-- Section: Kontribusi & Komunitas (Form) -->
+    <!-- Karya Komunitas -->
+    <section id="karya" class="py-20 bg-white border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <h2 class="text-brand-600 font-semibold tracking-wide uppercase text-sm">Karya Komunitas</h2>
+                <p class="mt-2 text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Karya dari Para Sobat</p>
+                <p class="mt-4 text-slate-600">Template, skill, dan catatan yang dibagikan gratis oleh member SobatKarya. Semua karya ditinjau admin sebelum tampil.</p>
+            </div>
+            <div id="karya-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"><p class="md:col-span-3 text-center text-slate-500">Memuat karya…</p></div>
+            <div class="text-center mt-10"><a href="/member/" class="inline-block bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-medium text-sm shadow-lg shadow-brand-500/25 transition">Kirim karyamu</a></div>
+        </div>
+    </section>
+
     <section id="komunitas" class="py-20 bg-white">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-gradient-to-br from-brand-600 to-indigo-700 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
@@ -502,6 +515,27 @@
                     else { const t = h.nextElementSibling; set(h, x.eyebrow); set(t, x.title); set(t && t.nextElementSibling, x.subtitle); }
                 });
             }).catch(() => {});
+
+        const BASE = API.replace('/rest/v1/', '');
+        fetch(API + 'submissions?select=id,title,description,file_name,storage_path&status=eq.approved&order=created_at.desc&limit=12', { headers: { apikey: KEY } })
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(w => {
+                const g = $('karya-grid'); if (!g) return;
+                g.innerHTML = w.length ? w.map(x => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col">
+                    <h3 class="font-bold text-slate-900">${esc(x.title)}</h3>
+                    <p class="text-sm text-slate-600 mt-2 flex-1">${esc(x.description)}</p>
+                    <p class="text-xs text-slate-400 mt-3">${esc(x.file_name)}</p>
+                    <button data-path="${esc(x.storage_path)}" class="karya-dl mt-4 bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition">Unduh</button></div>`).join('')
+                    : '<p class="md:col-span-3 text-center text-slate-500">Belum ada karya yang tampil. Jadilah yang pertama mengirim!</p>';
+                g.querySelectorAll('.karya-dl').forEach(b => b.onclick = async () => {
+                    try {
+                        const path = b.dataset.path.split('/').map(encodeURIComponent).join('/');
+                        const r = await fetch(BASE + '/storage/v1/object/sign/member-submissions/' + path, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 60 }) });
+                        const d = await r.json(); if (!r.ok || !d.signedURL) throw new Error('sign');
+                        location.href = BASE + '/storage/v1' + d.signedURL;
+                    } catch (e) { showModalMessage('File belum bisa diunduh. Coba lagi nanti.', 'Gagal Mengunduh'); }
+                });
+            }).catch(() => { const g = $('karya-grid'); if (g) g.innerHTML = '<p class="md:col-span-3 text-center text-slate-500">Karya belum dapat dimuat saat ini.</p>'; });
 
         get('site_menu').then(m => {
             const links = m.filter(x => !x.is_cta), cta = m.find(x => x.is_cta);
