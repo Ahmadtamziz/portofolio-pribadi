@@ -412,7 +412,7 @@
     </section>
 
     <!-- Keterangan otomatisasi (YouTube) -->
-    <section class="py-10 bg-slate-50 border-t border-slate-200">
+    <section id="otomatisasi" class="py-10 bg-slate-50 border-t border-slate-200">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <p class="text-sm text-slate-500 leading-relaxed">Di balik layar, SobatKarya memakai alur otomatisasi (n8n) untuk mengunggah video ke channel YouTube milik pengelola, lewat izin resmi Google (OAuth). Kami tidak meminta akses ke akun Google pengunjung. Selengkapnya di <a href="/privasi/" class="text-brand-600 underline">Kebijakan Privasi</a>.</p>
         </div>
@@ -534,6 +534,7 @@
             .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(list => {
                 const foot = document.querySelector('footer');
+                setTimeout(() => { const band = $('otomatisasi'); if (band) foot.before(band); }, 0);
                 list.forEach(x => {
                     const el = $(x.key); if (!el) return;
                     foot.before(el);
