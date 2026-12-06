@@ -295,7 +295,7 @@
                 <p class="mt-4 text-slate-600">Template, skill, dan catatan yang dibagikan gratis oleh member SobatKarya. Semua karya ditinjau admin sebelum tampil.</p>
             </div>
             <div id="karya-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"><p class="md:col-span-3 text-center text-slate-500">Memuat karya…</p></div>
-            <div class="text-center mt-10"><a href="/member/" class="inline-block bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-medium text-sm shadow-lg shadow-brand-500/25 transition">Kirim karyamu</a></div>
+            <div class="text-center mt-10"><a href="/member/" class="inline-block bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-medium text-sm shadow-lg shadow-brand-500/25 transition">Bagikan karyamu (gratis)</a><p class="text-xs text-slate-500 mt-3">Daftar sebagai member, unggah karyamu, dan namamu tampil sebagai pembuat.</p></div>
         </div>
     </section>
 
@@ -304,10 +304,10 @@
             <div class="bg-gradient-to-br from-brand-600 to-indigo-700 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
                 <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
                 <div class="relative z-10">
-                    <h2 class="text-xs font-bold uppercase tracking-widest text-indigo-200 mb-2">Ruang Aspirasi & Karya</h2>
-                    <p class="text-3xl font-bold">Punya Kritik, Ide Tools, atau Mau Unggah Produkmu?</p>
+                    <h2 class="text-xs font-bold uppercase tracking-widest text-indigo-200 mb-2">Ruang Aspirasi</h2>
+                    <p class="text-3xl font-bold">Punya Kritik, Saran, atau Ide Tools?</p>
                     <p class="text-indigo-100 mt-2 mb-8 text-sm leading-relaxed">
-                        Website ini dibangun bersama. Sampaikan masukan agar kami makin berkembang, atau daftarkan karya/produkmu agar bisa dimanfaatkan oleh pengunjung lainnya!
+                        Ruang ini untuk kritik, saran, dan ide tools. Mau menjual produkmu di Etalase? Pilih kategori Ajukan Produk. Mau membagikan karya gratis? Unggah lewat Area Member.
                     </p>
 
                     <form id="submission-form" onsubmit="handleSubmission(event)" class="space-y-4">
@@ -321,13 +321,13 @@
                                 <select id="sub-category" class="w-full bg-indigo-900 border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white text-sm">
                                     <option value="Kritik & Saran" class="bg-slate-800 text-white">Kritik & Saran</option>
                                     <option value="Ide Fitur / Tools" class="bg-slate-800 text-white">Ide Fitur / Tools Baru</option>
-                                    <option value="Upload Produk / Karya" class="bg-slate-800 text-white">Ajukan Produk / Karya Saya</option>
+                                    <option value="Ajukan Produk Etalase" class="bg-slate-800 text-white">Ajukan Produk untuk Etalase (dijual)</option>
                                 </select>
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-indigo-100 mb-1">Pesan / Detail Tautan Produk</label>
-                            <textarea id="sub-message" required rows="4" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-indigo-300 focus:outline-none focus:border-white text-sm" placeholder="Tuliskan masukanmu atau deskripsi & link karya yang ingin dibagikan..."></textarea>
+                            <label class="block text-xs font-semibold text-indigo-100 mb-1">Pesan / Detail</label>
+                            <textarea id="sub-message" required rows="4" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-indigo-300 focus:outline-none focus:border-white text-sm" placeholder="Tuliskan kritik, saran, ide tools, atau detail & link produk yang ingin diajukan..."></textarea>
                         </div>
                         <div id="ts-box" class="flex justify-center"></div>
                         <button type="submit" class="w-full bg-white text-brand-700 font-bold py-3.5 rounded-xl shadow-lg hover:bg-indigo-50 transition text-sm">
@@ -506,12 +506,12 @@
                     body: JSON.stringify({ name, category, message, token })
                 });
                 const d = await r.json().catch(() => ({}));
-                if (!r.ok) throw new Error(d.error || 'gagal');
+                if (!r.ok) throw new Error((d.error || d.message || 'Server menolak permintaan') + ' (kode ' + r.status + ')');
                 try { localStorage.setItem('sk_last', Date.now()); } catch (e) {}
                 showModalMessage(`Terima kasih banyak, ${name}! Kontribusi kamu untuk kategori "${category}" telah terkirim dan akan segera kami tinjau.`, 'Kontribusi Berhasil!');
                 document.getElementById('submission-form').reset();
             } catch (e) {
-                showModalMessage(e.message && e.message !== 'gagal' ? e.message : 'Pesan belum terkirim. Coba lagi beberapa saat.', 'Gagal Mengirim');
+                showModalMessage(e instanceof TypeError ? 'Tidak dapat terhubung ke server. Periksa koneksi internetmu lalu coba lagi.' : e.message, 'Gagal Mengirim');
             }
             if (tsId !== null) turnstile.reset(tsId);
         }
@@ -547,24 +547,49 @@
             }).catch(() => {});
 
         const BASE = API.replace('/rest/v1/', '');
-        fetch(API + 'submissions?select=id,title,description,file_name,storage_path&status=eq.approved&order=created_at.desc&limit=12', { headers: { apikey: KEY } })
+        const modal = document.createElement('div');
+        modal.className = 'hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/40 p-4';
+        document.body.appendChild(modal);
+        modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) modal.classList.add('hidden'); });
+        const doDownload = async x => {
+            try {
+                fetch(API + 'rpc/count_submission_download', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: x.id }) }).catch(() => {});
+                const path = x.storage_path.split('/').map(encodeURIComponent).join('/');
+                const r = await fetch(BASE + '/storage/v1/object/sign/member-submissions/' + path, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 60 }) });
+                const d = await r.json(); if (!r.ok || !d.signedURL) throw new Error('sign');
+                modal.classList.add('hidden');
+                location.href = BASE + '/storage/v1' + d.signedURL;
+            } catch (e) { modal.classList.add('hidden'); showModalMessage('File belum bisa diunduh. Coba lagi nanti.', 'Gagal Mengunduh'); }
+        };
+        const openDl = x => {
+            const who = x.author_name || 'seorang Sobat';
+            const btn = 'block text-center border border-slate-300 rounded-xl py-2.5 hover:bg-slate-50';
+            modal.innerHTML = `<div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl">
+                <h3 class="text-xl">Sebelum mengunduh</h3>
+                <p class="text-sm text-slate-600 mt-2">&ldquo;${esc(x.title)}&rdquo; dibagikan gratis oleh <b>${esc(who)}</b>. Kalau bermanfaat, sampaikan terima kasihmu lewat salah satu cara ini.</p>
+                <div class="mt-4 space-y-2 text-sm">
+                    ${x.author_link ? `<a href="${esc(safe(x.author_link))}" target="_blank" rel="noopener" class="${btn}">Kunjungi profil / dukung ${esc(who)}</a>` : ''}
+                    <a href="#sosmed" data-close class="${btn}">Ikuti SobatKarya</a>
+                    <a href="#sawer" data-close class="${btn}">Sawer seikhlasnya untuk SobatKarya</a>
+                </div>
+                <button id="dl-go" class="mt-4 w-full bg-brand-600 hover:bg-brand-700 text-white rounded-xl py-3 font-medium">Unduh sekarang</button>
+                <button data-close class="mt-1 w-full text-sm text-slate-500 py-2">Batal</button>
+                <p class="text-xs text-slate-400 mt-2">Periksa file sebelum dipakai. Dengan mengunduh, kamu menyetujui <a class="underline" href="/syarat/">Syarat &amp; Ketentuan</a>.</p></div>`;
+            modal.classList.remove('hidden');
+            $('dl-go').onclick = () => doDownload(x);
+        };
+        fetch(API + 'submissions?select=id,title,description,file_name,storage_path,author_name,author_link,downloads&status=eq.approved&order=created_at.desc&limit=12', { headers: { apikey: KEY } })
             .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(w => {
                 const g = $('karya-grid'); if (!g) return;
-                g.innerHTML = w.length ? w.map(x => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col">
-                    <h3 class="font-bold text-slate-900">${esc(x.title)}</h3>
-                    <p class="text-sm text-slate-600 mt-2 flex-1">${esc(x.description)}</p>
+                g.innerHTML = w.length ? w.map((x, i) => `<div class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col">
+                    <h3 class="font-bold text-slate-900 text-lg">${esc(x.title)}</h3>
+                    <p class="text-xs text-slate-500 mt-1">oleh ${esc(x.author_name || 'Sobat')} &middot; ${x.downloads || 0} unduhan</p>
+                    <p class="text-sm text-slate-600 mt-3 flex-1">${esc(x.description)}</p>
                     <p class="text-xs text-slate-400 mt-3">${esc(x.file_name)}</p>
-                    <button data-path="${esc(x.storage_path)}" class="karya-dl mt-4 bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition">Unduh</button></div>`).join('')
-                    : '<p class="md:col-span-3 text-center text-slate-500">Belum ada karya yang tampil. Jadilah yang pertama mengirim!</p>';
-                g.querySelectorAll('.karya-dl').forEach(b => b.onclick = async () => {
-                    try {
-                        const path = b.dataset.path.split('/').map(encodeURIComponent).join('/');
-                        const r = await fetch(BASE + '/storage/v1/object/sign/member-submissions/' + path, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 60 }) });
-                        const d = await r.json(); if (!r.ok || !d.signedURL) throw new Error('sign');
-                        location.href = BASE + '/storage/v1' + d.signedURL;
-                    } catch (e) { showModalMessage('File belum bisa diunduh. Coba lagi nanti.', 'Gagal Mengunduh'); }
-                });
+                    <button data-i="${i}" class="karya-dl mt-4 bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition">Unduh</button></div>`).join('')
+                    : '<p class="md:col-span-3 text-center text-slate-500">Belum ada karya yang tampil. Jadilah yang pertama membagikan!</p>';
+                g.querySelectorAll('.karya-dl').forEach(b => b.onclick = () => openDl(w[+b.dataset.i]));
             }).catch(() => { const g = $('karya-grid'); if (g) g.innerHTML = '<p class="md:col-span-3 text-center text-slate-500">Karya belum dapat dimuat saat ini.</p>'; });
 
         get('site_menu').then(m => {
