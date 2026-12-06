@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Unduh Produk | SobatKarya.my.id</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>body{font-family:Inter,system-ui,sans-serif}</style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex items-center justify-center p-4">
+<main class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-8 text-center shadow-sm">
+  <div class="w-12 h-12 mx-auto rounded-xl bg-indigo-600 text-white font-extrabold text-xl flex items-center justify-center">S</div>
+  <h1 class="text-2xl font-extrabold mt-4">Unduh produkmu</h1>
+  <p id="msg" class="text-sm text-slate-600 mt-2">Terima kasih sudah membeli. Tekan tombol di bawah untuk mengunduh file. Setiap tekan memakai satu kuota unduhan.</p>
+  <button id="go" class="mt-6 w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl py-3 font-semibold disabled:opacity-50">Unduh file</button>
+  <p class="text-xs text-slate-400 mt-6">Masalah dengan tautan ini? Hubungi penjual lewat <a class="underline" href="/kontak/">halaman Kontak</a>.</p>
+</main>
+<script>
+const token = new URLSearchParams(location.search).get('t') || '';
+const msg = document.getElementById('msg'), go = document.getElementById('go');
+if (!/^[a-f0-9]{32}$/.test(token)) { msg.textContent = 'Tautan unduhan tidak valid.'; go.disabled = true; }
+go.onclick = async () => {
+  go.disabled = true; msg.textContent = 'Menyiapkan file…';
+  try {
+    const r = await fetch('https://ukhcjzvpjzfnggedwjwe.supabase.co/functions/v1/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_4vpQRGzPOXR7OB6-h9U9-Q_DeuNg26G' },
+      body: JSON.stringify({ token })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Gagal mengunduh.');
+    msg.textContent = 'Mengunduh ' + d.name + '. Jika tidak mulai otomatis, tekan tombol lagi.';
+    location.href = d.url; go.disabled = false;
+  } catch (e) { msg.textContent = e.message; go.disabled = !/^[a-f0-9]{32}$/.test(token) ? true : false; }
+};
+</script>
+</body>
+</html>
