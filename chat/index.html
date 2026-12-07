@@ -147,10 +147,7 @@ dialog input[type=range]{padding:0}
 
 <dialog id="dlg">
   <h2>Pengaturan</h2>
-  <label for="key">API key</label>
-  <input id="key" type="password" placeholder="sk-..." autocomplete="off">
-  <div class="note">Disimpan hanya di browser kamu, tidak ikut ke GitHub.</div>
-  <label for="base">Alamat API</label>
+  <label for="base">Alamat API (proxy)</label>
   <input id="base" type="text">
   <label for="pre">Gaya jawaban</label>
   <select id="pre"></select>
@@ -158,14 +155,15 @@ dialog input[type=range]{padding:0}
   <textarea id="sys" rows="3"></textarea>
   <label for="temp">Kreativitas (0–2): <span id="tv"></span></label>
   <input id="temp" type="range" min="0" max="2" step="0.1">
-  <div class="warn">Jangan tulis API key di file HTML. Semua file di GitHub Pages bisa dibaca siapa saja.</div>
+  <div class="note">API key tersimpan aman di server proxy, tidak ada di halaman ini.</div>
   <div class="row2"><button id="clr">Hapus semua riwayat</button><button class="pri" id="save">Simpan</button></div>
 </dialog>
 
 <script>
 const $=id=>document.getElementById(id);
 const S={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const DEF_BASE='https://router.ariaseta.com/v1';
+const DEF_BASE='https://tanya-kary.ahmadtamzizzuhriskom.workers.dev/v1';
+const getBase=()=>{const b=S.get('sk_base',DEF_BASE);return b.includes('router.ariaseta.com')?DEF_BASE:b};
 const PRESETS={
  'Asisten umum':'Kamu asisten yang membantu. Jawab dalam bahasa yang dipakai pengguna, ringkas dan jelas.',
  'Penulis konten':'Kamu penulis konten kreatif untuk media sosial Indonesia. Tulis dengan gaya santai, menarik, dan siap pakai.',
@@ -239,8 +237,6 @@ function hist(){
 const setBusy=b=>{sendB.textContent=b?'Stop':'Kirim';sendB.classList.toggle('stop',b)};
 
 async function ask(text,regen){
-  const key=S.get('sk_key','');
-  if(!key){openSet();return}
   if(!cc())newChat();
   const c=cc();
   if(!regen){c.msgs.push({role:'user',content:text});if(c.msgs.length===1)c.title=text.slice(0,40)}
@@ -250,8 +246,8 @@ async function ask(text,regen){
     messages:[{role:'system',content:S.get('sk_sys',PRESETS['Asisten umum'])},...c.msgs.slice(-20).map(m=>({role:m.role,content:m.content}))]};
   ctrl=new AbortController();setBusy(true);let acc='',bad=false;
   try{
-    const base=S.get('sk_base',DEF_BASE).replace(/\/+$/,'');
-    const r=await fetch(base+'/chat/completions',{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body)});
+    const base=getBase().replace(/\/+$/,'');
+    const r=await fetch(base+'/chat/completions',{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!r.ok){let m=await r.text();try{m=JSON.parse(m).error.message||m}catch(e){}throw new Error('Server menjawab '+r.status+': '+m.slice(0,200))}
     out.classList.remove('dots');
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
@@ -288,14 +284,14 @@ const pre=$('pre');pre.innerHTML='<option value="">Kustom</option>'+Object.keys(
 pre.onchange=()=>{if(pre.value)$('sys').value=PRESETS[pre.value]};
 function openSet(){
   document.body.classList.remove('open');
-  $('key').value=S.get('sk_key','');$('base').value=S.get('sk_base',DEF_BASE);
+  $('base').value=getBase();
   $('sys').value=S.get('sk_sys',PRESETS['Asisten umum']);
   pre.value=Object.keys(PRESETS).find(k=>PRESETS[k]===$('sys').value)||'';
   $('temp').value=S.get('sk_temp','0.7');$('tv').textContent=$('temp').value;$('dlg').showModal();
 }
 $('setBtn').onclick=$('setBtn2').onclick=openSet;
 $('temp').oninput=e=>$('tv').textContent=e.target.value;
-$('save').onclick=()=>{S.set('sk_key',$('key').value.trim());S.set('sk_base',$('base').value.trim()||DEF_BASE);S.set('sk_sys',$('sys').value);S.set('sk_temp',$('temp').value);$('dlg').close()};
+$('save').onclick=()=>{S.set('sk_base',$('base').value.trim()||DEF_BASE);S.set('sk_sys',$('sys').value);S.set('sk_temp',$('temp').value);$('dlg').close()};
 $('clr').onclick=()=>{chats=[];cur='';newChat();$('dlg').close()};
 if(!cc()){chats.length&&chats[0]?(cur=chats[0].id):newChat()}
 render();hist();
