@@ -3,24 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#C15F3C">
 <title>Tanya Karya – Chatbot AI | SobatKarya.my.id</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@500&display=swap" rel="stylesheet">
 <style>
-/* ===== TEMA: ubah warna di sini agar persis seperti sobatkarya.my.id ===== */
-:root{--brand:#4f46e5;--brand2:#7c3aed;--accent:#f59e0b;--bg:#f5f6fb;--panel:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--bot:#fff;--code:#0f172a;--on-brand:#fff}
-:root[data-theme=dark]{--brand:#818cf8;--brand2:#a78bfa;--bg:#0b1020;--panel:#121a30;--ink:#e8ecf8;--mute:#94a3c0;--line:#222c48;--bot:#18213b;--code:#080d1b;--on-brand:#0b1020}
+/* ===== TEMA: warna & font disamakan dengan sobatkarya.my.id ===== */
+:root{--brand:#C15F3C;--brand2:#E39A7E;--accent:#D97757;--bg:#FAF9F5;--panel:#fff;--ink:#141413;--mute:#73726C;--line:#E8E6DC;--bot:#FAF9F5;--code:#141413;--on-brand:#fff}
+:root[data-theme=dark]{--brand:#E39A7E;--brand2:#D97757;--bg:#141413;--panel:#1d1d1b;--ink:#FAF9F5;--mute:#A8A69C;--line:#3D3D3A;--bot:#262624;--code:#0e0e0d;--on-brand:#141413}
 /* ======================================================================== */
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .app{height:100dvh;max-width:920px;margin:auto;display:flex;flex-direction:column;background:var(--panel);box-shadow:0 0 0 1px var(--line);padding-top:env(safe-area-inset-top,0px)}
 header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-weight:800;letter-spacing:-.02em;flex:1;min-width:0}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-weight:700;letter-spacing:-.02em;flex:1;min-width:0}
 .logo i{flex:none;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-style:normal}
 .logo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo em{font-style:normal;color:var(--mute);font-weight:500}
@@ -49,7 +49,7 @@ nav.top a:hover{background:var(--bg);color:var(--ink)}
 .acts button{font-size:11px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:2px 8px}
 .acts button:hover{color:var(--ink)}
 .empty{margin:auto;text-align:center;color:var(--mute);max-width:420px;padding:10px}
-.empty b{display:block;font-size:22px;color:var(--ink);margin-bottom:6px;letter-spacing:-.02em}
+.empty b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;display:block;font-size:22px;color:var(--ink);margin-bottom:6px;letter-spacing:-.02em}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .chips button{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px}
 .chips button:hover{border-color:var(--brand)}
