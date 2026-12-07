@@ -414,7 +414,7 @@
     <!-- Keterangan otomatisasi (YouTube) -->
     <section id="otomatisasi" class="py-10 bg-slate-50 border-t border-slate-200">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <p class="text-sm text-slate-500 leading-relaxed">Di balik layar, SobatKarya memakai alur otomatisasi (n8n) untuk mengunggah video ke channel YouTube milik pengelola, lewat izin resmi Google (OAuth). Kami tidak meminta akses ke akun Google pengunjung. Selengkapnya di <a href="/privasi/" class="text-brand-600 underline">Kebijakan Privasi</a>.</p>
+            <p class="text-sm text-slate-500 leading-relaxed">Di balik layar, SobatKarya memakai alur otomatisasi (n8n) untuk mengunggah video ke channel YouTube milik pengelola, lewat izin resmi Google (OAuth). Untuk pengunjung, Google hanya dipakai sebagai pilihan masuk dengan izin dasar (email, nama, dan foto profil). Selengkapnya di <a href="/privasi/" class="text-brand-600 underline">Kebijakan Privasi</a>.</p>
         </div>
     </section>
 
@@ -551,17 +551,27 @@
         modal.className = 'hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/40 p-4';
         document.body.appendChild(modal);
         modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) modal.classList.add('hidden'); });
+        const getTok = () => { try { const t = JSON.parse(localStorage.getItem('sb-ukhcjzvpjzfnggedwjwe-auth-token')); return t && t.access_token && t.expires_at * 1000 > Date.now() + 30000 ? t.access_token : ''; } catch (e) { return ''; } };
         const doDownload = async x => {
             try {
                 fetch(API + 'rpc/count_submission_download', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: x.id }) }).catch(() => {});
                 const path = x.storage_path.split('/').map(encodeURIComponent).join('/');
-                const r = await fetch(BASE + '/storage/v1/object/sign/member-submissions/' + path, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 60 }) });
+                const r = await fetch(BASE + '/storage/v1/object/sign/member-submissions/' + path, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + getTok(), 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 60 }) });
                 const d = await r.json(); if (!r.ok || !d.signedURL) throw new Error('sign');
                 modal.classList.add('hidden');
                 location.href = BASE + '/storage/v1' + d.signedURL;
             } catch (e) { modal.classList.add('hidden'); showModalMessage('File belum bisa diunduh. Coba lagi nanti.', 'Gagal Mengunduh'); }
         };
         const openDl = x => {
+            if (!getTok()) {
+                modal.innerHTML = `<div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl">
+                    <h3 class="text-xl">Masuk dulu untuk mengunduh</h3>
+                    <p class="text-sm text-slate-600 mt-2">Karya komunitas diunduh oleh member SobatKarya agar pembuatnya mendapat apresiasi yang jelas. Cukup satu klik dengan akun Google, gratis dan tanpa konfirmasi email. Setelah masuk, kamu diarahkan ke Area Member; kembali ke beranda untuk mengunduh.</p>
+                    <a href="${BASE}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + '/member/')}" class="mt-4 block text-center bg-brand-600 hover:bg-brand-700 text-white rounded-xl py-3 font-medium">Masuk dengan Google</a>
+                    <a href="/member/" class="mt-2 block text-center text-sm text-slate-500 py-2">Pakai email dan password</a>
+                    <button data-close class="mt-1 w-full text-sm text-slate-500 py-2">Nanti saja</button></div>`;
+                modal.classList.remove('hidden'); return;
+            }
             const who = x.author_name || 'seorang Sobat';
             const btn = 'block text-center border border-slate-300 rounded-xl py-2.5 hover:bg-slate-50';
             modal.innerHTML = `<div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl">
