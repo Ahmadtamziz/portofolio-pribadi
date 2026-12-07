@@ -7,6 +7,24 @@
   <title>Karya Member — SobatKarya</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600&display=swap" rel="stylesheet">
+  <script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], serif: ['"Source Serif 4"', 'Georgia', 'serif'] },
+    colors: {
+      indigo: { 50: '#FBF1EC', 100: '#F6E1D6', 200: '#EDC5B2', 300: '#E6A98F', 400: '#E39A7E', 500: '#D97757', 600: '#C15F3C', 700: '#A64D2F' },
+      violet: { 500: '#C15F3C', 600: '#A64D2F', 700: '#8E4026' },
+      slate: { 50: '#FAF9F5', 100: '#F0EEE6', 200: '#E8E6DC', 300: '#D1CFC5', 400: '#A8A69C', 500: '#73726C', 600: '#5E5D59', 700: '#3D3D3A', 800: '#262624', 900: '#141413' }
+    } } } }
+</script>
+<style>
+  html, body { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+  body { background: #FAF9F5; color: #141413; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body h1, body h2, body h3, body header b.text-lg, body header a.font-extrabold { font-family: 'Source Serif 4', Georgia, serif; font-weight: 500 !important; letter-spacing: -0.015em; }
+  body .font-extrabold { font-weight: 600; }
+  body .shadow-sm, body .shadow-lg, body .shadow-xl { box-shadow: 0 1px 2px rgba(20,20,19,.05), 0 8px 24px rgba(20,20,19,.06) !important; }
+  input, textarea, select { background: #fff; }
+</style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800">
   <header class="bg-white border-b border-slate-200">
@@ -24,15 +42,19 @@
 
     <section id="auth-panel" class="bg-white border rounded-2xl p-6 shadow-sm">
       <h2 class="text-xl font-bold">Login / Daftar Member</h2>
-      <p class="text-sm text-slate-500 mt-1">Gunakan email aktif. Jika konfirmasi email diaktifkan, klik tautan yang dikirim Supabase sebelum login.</p>
+      <p class="text-sm text-slate-500 mt-1">Masuk dengan akun Google, atau pakai email dan password (password minimal 8 karakter; klik tautan konfirmasi di email sebelum masuk).</p>
+      <button id="google-btn" type="button" class="mt-5 inline-flex items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold hover:bg-slate-50"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Masuk dengan Google</button>
+      <p class="mt-2 text-xs text-slate-500">Satu klik, tanpa konfirmasi email. Akun dibuat otomatis saat pertama kali masuk.</p>
+      <details class="mt-5"><summary class="cursor-pointer text-sm text-slate-500">Atau pakai email dan password</summary>
       <form id="auth-form" class="mt-5 grid sm:grid-cols-2 gap-3">
         <label class="text-sm">Email<input id="email" type="email" autocomplete="email" required class="mt-1 w-full border rounded-xl p-3"></label>
-        <label class="text-sm">Password<input id="password" type="password" autocomplete="current-password" minlength="8" required class="mt-1 w-full border rounded-xl p-3"></label>
+        <label class="text-sm">Password<input id="password" type="password" autocomplete="current-password" required class="mt-1 w-full border rounded-xl p-3"></label>
         <div class="sm:col-span-2 flex flex-wrap gap-3">
           <button id="login-btn" class="rounded-xl bg-indigo-600 text-white px-5 py-3 font-semibold">Masuk</button>
           <button id="signup-btn" type="button" class="rounded-xl bg-slate-100 px-5 py-3 font-semibold">Daftar</button>
         </div>
       </form>
+      </details>
     </section>
 
     <section id="member-panel" class="hidden bg-white border rounded-2xl p-6 shadow-sm">
@@ -83,9 +105,15 @@
   });
   $('signup-btn').addEventListener('click', async () => {
     if (!client) return notify('Konfigurasi Supabase terlebih dahulu.');
+    if (($('password').value || '').length < 8) return notify('Password minimal 8 karakter.');
     const { data, error } = await client.auth.signUp({ email: $('email').value.trim(), password: $('password').value });
     if (error) return notify(error.message);
     if (!data.session) notify('Pendaftaran berhasil. Cek email untuk konfirmasi, lalu masuk.'); else { notify('Akun berhasil dibuat.'); await refreshSession(); }
+  });
+  $('google-btn').addEventListener('click', async () => {
+    if (!client) return notify('Konfigurasi Supabase terlebih dahulu.');
+    const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/member/' } });
+    if (error) notify(error.message);
   });
   $('logout-btn').addEventListener('click', async () => { await client.auth.signOut(); await refreshSession(); });
 
@@ -112,6 +140,8 @@
   });
 
   async function signedLink(path) {
+    const { data: { session } } = await client.auth.getSession();
+    if (!session) throw new Error('Masuk dulu (gratis) untuk mengunduh karya ini.');
     const { data, error } = await client.storage.from('member-submissions').createSignedUrl(path, 60);
     if (error) throw error; return data.signedUrl;
   }
@@ -123,6 +153,7 @@
     document.querySelectorAll('.download-approved').forEach(button => button.addEventListener('click', async () => { try { window.location.href = await signedLink(button.dataset.file); } catch (e) { notify(e.message); } }));
   }
   async function loadMemberData(user) {
+    if (!$('author-name').value) $('author-name').value = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '';
     $('my-submissions').innerHTML = '<p class="text-sm text-slate-500">Memuat…</p>';
     const { data, error } = await client.from('submissions').select('id,title,file_name,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false});
     if (error) { $('my-submissions').textContent = error.message; return; }
