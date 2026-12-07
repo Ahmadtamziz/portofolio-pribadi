@@ -71,6 +71,10 @@ const T = {
     hint: 'Kartu di Etalase Produk. Tombol beli membuka Link beli (mis. halaman Lynk.id). File produk yang diunggah tersimpan privat dan hanya bisa dibuka admin.',
     fields: [['category','Kategori','text'],['title','Judul','text'],['author','Pembuat','text'],['price_label','Harga (teks bebas)','text'],['button_label','Teks tombol','text'],['button_url','Link beli','text'],['description','Deskripsi','area'],['cover_url','URL gambar sampul','text']] }
   ,
+  site_tools: { name: 'Tools', blank: { title: 'Tools baru' },
+    hint: 'Kartu di bagian Tools Gratis beranda. Ikon memakai nama kelas Font Awesome. Tujuan bisa alamat halaman (mis. https://sobatkarya.my.id/chat) atau modal:Nama untuk tools berbentuk popup.',
+    fields: [['title','Nama tools','text'],['icon','Ikon Font Awesome (mis. fa-solid fa-comments)','text'],['color','Warna ikon','sel',[['brand','Terakota'],['indigo','Terakota muda'],['amber','Kuning'],['emerald','Hijau'],['sky','Biru']]],['badge','Teks lencana (mis. Gratis Selamanya)','text'],['url','Tujuan (alamat halaman)','text'],['button_label','Teks tombol','text'],['description','Deskripsi','area']] }
+  ,
   site_inbox: { name: 'Pesan', noAdd: true, order: ['created_at', false],
     hint: 'Kiriman dari form Kontribusi & Ide di beranda. Terbaru di atas.', fields: [] },
   site_sections: { name: 'Section', noAdd: true, noDel: true, head: true, blank: {},
@@ -85,7 +89,9 @@ const T = {
 };
 let tab = 'site_menu', rows = [], prods = [];
 
-const field = ([k, l, t], r) => t === 'check'
+const field = ([k, l, t, o], r) => t === 'sel'
+  ? `<label class="text-xs font-medium text-slate-600">${l}<select data-f="${k}" class="${INP}">${o.map(([v, n]) => `<option value="${v}" ${r[k] === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`
+  : t === 'check'
   ? `<label class="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" data-f="${k}" ${r[k] ? 'checked' : ''}> ${l}</label>`
   : `<label class="text-xs font-medium text-slate-600 ${t === 'area' ? 'sm:col-span-2' : ''}">${l}${t === 'area'
       ? `<textarea data-f="${k}" rows="3" class="${INP}">${esc(r[k])}</textarea>`
