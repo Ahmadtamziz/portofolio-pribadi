@@ -144,7 +144,7 @@
                 <p class="text-slate-600 mt-3">Hemat waktu pekerjaan harianmu dengan deretan utilitas ringkas dan cepat tanpa perlu instalasi rumit.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div id="tools-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <!-- Tool Card 1 -->
                 <div class="bg-slate-50 rounded-3xl p-8 border border-slate-200/80 hover:shadow-xl hover:border-brand-200 transition duration-300 flex flex-col justify-between group">
                     <div>
@@ -623,6 +623,30 @@
                     <span class="font-bold text-slate-900">${esc(x.label)}</span>
                     ${x.handle ? `<span class="text-xs text-slate-500 mt-0.5">${esc(x.handle)}</span>` : ''}
                 </a>`).join('');
+        }).catch(() => {});
+
+        get('site_tools').then(list => {
+            const g = $('tools-grid'); if (!g || !list.length) return;
+            const C = { brand: 'bg-brand-100 text-brand-600', indigo: 'bg-indigo-100 text-indigo-600', amber: 'bg-amber-100 text-amber-600', emerald: 'bg-emerald-100 text-emerald-600', sky: 'bg-sky-100 text-sky-600' };
+            g.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8';
+            g.innerHTML = list.map(x => {
+                const label = `${esc(x.button_label || 'Gunakan Tools')} <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>`;
+                const cls = 'text-brand-600 font-semibold text-sm hover:text-brand-700 inline-flex items-center';
+                const go = (x.url || '').startsWith('modal:')
+                    ? `<button data-modal="${esc(x.url.slice(6))}" class="${cls}">${label}</button>`
+                    : `<a href="${esc(safe(x.url))}"${ext(x.url)} class="${cls}">${label}</a>`;
+                return `<div class="bg-slate-50 rounded-3xl p-8 border border-slate-200/80 hover:shadow-xl hover:border-brand-200 transition duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl ${C[x.color] || C.brand} flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition"><i class="${esc(x.icon)}"></i></div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">${esc(x.title)}</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">${esc(x.description)}</p>
+                    </div>
+                    <div class="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-100 text-emerald-700 rounded-full">${esc(x.badge)}</span>${go}
+                    </div>
+                </div>`;
+            }).join('');
+            g.querySelectorAll('[data-modal]').forEach(b => b.onclick = () => openToolModal(b.dataset.modal));
         }).catch(() => {});
 
         get('site_products').then(p => {
