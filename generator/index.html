@@ -33,7 +33,10 @@
     <label class="l">Deskripsi singkat</label><textarea class="fld" rows="3" data-k="desc"></textarea>
     <label class="l">Teks tombol utama</label><input class="fld" data-k="cta">
     <label class="l">Nomor WhatsApp (08xx / 62xx)</label><input class="fld" data-k="wa" inputmode="tel">
-    <label class="l">URL gambar hero (opsional)</label><input class="fld" data-k="img" placeholder="https://...">
+    <label class="l">Gambar hero (opsional)</label>
+    <input class="fld" data-k="img" placeholder="URL gambar, https://...">
+    <div class="flex items-center gap-2 mt-2"><input type="file" id="imgFile" accept="image/*" class="text-xs w-full"><button type="button" id="imgClr" class="text-xs px-2 py-1 rounded bg-slate-200 shrink-0">Hapus</button></div>
+    <p id="imgSt" class="text-xs text-slate-500 mt-1"></p>
 
     <label class="l">Warna tema</label>
     <div id="colors" class="flex flex-wrap gap-2"></div>
@@ -89,7 +92,9 @@ faq:'Apakah perlu akun Canva berbayar?|Tidak, akun gratis sudah cukup.\nBagaiman
 const $=s=>document.querySelector(s), F=[...document.querySelectorAll('[data-k]')];
 const esc=s=>String(s??'').replace(/&(?!amp;|lt;|gt;|quot;)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const rows=t=>(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split('|').map(x=>x.trim()));
-const get=()=>Object.fromEntries(F.map(f=>[f.dataset.k,f.value]));
+let up='';
+const fixUrl=u=>{u=(u||'').trim();const m=u.match(/drive\.google\.com\/file\/d\/([^/?]+)/)||u.match(/drive\.google\.com\/[^ ]*[?&]id=([^&]+)/);return m?'https://lh3.googleusercontent.com/d/'+m[1]:u};
+const get=()=>{const o=Object.fromEntries(F.map(f=>[f.dataset.k,f.value]));o.img=up||fixUrl(o.img);return o};
 const set=o=>F.forEach(f=>{if(o[f.dataset.k]!==undefined)f.value=o[f.dataset.k]});
 const phone=n=>{n=(n||'').replace(/\D/g,'');return n.startsWith('0')?'62'+n.slice(1):n};
 const LBL={umkm:['Produk Kami','(Nama|Deskripsi|Harga)'],porto:['Proyek Saya','(Judul|Deskripsi||Link)'],digital:['Pilih Paket','(Nama|Deskripsi|Harga)']};
@@ -99,7 +104,7 @@ function build(d){
   const link=(m)=>wa?`https://wa.me/${wa}?text=${encodeURIComponent(m)}`:'#kontak';
   const feat=rows(d.features), items=rows(d.items), testi=rows(d.testi), faq=rows(d.faq);
   const title=T==='porto'?'Proyek Saya':T==='digital'?'Pilih Paket':'Produk Kami';
-  const hero=d.img?`<img src="${esc(d.img)}" alt="${esc(d.brand)}" class="rounded-3xl shadow-xl w-full object-cover aspect-[4/3]">`
+  const hero=d.img?`<img src="${esc(d.img)}" referrerpolicy="no-referrer" alt="${esc(d.brand)}" class="rounded-3xl shadow-xl w-full object-cover aspect-[4/3]">`
     :`<div class="rounded-3xl bg-${c}-600 text-white p-8 shadow-xl aspect-[4/3] flex items-end"><p class="text-2xl font-bold leading-snug">${esc(d.brand)}</p></div>`;
   const itemCard=r=>{
     const [n,ds,p,u]=r;
@@ -107,6 +112,13 @@ function build(d){
       :`<a href="${link('Halo, saya mau pesan '+n)}" class="mt-4 block text-center rounded-xl bg-${c}-600 hover:bg-${c}-700 text-white font-semibold py-2.5 text-sm">${T==='digital'?'Pilih paket ini':'Pesan'}</a>`;
     return `<div class="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col"><h3 class="font-bold text-lg">${esc(n)}</h3>${p?`<p class="mt-1 text-2xl font-extrabold text-${c}-600">${esc(p)}</p>`:''}<p class="mt-2 text-slate-600 text-sm flex-1">${esc(ds)}</p>${btn}</div>`;
   };
+  const priceCard=(r,i,n)=>{const [nm,ds,p]=r,hi=n===3&&i===1;return `<div class="rounded-2xl p-7 flex flex-col ${hi?`bg-${c}-600 text-white shadow-xl md:scale-105`:'bg-white border border-slate-200'}">${hi?`<span class="self-start text-xs font-bold bg-white text-${c}-700 rounded-full px-3 py-1 mb-3">Terlaris</span>`:''}<h3 class="font-bold text-lg">${esc(nm)}</h3><p class="mt-2 text-3xl font-extrabold">${esc(p)}</p><p class="mt-3 text-sm flex-1 ${hi?'opacity-90':'text-slate-600'}">${esc(ds)}</p><a href="${link('Halo, saya mau beli '+nm)}" class="mt-6 block text-center rounded-xl font-semibold py-3 text-sm ${hi?`bg-white text-${c}-700`:`bg-${c}-600 text-white`}">Beli ${esc(nm)}</a></div>`};
+  const portoCard=r=>{const [n,ds,,u]=r;return `<a ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:''} class="block rounded-2xl overflow-hidden bg-white border border-slate-200"><div class="h-40 bg-gradient-to-br from-${c}-500 to-${c}-900 flex items-end p-5"><span class="text-white/90 text-4xl font-extrabold">${esc(n.charAt(0))}</span></div><div class="p-5"><h3 class="font-bold">${esc(n)}</h3><p class="mt-1 text-sm text-slate-600">${esc(ds)}</p>${u?`<span class="mt-3 inline-block text-sm font-semibold text-${c}-600">Lihat proyek</span>`:''}</div></a>`};
+  const featPorto=`<section id="unggulan" class="max-w-3xl mx-auto px-5 py-12"><div class="flex flex-wrap justify-center gap-2">${feat.map(f=>`<span class="rounded-full bg-${c}-50 text-${c}-700 px-4 py-2 text-sm font-semibold">${esc(f[0])}</span>`).join('')}</div></section>`;
+  const img2=d.img?`<img src="${esc(d.img)}" referrerpolicy="no-referrer" alt="${esc(d.brand)}"`:'';
+  const heroAlt=T==='porto'
+   ?`<section class="bg-slate-900 text-white"><div class="max-w-3xl mx-auto px-5 py-16 md:py-24 text-center">${d.img?img2+` class="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover mx-auto ring-4 ring-${c}-500">`:`<div class="w-32 h-32 rounded-full mx-auto bg-${c}-600 flex items-center justify-center text-4xl font-extrabold">${esc((d.brand||'?').charAt(0))}</div>`}<p class="mt-6 text-${c}-300 font-semibold">${esc(d.brand)}</p><h1 class="mt-2 text-4xl md:text-6xl font-extrabold tracking-tight">${esc(d.headline)}</h1><p class="mt-5 text-lg text-slate-300 max-w-xl mx-auto">${esc(d.desc)}</p><div class="mt-8 flex justify-center gap-3 flex-wrap"><a href="${link('Halo '+d.brand+', saya ingin diskusi proyek')}" class="rounded-xl bg-${c}-500 hover:bg-${c}-400 text-white font-semibold px-6 py-3">${esc(d.cta||'Hubungi saya')}</a><a href="#katalog" class="rounded-xl border border-slate-600 font-semibold px-6 py-3">Lihat karya</a></div></div></section>`
+   :`<section class="bg-gradient-to-br from-${c}-600 to-${c}-900 text-white"><div class="max-w-4xl mx-auto px-5 py-16 md:py-24 text-center"><span class="inline-block rounded-full bg-white/15 px-4 py-1 text-sm font-semibold">${esc(d.brand)}</span><h1 class="mt-5 text-4xl md:text-6xl font-extrabold leading-tight tracking-tight">${esc(d.headline)}</h1><p class="mt-5 text-lg text-white/85 max-w-2xl mx-auto">${esc(d.desc)}</p><a href="#katalog" class="mt-8 inline-block rounded-xl bg-white text-${c}-700 font-bold px-8 py-4 shadow-lg">${esc(d.cta||'Lihat paket')}</a>${d.img?img2+` class="mt-12 rounded-2xl shadow-2xl mx-auto w-full max-w-3xl">`:''}</div></section>`;
   return `<!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.brand)} – ${esc(d.headline)}</title><meta name="description" content="${esc(d.desc)}">
@@ -118,14 +130,14 @@ function build(d){
 <a href="#" class="font-extrabold text-lg">${esc(d.brand)}</a>
 <nav class="hidden sm:flex gap-6 text-sm text-slate-600"><a href="#unggulan">Keunggulan</a><a href="#katalog">${title}</a><a href="#kontak">Kontak</a></nav>
 <a href="${link('Halo, saya tertarik dengan '+d.brand)}" class="rounded-lg bg-${c}-600 text-white text-sm font-semibold px-4 py-2">Hubungi</a></div></header>
-<section class="bg-gradient-to-b from-${c}-50 to-white"><div class="max-w-6xl mx-auto px-5 py-14 md:py-24 grid md:grid-cols-2 gap-10 items-center">
+${T!=='umkm'?heroAlt:`<section class="bg-gradient-to-b from-${c}-50 to-white"><div class="max-w-6xl mx-auto px-5 py-14 md:py-24 grid md:grid-cols-2 gap-10 items-center">
 <div><h1 class="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight">${esc(d.headline)}</h1>
 <p class="mt-5 text-lg text-slate-600 max-w-prose">${esc(d.desc)}</p>
 <div class="mt-8 flex flex-wrap gap-3"><a href="${link('Halo, saya tertarik dengan '+d.brand)}" class="rounded-xl bg-${c}-600 hover:bg-${c}-700 text-white font-semibold px-6 py-3">${esc(d.cta||'Hubungi kami')}</a>
 <a href="#katalog" class="rounded-xl border border-slate-300 font-semibold px-6 py-3">${T==='porto'?'Lihat karya':'Lihat detail'}</a></div></div>
-<div>${hero}</div></div></section>
-${feat.length?`<section id="unggulan" class="max-w-6xl mx-auto px-5 py-16"><div class="grid sm:grid-cols-${Math.min(feat.length,3)} gap-6">${feat.map(f=>`<div class="rounded-2xl bg-${c}-50 p-6"><div class="w-10 h-10 rounded-full bg-${c}-600 text-white flex items-center justify-center font-bold mb-4">✓</div><h3 class="font-bold">${esc(f[0])}</h3><p class="mt-1 text-sm text-slate-600">${esc(f[1])}</p></div>`).join('')}</div></section>`:''}
-${items.length?`<section id="katalog" class="bg-slate-50"><div class="max-w-6xl mx-auto px-5 py-16"><h2 class="text-3xl font-extrabold text-center">${title}</h2><div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">${items.map(itemCard).join('')}</div></div></section>`:''}
+<div>${hero}</div></div></section>`}
+${feat.length&&T==='porto'?featPorto:''}${feat.length&&T!=='porto'?`<section id="unggulan" class="max-w-6xl mx-auto px-5 py-16"><div class="grid sm:grid-cols-${Math.min(feat.length,3)} gap-6">${feat.map(f=>`<div class="rounded-2xl bg-${c}-50 p-6"><div class="w-10 h-10 rounded-full bg-${c}-600 text-white flex items-center justify-center font-bold mb-4">✓</div><h3 class="font-bold">${esc(f[0])}</h3><p class="mt-1 text-sm text-slate-600">${esc(f[1])}</p></div>`).join('')}</div></section>`:''}
+${items.length?`<section id="katalog" class="bg-slate-50"><div class="max-w-6xl mx-auto px-5 py-16"><h2 class="text-3xl font-extrabold text-center">${title}</h2><div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">${items.map((r,i)=>T==='digital'?priceCard(r,i,items.length):T==='porto'?portoCard(r):itemCard(r)).join('')}</div></div></section>`:''}
 ${testi.length?`<section class="max-w-6xl mx-auto px-5 py-16"><h2 class="text-3xl font-extrabold text-center">Kata mereka</h2><div class="mt-10 grid md:grid-cols-2 gap-6">${testi.map(t=>`<figure class="rounded-2xl border border-slate-200 p-6"><blockquote class="text-slate-700">“${esc(t[1])}”</blockquote><figcaption class="mt-4 font-semibold text-${c}-600 text-sm">${esc(t[0])}</figcaption></figure>`).join('')}</div></section>`:''}
 ${faq.length?`<section class="max-w-3xl mx-auto px-5 pb-16"><h2 class="text-3xl font-extrabold text-center">Pertanyaan umum</h2><div class="mt-8 space-y-3">${faq.map(q=>`<details class="rounded-xl border border-slate-200 p-4"><summary class="font-semibold cursor-pointer">${esc(q[0])}</summary><p class="mt-2 text-slate-600 text-sm">${esc(q[1])}</p></details>`).join('')}</div></section>`:''}
 <section id="kontak" class="bg-${c}-600 text-white"><div class="max-w-4xl mx-auto px-5 py-16 text-center"><h2 class="text-3xl font-extrabold">Siap mulai?</h2><p class="mt-3 opacity-90">Chat sekarang, kami balas secepatnya.</p>
@@ -151,6 +163,22 @@ $('#dM').onclick=()=>dev(true);$('#dD').onclick=()=>dev(false);
 $('#dl').onclick=()=>{const d=get(),slug=(d.brand||'landing').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build(d)],{type:'text/html'}));a.download=`${slug||'landing'}.html`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('#copy').onclick=async()=>{const b=$('#copy');try{await navigator.clipboard.writeText(build(get()));b.textContent='Tersalin!'}catch(e){b.textContent='Gagal, pakai Unduh'}setTimeout(()=>b.textContent='Salin HTML',1800)};
+const imgIn=$('[data-k=img]');let ct;
+function checkImg(){clearTimeout(ct);const u=fixUrl(imgIn.value),s=$('#imgSt');if(!u){s.textContent='';return}s.textContent='Memeriksa gambar…';
+  ct=setTimeout(()=>{const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>s.textContent='Gambar berhasil dimuat.';
+  i.onerror=()=>s.textContent='Gagal dimuat. Pakai link langsung ke file gambar (.jpg/.png/.webp, https), atau unggah dari perangkat.';i.src=u},500)}
+imgIn.addEventListener('input',()=>{up='';$('#imgFile').value='';checkImg()});
+$('#imgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);up=c.toDataURL('image/jpeg',.82);imgIn.value='';
+  $('#imgSt').textContent='Gambar diunggah ('+Math.round(up.length/1024)+' KB, tertanam di file HTML).';render()};
+  im.onerror=()=>$('#imgSt').textContent='File bukan gambar yang valid.';im.src=r.result};r.readAsDataURL(f)};
+$('#imgClr').onclick=()=>{up='';imgIn.value='';$('#imgFile').value='';$('#imgSt').textContent='';render()};
+let dirty=false;
+F.forEach(f=>f.addEventListener('input',()=>{if(f.id!=='tpl')dirty=true}));
+$('#tpl').addEventListener('change',()=>{
+  if(dirty&&!confirm('Ganti template dan muat contoh isinya? Isian saat ini akan diganti.')){return}
+  const keepImg=imgIn.value;set(SAMPLES[$('#tpl').value]);imgIn.value=keepImg;dirty=false;drawColors();render()});
 set(SAMPLES.umkm);drawColors();render();
 </script>
 </body>
