@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator Landing Page – Sobatkarya</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}.fld{width:100%;border:1px solid #cbd5e1;border-radius:.6rem;padding:.5rem .7rem;font-size:.85rem;background:#fff}.fld:focus{outline:2px solid #2563eb;border-color:#2563eb}label.l{display:block;font-size:.75rem;font-weight:600;color:#475569;margin:.7rem 0 .25rem}</style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+<header class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center gap-3">
+  <h1 class="font-extrabold text-lg">Generator Landing Page</h1>
+  <span class="text-xs text-slate-400">sobatkarya.my.id</span>
+  <div class="ml-auto flex flex-wrap gap-2">
+    <button id="sample" class="text-xs px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600">Muat contoh</button>
+    <button id="copy" class="text-xs px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600">Salin HTML</button>
+    <button id="dl" class="text-xs px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold">Unduh .html</button>
+  </div>
+</header>
+
+<main class="grid lg:grid-cols-[400px_1fr] gap-4 p-4 max-w-[1500px] mx-auto">
+  <section class="bg-white rounded-2xl p-4 shadow-sm lg:h-[calc(100vh-110px)] lg:overflow-y-auto">
+    <label class="l" style="margin-top:0">Jenis landing page</label>
+    <select class="fld" data-k="tpl" id="tpl">
+      <option value="umkm">UMKM / Toko &amp; Jasa Lokal</option>
+      <option value="porto">Portofolio Pribadi</option>
+      <option value="digital">Produk Digital</option>
+    </select>
+
+    <label class="l">Nama brand / nama Anda</label><input class="fld" data-k="brand">
+    <label class="l">Judul utama (headline)</label><input class="fld" data-k="headline">
+    <label class="l">Deskripsi singkat</label><textarea class="fld" rows="3" data-k="desc"></textarea>
+    <label class="l">Teks tombol utama</label><input class="fld" data-k="cta">
+    <label class="l">Nomor WhatsApp (08xx / 62xx)</label><input class="fld" data-k="wa" inputmode="tel">
+    <label class="l">URL gambar hero (opsional)</label><input class="fld" data-k="img" placeholder="https://...">
+
+    <label class="l">Warna tema</label>
+    <div id="colors" class="flex flex-wrap gap-2"></div>
+    <input type="hidden" data-k="color" id="color" value="blue">
+
+    <label class="l">Keunggulan <span class="font-normal text-slate-400">(satu per baris: Judul|Deskripsi)</span></label>
+    <textarea class="fld" rows="4" data-k="features"></textarea>
+
+    <label class="l"><span id="itemLbl">Produk</span> <span class="font-normal text-slate-400" id="itemHint">(Nama|Deskripsi|Harga)</span></label>
+    <textarea class="fld" rows="5" data-k="items"></textarea>
+
+    <label class="l">Testimoni <span class="font-normal text-slate-400">(Nama|Isi)</span></label>
+    <textarea class="fld" rows="3" data-k="testi"></textarea>
+
+    <label class="l">FAQ <span class="font-normal text-slate-400">(Pertanyaan|Jawaban)</span></label>
+    <textarea class="fld" rows="3" data-k="faq"></textarea>
+
+    <label class="l">Alamat / email / Instagram (footer)</label><input class="fld" data-k="foot">
+  </section>
+
+  <section class="min-w-0">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="text-sm font-semibold text-slate-600">Pratinjau</span>
+      <div class="ml-auto inline-flex rounded-lg overflow-hidden border border-slate-300 text-xs">
+        <button id="dM" class="px-3 py-1.5 bg-white">Mobile</button>
+        <button id="dD" class="px-3 py-1.5 bg-slate-800 text-white">Desktop</button>
+      </div>
+    </div>
+    <div class="bg-slate-300 rounded-2xl p-2 flex justify-center">
+      <iframe id="pv" title="Pratinjau landing page" class="bg-white rounded-xl w-full h-[75vh] lg:h-[calc(100vh-170px)] transition-all" style="max-width:100%"></iframe>
+    </div>
+  </section>
+</main>
+
+<script>
+const COLORS={blue:'#2563eb',emerald:'#059669',rose:'#e11d48',amber:'#d97706',violet:'#7c3aed',slate:'#334155'};
+const SAMPLES={
+umkm:{tpl:'umkm',brand:'Dapur Bu Sari',headline:'Kue basah segar, diantar hari ini',desc:'Dibuat pagi hari dari bahan pilihan. Cocok untuk arisan, pengajian, dan hantaran keluarga.',cta:'Pesan via WhatsApp',wa:'081234567890',img:'',color:'rose',
+features:'Segar tiap hari|Dibuat subuh, tanpa pengawet\nAntar sekitar kota|Gratis ongkir untuk pesanan 100 ribu ke atas\nBisa pesan partai|Minimal 20 box, H-1 sudah cukup',
+items:'Paket Arisan|20 kue campur dalam 1 box|Rp 85.000\nNasi Kotak Ayam|Nasi, ayam bakar, lalapan|Rp 22.000\nBolu Pandan|Ukuran 20 cm, lembut|Rp 45.000',
+testi:'Ibu Rina|Kuenya enak dan datang tepat waktu.\nPak Joko|Sudah 3 kali pesan untuk pengajian, selalu puas.',
+faq:'Bisa kirim ke luar kota?|Saat ini hanya dalam kota dan sekitarnya.\nBerapa lama pesan sebelumnya?|Paling lambat H-1 sebelum jam 15.00.',foot:'Jl. Merdeka No. 5 · IG @dapurbusari'},
+porto:{tpl:'porto',brand:'Raka Pratama',headline:'Desainer grafis untuk brand lokal',desc:'Saya membantu usaha kecil tampil rapi lewat logo, kemasan, dan konten media sosial.',cta:'Ajak saya kerja sama',wa:'081234567890',img:'',color:'violet',
+features:'Logo &amp; identitas|Konsep jelas, file lengkap\nKemasan produk|Siap cetak, mudah diproduksi\nKonten sosial media|Template yang bisa dipakai ulang',
+items:'Rebrand Kopi Nusantara|Logo dan kemasan baru, penjualan naik 30%||https://example.com\nMenu Warung Pak Dedi|Desain menu dan banner||https://example.com\nFeed Instagram Sehat Tani|Template 30 post||',
+testi:'Dewi, pemilik kafe|Hasilnya rapi dan revisi cepat.\nAndi, startup|Komunikatif dan tepat waktu.',faq:'',foot:'raka@email.com · IG @rakadesign'},
+digital:{tpl:'digital',brand:'KelasKonten',headline:'Template konten siap pakai untuk UMKM',desc:'500+ template Canva dan caption yang bisa langsung dipakai. Hemat waktu, tampil konsisten.',cta:'Beli sekarang',wa:'081234567890',img:'',color:'blue',
+features:'Langsung pakai|Edit di Canva, tanpa software berat\nUpdate gratis|Template baru tiap bulan\nPanduan lengkap|Video dan PDF langkah demi langkah',
+items:'Paket Dasar|100 template feed|Rp 49.000\nPaket Lengkap|500+ template + caption + panduan|Rp 99.000\nPaket Bisnis|Semua isi + konsultasi 1 jam|Rp 199.000',
+testi:'Sinta, penjual online|Hemat waktu banget, tinggal ganti foto.\nBudi, reseller|Template rapi, pelanggan jadi lebih percaya.',
+faq:'Apakah perlu akun Canva berbayar?|Tidak, akun gratis sudah cukup.\nBagaimana cara menerima produk?|Link unduhan dikirim lewat WhatsApp setelah pembayaran.',foot:'support@kelaskonten.id'}
+};
+const $=s=>document.querySelector(s), F=[...document.querySelectorAll('[data-k]')];
+const esc=s=>String(s??'').replace(/&(?!amp;|lt;|gt;|quot;)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rows=t=>(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split('|').map(x=>x.trim()));
+const get=()=>Object.fromEntries(F.map(f=>[f.dataset.k,f.value]));
+const set=o=>F.forEach(f=>{if(o[f.dataset.k]!==undefined)f.value=o[f.dataset.k]});
+const phone=n=>{n=(n||'').replace(/\D/g,'');return n.startsWith('0')?'62'+n.slice(1):n};
+const LBL={umkm:['Produk Kami','(Nama|Deskripsi|Harga)'],porto:['Proyek Saya','(Judul|Deskripsi||Link)'],digital:['Pilih Paket','(Nama|Deskripsi|Harga)']};
+
+function build(d){
+  const c=COLORS[d.color]?d.color:'blue', wa=phone(d.wa), T=d.tpl;
+  const link=(m)=>wa?`https://wa.me/${wa}?text=${encodeURIComponent(m)}`:'#kontak';
+  const feat=rows(d.features), items=rows(d.items), testi=rows(d.testi), faq=rows(d.faq);
+  const title=T==='porto'?'Proyek Saya':T==='digital'?'Pilih Paket':'Produk Kami';
+  const hero=d.img?`<img src="${esc(d.img)}" alt="${esc(d.brand)}" class="rounded-3xl shadow-xl w-full object-cover aspect-[4/3]">`
+    :`<div class="rounded-3xl bg-${c}-600 text-white p-8 shadow-xl aspect-[4/3] flex items-end"><p class="text-2xl font-bold leading-snug">${esc(d.brand)}</p></div>`;
+  const itemCard=r=>{
+    const [n,ds,p,u]=r;
+    const btn=T==='porto'?(u?`<a href="${esc(u)}" target="_blank" rel="noopener" class="mt-4 inline-block text-sm font-semibold text-${c}-600 underline">Lihat proyek</a>`:'')
+      :`<a href="${link('Halo, saya mau pesan '+n)}" class="mt-4 block text-center rounded-xl bg-${c}-600 hover:bg-${c}-700 text-white font-semibold py-2.5 text-sm">${T==='digital'?'Pilih paket ini':'Pesan'}</a>`;
+    return `<div class="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col"><h3 class="font-bold text-lg">${esc(n)}</h3>${p?`<p class="mt-1 text-2xl font-extrabold text-${c}-600">${esc(p)}</p>`:''}<p class="mt-2 text-slate-600 text-sm flex-1">${esc(ds)}</p>${btn}</div>`;
+  };
+  return `<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(d.brand)} – ${esc(d.headline)}</title><meta name="description" content="${esc(d.desc)}">
+<script src="https://cdn.tailwindcss.com/3.4.17"><\/script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html{scroll-behavior:smooth}</style></head>
+<body class="text-slate-800 bg-white">
+<header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-100"><div class="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
+<a href="#" class="font-extrabold text-lg">${esc(d.brand)}</a>
+<nav class="hidden sm:flex gap-6 text-sm text-slate-600"><a href="#unggulan">Keunggulan</a><a href="#katalog">${title}</a><a href="#kontak">Kontak</a></nav>
+<a href="${link('Halo, saya tertarik dengan '+d.brand)}" class="rounded-lg bg-${c}-600 text-white text-sm font-semibold px-4 py-2">Hubungi</a></div></header>
+<section class="bg-gradient-to-b from-${c}-50 to-white"><div class="max-w-6xl mx-auto px-5 py-14 md:py-24 grid md:grid-cols-2 gap-10 items-center">
+<div><h1 class="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight">${esc(d.headline)}</h1>
+<p class="mt-5 text-lg text-slate-600 max-w-prose">${esc(d.desc)}</p>
+<div class="mt-8 flex flex-wrap gap-3"><a href="${link('Halo, saya tertarik dengan '+d.brand)}" class="rounded-xl bg-${c}-600 hover:bg-${c}-700 text-white font-semibold px-6 py-3">${esc(d.cta||'Hubungi kami')}</a>
+<a href="#katalog" class="rounded-xl border border-slate-300 font-semibold px-6 py-3">${T==='porto'?'Lihat karya':'Lihat detail'}</a></div></div>
+<div>${hero}</div></div></section>
+${feat.length?`<section id="unggulan" class="max-w-6xl mx-auto px-5 py-16"><div class="grid sm:grid-cols-${Math.min(feat.length,3)} gap-6">${feat.map(f=>`<div class="rounded-2xl bg-${c}-50 p-6"><div class="w-10 h-10 rounded-full bg-${c}-600 text-white flex items-center justify-center font-bold mb-4">✓</div><h3 class="font-bold">${esc(f[0])}</h3><p class="mt-1 text-sm text-slate-600">${esc(f[1])}</p></div>`).join('')}</div></section>`:''}
+${items.length?`<section id="katalog" class="bg-slate-50"><div class="max-w-6xl mx-auto px-5 py-16"><h2 class="text-3xl font-extrabold text-center">${title}</h2><div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">${items.map(itemCard).join('')}</div></div></section>`:''}
+${testi.length?`<section class="max-w-6xl mx-auto px-5 py-16"><h2 class="text-3xl font-extrabold text-center">Kata mereka</h2><div class="mt-10 grid md:grid-cols-2 gap-6">${testi.map(t=>`<figure class="rounded-2xl border border-slate-200 p-6"><blockquote class="text-slate-700">“${esc(t[1])}”</blockquote><figcaption class="mt-4 font-semibold text-${c}-600 text-sm">${esc(t[0])}</figcaption></figure>`).join('')}</div></section>`:''}
+${faq.length?`<section class="max-w-3xl mx-auto px-5 pb-16"><h2 class="text-3xl font-extrabold text-center">Pertanyaan umum</h2><div class="mt-8 space-y-3">${faq.map(q=>`<details class="rounded-xl border border-slate-200 p-4"><summary class="font-semibold cursor-pointer">${esc(q[0])}</summary><p class="mt-2 text-slate-600 text-sm">${esc(q[1])}</p></details>`).join('')}</div></section>`:''}
+<section id="kontak" class="bg-${c}-600 text-white"><div class="max-w-4xl mx-auto px-5 py-16 text-center"><h2 class="text-3xl font-extrabold">Siap mulai?</h2><p class="mt-3 opacity-90">Chat sekarang, kami balas secepatnya.</p>
+<a href="${link('Halo, saya tertarik dengan '+d.brand)}" class="mt-7 inline-block rounded-xl bg-white text-${c}-700 font-bold px-7 py-3">${esc(d.cta||'Hubungi kami')}</a></div></section>
+<footer class="text-center text-sm text-slate-500 py-8 px-5">${esc(d.foot)}<p class="mt-1">© ${new Date().getFullYear()} ${esc(d.brand)}</p></footer>
+${wa?`<a href="${link('Halo, saya tertarik dengan '+d.brand)}" aria-label="Chat WhatsApp" class="fixed bottom-5 right-5 z-30 rounded-full bg-green-500 text-white shadow-lg px-5 py-3 font-semibold text-sm">WhatsApp</a>`:''}
+</body></html>`;
+}
+
+let t; const pv=$('#pv');
+function render(){
+  const d=get(); $('#itemLbl').textContent=LBL[d.tpl][0]; $('#itemHint').textContent=LBL[d.tpl][1];
+  clearTimeout(t); t=setTimeout(()=>{pv.srcdoc=build(d)},250);
+}
+function drawColors(){
+  $('#colors').innerHTML=Object.entries(COLORS).map(([k,v])=>`<button type="button" data-c="${k}" aria-label="Warna ${k}" class="w-8 h-8 rounded-full border-2 ${$('#color').value===k?'border-slate-900 ring-2 ring-offset-1 ring-slate-400':'border-white'}" style="background:${v}"></button>`).join('');
+}
+$('#colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;$('#color').value=b.dataset.c;drawColors();render()});
+F.forEach(f=>f.addEventListener('input',render));
+$('#sample').onclick=()=>{set(SAMPLES[$('#tpl').value]);drawColors();render()};
+function dev(m){pv.style.width=m?'390px':'100%';$('#dM').className='px-3 py-1.5 '+(m?'bg-slate-800 text-white':'bg-white');$('#dD').className='px-3 py-1.5 '+(m?'bg-white':'bg-slate-800 text-white')}
+$('#dM').onclick=()=>dev(true);$('#dD').onclick=()=>dev(false);
+$('#dl').onclick=()=>{const d=get(),slug=(d.brand||'landing').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build(d)],{type:'text/html'}));a.download=`${slug||'landing'}.html`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#copy').onclick=async()=>{const b=$('#copy');try{await navigator.clipboard.writeText(build(get()));b.textContent='Tersalin!'}catch(e){b.textContent='Gagal, pakai Unduh'}setTimeout(()=>b.textContent='Salin HTML',1800)};
+set(SAMPLES.umkm);drawColors();render();
+</script>
+</body>
+</html>
