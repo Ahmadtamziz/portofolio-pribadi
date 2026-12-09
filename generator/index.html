@@ -54,6 +54,14 @@
     <label class="l">FAQ <span class="font-normal text-slate-400">(Pertanyaan|Jawaban)</span></label>
     <textarea class="fld" rows="3" data-k="faq"></textarea>
 
+    <label class="l">Notifikasi pop-up pelanggan</label>
+    <select class="fld" data-k="notif"><option value="on">Nyala</option><option value="off">Mati</option></select>
+    <label class="l">Daftar nama untuk notifikasi <span class="font-normal text-slate-400">(Nama|Kota, satu per baris)</span></label>
+    <textarea class="fld" rows="3" data-k="notifList">Rina|Bandar Lampung
+Andi|Jakarta
+Siti|Surabaya</textarea>
+    <p class="text-xs text-amber-700 mt-1">Pakai nama pelanggan asli (dengan izin). Notifikasi pembelian palsu bisa menyesatkan calon pembeli.</p>
+
     <label class="l">Alamat / email / Instagram (footer)</label><input class="fld" data-k="foot">
   </section>
 
@@ -115,6 +123,13 @@ function build(d){
   const priceCard=(r,i,n)=>{const [nm,ds,p]=r,hi=n===3&&i===1;return `<div class="rounded-2xl p-7 flex flex-col ${hi?`bg-${c}-600 text-white shadow-xl md:scale-105`:'bg-white border border-slate-200'}">${hi?`<span class="self-start text-xs font-bold bg-white text-${c}-700 rounded-full px-3 py-1 mb-3">Terlaris</span>`:''}<h3 class="font-bold text-lg">${esc(nm)}</h3><p class="mt-2 text-3xl font-extrabold">${esc(p)}</p><p class="mt-3 text-sm flex-1 ${hi?'opacity-90':'text-slate-600'}">${esc(ds)}</p><a href="${link('Halo, saya mau beli '+nm)}" class="mt-6 block text-center rounded-xl font-semibold py-3 text-sm ${hi?`bg-white text-${c}-700`:`bg-${c}-600 text-white`}">Beli ${esc(nm)}</a></div>`};
   const portoCard=r=>{const [n,ds,,u]=r;return `<a ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:''} class="block rounded-2xl overflow-hidden bg-white border border-slate-200"><div class="h-40 bg-gradient-to-br from-${c}-500 to-${c}-900 flex items-end p-5"><span class="text-white/90 text-4xl font-extrabold">${esc(n.charAt(0))}</span></div><div class="p-5"><h3 class="font-bold">${esc(n)}</h3><p class="mt-1 text-sm text-slate-600">${esc(ds)}</p>${u?`<span class="mt-3 inline-block text-sm font-semibold text-${c}-600">Lihat proyek</span>`:''}</div></a>`};
   const featPorto=`<section id="unggulan" class="max-w-3xl mx-auto px-5 py-12"><div class="flex flex-wrap justify-center gap-2">${feat.map(f=>`<span class="rounded-full bg-${c}-50 text-${c}-700 px-4 py-2 text-sm font-semibold">${esc(f[0])}</span>`).join('')}</div></section>`;
+  const people=rows(d.notifList).map(r=>[r[0],r[1]||'']).filter(r=>r[0]);
+  const verb=T==='digital'?'baru saja membeli':T==='porto'?'baru saja mengirim pesan':'baru saja memesan';
+  const sf=o=>JSON.stringify(o).replace(/</g,'\\u003c');
+  const notif=(d.notif==='on'&&people.length)?`<div id="np" class="fixed left-4 bottom-4 z-40 max-w-[16rem] sm:max-w-xs rounded-xl bg-white shadow-xl border border-slate-200 p-3 flex gap-3 items-center opacity-0 translate-y-4 transition-all duration-500 motion-reduce:transition-none pointer-events-none" role="status" aria-live="polite"><div id="npa" class="w-9 h-9 shrink-0 rounded-full bg-${c}-600 text-white flex items-center justify-center font-bold text-sm"></div><div class="text-xs leading-snug"><p id="npt" class="font-semibold text-slate-800"></p><p id="nps" class="text-slate-500"></p></div></div>
+<script>(function(){var P=${sf(people)},I=${sf(T==='porto'?[]:items.map(r=>r[0]))},V=${sf(verb)},n=0,e=document.getElementById('np');
+function show(){var p=P[n%P.length],it=I.length?I[n%I.length]:'';n++;document.getElementById('npa').textContent=p[0].charAt(0).toUpperCase();document.getElementById('npt').textContent=p[0]+(p[1]?' dari '+p[1]:'');document.getElementById('nps').textContent=V+(it?' '+it:'');e.classList.remove('opacity-0','translate-y-4');setTimeout(function(){e.classList.add('opacity-0','translate-y-4')},4500)}
+setTimeout(function(){show();setInterval(show,12000)},4000)})();<\/script>`:'';
   const img2=d.img?`<img src="${esc(d.img)}" referrerpolicy="no-referrer" alt="${esc(d.brand)}"`:'';
   const heroAlt=T==='porto'
    ?`<section class="bg-slate-900 text-white"><div class="max-w-3xl mx-auto px-5 py-16 md:py-24 text-center">${d.img?img2+` class="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover mx-auto ring-4 ring-${c}-500">`:`<div class="w-32 h-32 rounded-full mx-auto bg-${c}-600 flex items-center justify-center text-4xl font-extrabold">${esc((d.brand||'?').charAt(0))}</div>`}<p class="mt-6 text-${c}-300 font-semibold">${esc(d.brand)}</p><h1 class="mt-2 text-4xl md:text-6xl font-extrabold tracking-tight">${esc(d.headline)}</h1><p class="mt-5 text-lg text-slate-300 max-w-xl mx-auto">${esc(d.desc)}</p><div class="mt-8 flex justify-center gap-3 flex-wrap"><a href="${link('Halo '+d.brand+', saya ingin diskusi proyek')}" class="rounded-xl bg-${c}-500 hover:bg-${c}-400 text-white font-semibold px-6 py-3">${esc(d.cta||'Hubungi saya')}</a><a href="#katalog" class="rounded-xl border border-slate-600 font-semibold px-6 py-3">Lihat karya</a></div></div></section>`
@@ -144,7 +159,7 @@ ${faq.length?`<section class="max-w-3xl mx-auto px-5 pb-16"><h2 class="text-3xl 
 <a href="${link('Halo, saya tertarik dengan '+d.brand)}" class="mt-7 inline-block rounded-xl bg-white text-${c}-700 font-bold px-7 py-3">${esc(d.cta||'Hubungi kami')}</a></div></section>
 <footer class="text-center text-sm text-slate-500 py-8 px-5">${esc(d.foot)}<p class="mt-1">© ${new Date().getFullYear()} ${esc(d.brand)}</p></footer>
 ${wa?`<a href="${link('Halo, saya tertarik dengan '+d.brand)}" aria-label="Chat WhatsApp" class="fixed bottom-5 right-5 z-30 rounded-full bg-green-500 text-white shadow-lg px-5 py-3 font-semibold text-sm">WhatsApp</a>`:''}
-</body></html>`;
+${notif}</body></html>`;
 }
 
 let t; const pv=$('#pv');
