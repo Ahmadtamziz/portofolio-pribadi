@@ -4,6 +4,11 @@
       "source": "/sobatmulti/update/android.apk",
       "destination": "https://drive.usercontent.google.com/download?id=1TowJKXTNyfgs8oQwK4m39UNQAat2lk7v&export=download&confirm=t",
       "permanent": false
+    },
+    {
+      "source": "/sobatmulti/update/windows.zip",
+      "destination": "https://drive.usercontent.google.com/download?id=1op3AAWfof_jF3ccTYj-RhZFaMK70Hq8m&export=download&confirm=t",
+      "permanent": false
     }
   ]
 }
