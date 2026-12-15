@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/sobatmulti/update/android.apk",
+      "destination": "https://drive.usercontent.google.com/download?id=1blKB2Z_wO2HGa5Vb8RVN2TleKHevO9IO&export=download&confirm=t",
+      "permanent": false
+    }
+  ]
+}
