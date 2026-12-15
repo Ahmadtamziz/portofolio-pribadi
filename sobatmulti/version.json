@@ -1,11 +1,11 @@
 {
   "android": {
-    "versionName": "1.0.5",
-    "versionCode": 6,
+    "versionName": "1.0.6",
+    "versionCode": 7,
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/android.apk",
-    "notes": "Update kini otomatis di dalam aplikasi: ketuk Update sekarang, aplikasi mengunduh dan menyiapkan instalasi. Data akun tetap aman.",
-    "sha256": "40484897d8253204e505560e9f162da1c6ace879f3302536414a7edd01ace172"
+    "notes": "Perbaikan login Instagram, Facebook, dan Google: kini tetap di dalam aplikasi dan tersimpan di akun Anda. Update otomatis di dalam aplikasi, data akun tetap aman.",
+    "sha256": "b66b904b232eee9fb54265c4421418f46f1638ba51afa95bff01bc0b8053409d"
   },
   "windows": {
     "version": "1.0.0",
