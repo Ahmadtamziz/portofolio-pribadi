@@ -1,10 +1,11 @@
 {
   "android": {
-    "versionName": "1.0.4",
-    "versionCode": 5,
+    "versionName": "1.0.5",
+    "versionCode": 6,
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
-    "notes": "Notifikasi update otomatis di dalam aplikasi. Unduh ulang paket terbaru dari halaman pembelian Anda, lalu instal menimpa versi lama, data akun tetap aman.",
-    "sha256": "7a67fdb9e8a697c56375e20c4d6a9bfb10caa7aaebd6434e894c47aece495470"
+    "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/android.apk",
+    "notes": "Update kini otomatis di dalam aplikasi: ketuk Update sekarang, aplikasi mengunduh dan menyiapkan instalasi. Data akun tetap aman.",
+    "sha256": "40484897d8253204e505560e9f162da1c6ace879f3302536414a7edd01ace172"
   },
   "windows": {
     "version": "1.0.0",
