@@ -8,11 +8,11 @@
     "sha256": "b66b904b232eee9fb54265c4421418f46f1638ba51afa95bff01bc0b8053409d"
   },
   "windows": {
-    "version": "1.0.1",
+    "version": "1.0.2",
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/windows.zip",
-    "notes": "Perbaikan login Instagram, Facebook, dan Google di dalam aplikasi, plus update otomatis dari dalam aplikasi.",
-    "sha256": "f25e0dec3f873a96c326e028acc1a0bb8cfa7947b1a3421d7fde5d3c16b06ec6",
-    "zipSha256": "38c29dd438646ebc576b4cfbb13a1fa589bf4033175738d7dd1c9c8dbdfe4253"
+    "notes": "Perbaikan dialog Ganti nama dan dialog lain yang tertutup area chat, plus panduan Proton VPN yang lebih jelas.",
+    "sha256": "985efac08d831f50ae092f2e123d1550ccb9c5e913b52bae459fc450950ecfed",
+    "zipSha256": "cb4c5d4eb36dc582a9cc48df57fb93cbdee72ef75122db83eb7e1f9eb334af5e"
   }
 }
