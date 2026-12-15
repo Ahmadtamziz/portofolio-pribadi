@@ -1,0 +1,15 @@
+{
+  "android": {
+    "versionName": "1.0.4",
+    "versionCode": 5,
+    "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
+    "notes": "Notifikasi update otomatis di dalam aplikasi. Unduh ulang paket terbaru dari halaman pembelian Anda, lalu instal menimpa versi lama, data akun tetap aman.",
+    "sha256": "7a67fdb9e8a697c56375e20c4d6a9bfb10caa7aaebd6434e894c47aece495470"
+  },
+  "windows": {
+    "version": "1.0.0",
+    "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
+    "notes": "Rilis pertama SobatMulti untuk Windows.",
+    "sha256": "51d88f89073a36187200eb9e6fafcf90679d3f0039045fc0efb77a0aeadeffd4"
+  }
+}
