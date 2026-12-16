@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SobatMulti — 9 Akun dalam Satu Aplikasi | SobatKarya</title>
+<meta name="description" content="SobatMulti: aplikasi Android & Windows untuk mengelola sampai 9 slot akun dengan profil terpisah, lengkap dengan VPN WireGuard terintegrasi. Sekali beli, update otomatis, grup support Telegram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAF9F5; --ink:#141413; --accent:#D97757; --accent-dark:#c05f3d;
+    --card:#ffffff; --muted:#5c5a55; --line:#e8e4da; --green:#2e7d4f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Lato',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  header{padding:18px 0;border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:900;font-size:20px}
+  .logo span{color:var(--accent)}
+  .logo small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+  .btn{display:inline-block;background:var(--accent);color:#fff;font-weight:700;text-decoration:none;
+       padding:14px 26px;border-radius:12px;font-size:16px;transition:background .15s}
+  .btn:hover{background:var(--accent-dark)}
+  .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:#fff}
+  .btn.small{padding:10px 18px;font-size:14px}
+
+  .hero{padding:64px 0 48px;text-align:center}
+  .badge{display:inline-block;background:#f6e3d9;color:var(--accent-dark);font-weight:700;font-size:13px;
+         padding:6px 14px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(32px,5.5vw,52px);line-height:1.15;font-weight:900;max-width:780px;margin:0 auto 16px}
+  h1 .hl{color:var(--accent)}
+  .sub{font-size:clamp(16px,2.4vw,19px);color:var(--muted);max-width:680px;margin:0 auto 30px}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .hero-note{margin-top:16px;font-size:14px;color:var(--muted)}
+  .hero-note b{color:var(--green)}
+
+  /* Mockup aplikasi (CSS murni, tanpa gambar) */
+  .phone{max-width:340px;margin:44px auto 0;background:#1c1b19;border-radius:36px;padding:12px;
+         box-shadow:0 24px 60px rgba(20,20,19,.22)}
+  .screen{background:var(--bg);border-radius:26px;padding:18px 16px 22px;text-align:left}
+  .screen .appbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .screen .appbar b{font-size:15px}
+  .vpn-pill{background:#e3f2e8;color:var(--green);font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+  .slot{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+        border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .slot .ava{width:38px;height:38px;border-radius:50%;flex:0 0 38px;display:flex;align-items:center;
+             justify-content:center;color:#fff;font-weight:900;font-size:15px}
+  .slot .meta{flex:1;min-width:0}
+  .slot .meta b{display:block;font-size:14px;line-height:1.3}
+  .slot .meta span{font-size:12px;color:var(--muted)}
+  .slot .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:0 0 9px}
+  .slot .dot.off{background:#cfc9ba}
+  .screen .more{text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
+
+  section{padding:56px 0}
+  h2{font-size:clamp(26px,4vw,36px);font-weight:900;text-align:center;margin-bottom:12px;line-height:1.25}
+  .lead{text-align:center;color:var(--muted);max-width:640px;margin:0 auto 40px;font-size:17px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
+  .card .ico{font-size:30px;margin-bottom:12px}
+  .card h3{font-size:18px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:15px}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;counter-reset:step}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;position:relative}
+  .step::before{counter-increment:step;content:counter(step);position:absolute;top:-16px;left:22px;
+    width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;
+    display:flex;align-items:center;justify-content:center;font-size:16px}
+  .step h3{margin:8px 0 8px;font-size:17px}
+  .step p{color:var(--muted);font-size:15px}
+
+  .pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;max-width:820px;margin:0 auto}
+  .price-card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:32px 28px;position:relative}
+  .price-card.best{border-color:var(--accent);box-shadow:0 16px 44px rgba(217,119,87,.18)}
+  .price-card .tag{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:var(--accent);
+    color:#fff;font-weight:900;font-size:12px;letter-spacing:.06em;padding:6px 16px;border-radius:999px;white-space:nowrap}
+  .price-card h3{font-size:19px;text-align:center;margin-bottom:6px}
+  .price-card .plat{text-align:center;color:var(--muted);font-size:14px;margin-bottom:18px}
+  .price{text-align:center;margin-bottom:4px}
+  .price .now{font-size:40px;font-weight:900}
+  .price .was{color:var(--muted);text-decoration:line-through;font-size:17px;margin-left:8px}
+  .promo{text-align:center;color:var(--green);font-weight:700;font-size:14px;margin-bottom:22px}
+  .price-card ul{list-style:none;margin-bottom:26px}
+  .price-card li{padding:7px 0 7px 28px;position:relative;font-size:15px;border-bottom:1px dashed var(--line)}
+  .price-card li:last-child{border-bottom:none}
+  .price-card li::before{content:"✓";position:absolute;left:2px;color:var(--green);font-weight:900}
+  .price-card .btn{display:block;text-align:center}
+  .pay-note{text-align:center;color:var(--muted);font-size:14px;margin-top:22px}
+
+  .req{background:#f3efe4;border:1px solid var(--line);border-radius:18px;padding:28px;max-width:820px;margin:0 auto}
+  .req h3{margin-bottom:12px;font-size:17px}
+  .req ul{margin-left:20px;color:var(--muted);font-size:15px}
+  .req li{margin-bottom:6px}
+
+  .faq{max-width:760px;margin:0 auto}
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:12px}
+  summary{font-weight:700;cursor:pointer;font-size:16px}
+  details p{color:var(--muted);margin-top:10px;font-size:15px}
+
+  .final{text-align:center;padding:64px 0}
+  footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:var(--muted);font-size:14px}
+  footer a{color:var(--accent-dark);text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">Sobat<span>Multi</span><small>oleh SobatKarya — sobatkarya.my.id</small></div>
+    <a class="btn small" href="#harga">Lihat Harga</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="badge">Promo 30 pembeli pertama</div>
+    <h1>Sembilan Akun, <span class="hl">Satu Aplikasi</span>. Tanpa Logout-Login Lagi.</h1>
+    <p class="sub">SobatMulti mengelola sampai <b>9 slot akun</b> dalam satu aplikasi Android &amp; Windows.
+      Setiap slot punya profilnya sendiri — cookies, cache, dan penyimpanan terpisah —
+      lengkap dengan <b>VPN WireGuard terintegrasi</b> yang menyala otomatis.</p>
+    <div class="cta-row">
+      <a class="btn" href="https://lynk.id/sobatkaryastore/w3xz7vpkz9zd" target="_blank" rel="noopener">Ambil Bundle Android + Windows — Rp39.000</a>
+      <a class="btn ghost" href="https://lynk.id/sobatkaryastore/r4kljgzqen6r" target="_blank" rel="noopener">Android Saja — Rp29.000</a>
+    </div>
+    <p class="hero-note">Sekali bayar, bukan langganan. <b>Update otomatis</b> + grup support Telegram untuk pembeli.</p>
+
+    <div class="phone" aria-hidden="true">
+      <div class="screen">
+        <div class="appbar"><b>SobatMulti</b><span class="vpn-pill">VPN Terhubung</span></div>
+        <div class="slot"><div class="ava" style="background:#D97757">1</div>
+          <div class="meta"><b>Akun Utama</b><span>Profil terpisah</span></div><div class="dot"></div></div>
+        <div class="slot"><div class="ava" style="background:#2e7d4f">2</div>
+          <div class="meta"><b>Akun Kerja</b><span>Profil terpisah</span></div><div class="dot"></div></div>
+        <div class="slot"><div class="ava" style="background:#3b6ea5">3</div>
+          <div class="meta"><b>Akun Cadangan</b><span>Profil terpisah</span></div><div class="dot"></div></div>
+        <div class="slot"><div class="ava" style="background:#8a6d3b">4</div>
+          <div class="meta"><b>Slot Kosong</b><span>Siap diisi akun baru</span></div><div class="dot off"></div></div>
+        <p class="more">… sampai 9 slot dalam satu aplikasi</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Capek Pindah-Pindah Akun?</h2>
+    <p class="lead">Logout, login lagi, sesi tercampur, VPN dinyalakan manual setiap kali.
+      SobatMulti membereskan semuanya dalam satu tempat.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🗂️</div><h3>9 Slot, Profil Benar-Benar Terpisah</h3>
+        <p>Setiap slot punya cookies, cache, dan penyimpanannya sendiri. Login sekali di tiap slot,
+           tinggal ketuk untuk berpindah — sesi antar-akun tidak tercampur.</p></div>
+      <div class="card"><div class="ico">🛡️</div><h3>VPN WireGuard Terintegrasi</h3>
+        <p>Impor file konfigurasi WireGuard (.conf) milikmu sekali, VPN menyala otomatis saat aplikasi dibuka.
+           Tidak perlu aplikasi VPN terpisah, tidak perlu menyalakan manual.</p></div>
+      <div class="card"><div class="ico">💬</div><h3>Chat Langsung di Dalam Aplikasi</h3>
+        <p>Buka muse.ai dan layanan web lain langsung dari dalam SobatMulti, per slot akun,
+           tanpa membuka banyak browser dan tab yang membingungkan.</p></div>
+      <div class="card"><div class="ico">🔄</div><h3>Update Otomatis</h3>
+        <p>Versi baru datang sebagai notifikasi di dalam aplikasi: lihat daftar fiturnya, pilih
+           <b>Update sekarang</b> atau <b>Nanti</b>. Data dan sesi login lamamu tidak hilang.</p></div>
+      <div class="card"><div class="ico">👥</div><h3>Grup Support Telegram</h3>
+        <p>Pembeli masuk grup support khusus dan grup update SobatKarya. Ada kendala instalasi atau
+           pemakaian, tanya langsung di grup.</p></div>
+      <div class="card"><div class="ico">📖</div><h3>Panduan untuk Pemula</h3>
+        <p>Paket pembelian dilengkapi panduan langkah demi langkah berbahasa Indonesia,
+           ditulis supaya yang baru pertama kali pun bisa mengikuti.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Cara Kerjanya</h2>
+    <p class="lead">Tiga langkah, selesai. Tidak perlu keahlian teknis.</p>
+    <div class="steps">
+      <div class="step"><h3>Beli &amp; Unduh</h3>
+        <p>Pilih paket di bawah, bayar lewat Lynk.id, file aplikasi dan panduan langsung bisa diunduh
+           dari halaman pembelian dan email kamu.</p></div>
+      <div class="step"><h3>Instal &amp; Impor VPN</h3>
+        <p>Instal aplikasinya, lalu impor file konfigurasi WireGuard (.conf) milikmu.
+           VPN akan terhubung otomatis setiap aplikasi dibuka.</p></div>
+      <div class="step"><h3>Login Tiap Slot</h3>
+        <p>Masuk ke akunmu di slot 1, akun berikutnya di slot 2, dan seterusnya sampai 9 slot.
+           Setelah itu tinggal ketuk untuk berpindah akun.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="harga" style="padding-top:0">
+  <div class="wrap">
+    <h2>Harga Sekali Bayar</h2>
+    <p class="lead">Promo khusus <b>30 pembeli pertama</b> untuk masing-masing paket.
+      Setelah kuota promo habis, harga naik ke harga normal.</p>
+    <div class="pricing">
+      <div class="price-card">
+        <h3>SobatMulti Android</h3>
+        <p class="plat">Untuk HP &amp; tablet Android</p>
+        <div class="price"><span class="now">Rp29.000</span><span class="was">Rp49.000</span></div>
+        <p class="promo">Harga promo 30 pembeli pertama</p>
+        <ul>
+          <li>Aplikasi Android (9 slot akun)</li>
+          <li>VPN WireGuard terintegrasi</li>
+          <li>Panduan pemula Bahasa Indonesia</li>
+          <li>Update otomatis di dalam aplikasi</li>
+          <li>Grup support &amp; update Telegram</li>
+        </ul>
+        <a class="btn ghost" href="https://lynk.id/sobatkaryastore/r4kljgzqen6r" target="_blank" rel="noopener">Beli Paket Android</a>
+      </div>
+      <div class="price-card best">
+        <div class="tag">PALING HEMAT</div>
+        <h3>SobatMulti Android + Windows</h3>
+        <p class="plat">Untuk HP Android dan PC/laptop Windows</p>
+        <div class="price"><span class="now">Rp39.000</span><span class="was">Rp69.000</span></div>
+        <p class="promo">Harga promo 30 pembeli pertama</p>
+        <ul>
+          <li>Aplikasi Android <b>dan</b> Windows (9 slot akun)</li>
+          <li>VPN WireGuard terintegrasi di keduanya</li>
+          <li>Panduan pemula Bahasa Indonesia</li>
+          <li>Update otomatis di dalam aplikasi</li>
+          <li>Grup support &amp; update Telegram</li>
+        </ul>
+        <a class="btn" href="https://lynk.id/sobatkaryastore/w3xz7vpkz9zd" target="_blank" rel="noopener">Beli Paket Bundle</a>
+      </div>
+    </div>
+    <p class="pay-note">Pembayaran aman lewat Lynk.id (transfer bank, e-wallet, QRIS, dan lainnya).
+      File unduhan dan link grup support langsung tersedia setelah pembayaran berhasil.</p>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="req">
+      <h3>Persyaratan &amp; Catatan Jujur</h3>
+      <ul>
+        <li>Android 8.0 atau lebih baru; paket bundle juga mendukung Windows.</li>
+        <li>VPN memakai file konfigurasi WireGuard (.conf) <b>milikmu sendiri</b> — SobatMulti tidak menyediakan server VPN. Belum punya config? Panduan pembelian menjelaskan cara membuatnya.</li>
+        <li>Semua slot berbagi koneksi dan perangkat yang sama; yang terpisah adalah profil/sesi login tiap slot.</li>
+        <li>Akun yang kamu kelola adalah akunmu sendiri — SobatMulti adalah alat pengelolanya, bukan penyedia akun.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Tanya Jawab</h2>
+    <p class="lead">Yang paling sering ditanyakan calon pembeli.</p>
+    <div class="faq">
+      <details><summary>Apakah ini langganan bulanan?</summary>
+        <p>Tidak. Sekali bayar, aplikasinya milikmu, termasuk update versi berikutnya yang datang
+           otomatis di dalam aplikasi.</p></details>
+      <details><summary>VPN-nya disediakan atau saya buat sendiri?</summary>
+        <p>Kamu memakai file konfigurasi WireGuard (.conf) milikmu sendiri, diimpor sekali ke aplikasi.
+           Setelah itu VPN terhubung otomatis setiap SobatMulti dibuka, dan bisa dimatikan kapan saja.</p></details>
+      <details><summary>Saya belum pernah pakai WireGuard, bisa dibantu?</summary>
+        <p>Bisa. Panduan di paket pembelian menjelaskan langkahnya untuk pemula, dan ada grup support
+           Telegram khusus pembeli kalau kamu mentok di tengah jalan.</p></details>
+      <details><summary>Bedanya paket Android dan bundle?</summary>
+        <p>Paket Android hanya untuk HP/tablet Android. Bundle berisi aplikasi Android <b>dan</b> Windows,
+           jadi kamu bisa mengelola slot akun yang sama dari HP maupun PC/laptop. Bundle lebih hemat
+           daripada membeli keduanya terpisah.</p></details>
+      <details><summary>Setelah bayar, file-nya di mana?</summary>
+        <p>Langsung tersedia di halaman unduhan Lynk.id setelah pembayaran berhasil, dan link-nya juga
+           dikirim ke email yang kamu pakai saat checkout (cek juga folder Spam/Promosi).
+           Pesan setelah pembayaran berisi link grup support dan grup update.</p></details>
+      <details><summary>Kalau ada update, data saya hilang?</summary>
+        <p>Tidak. Notifikasi update menampilkan daftar fitur baru dengan pilihan Update sekarang atau Nanti,
+           dan sesi login serta data slot lamamu tetap tersimpan.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="final">
+  <div class="wrap">
+    <h2>Siap Mengelola Semua Akunmu<br>dari Satu Aplikasi?</h2>
+    <p class="lead">Amankan harga promo sebelum kuota 30 pembeli pertama habis.</p>
+    <div class="cta-row">
+      <a class="btn" href="https://lynk.id/sobatkaryastore/w3xz7vpkz9zd" target="_blank" rel="noopener">Bundle Android + Windows — Rp39.000</a>
+      <a class="btn ghost" href="https://lynk.id/sobatkaryastore/r4kljgzqen6r" target="_blank" rel="noopener">Android Saja — Rp29.000</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    SobatMulti oleh <a href="https://sobatkarya.my.id">SobatKarya</a> — Pusat Tools Gratis, Produk Digital &amp; Kolaborasi Komunitas Kreator Indonesia.
+  </div>
+</footer>
+
+</body>
+</html>
