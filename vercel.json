@@ -2,12 +2,12 @@
   "redirects": [
     {
       "source": "/sobatmulti/update/android.apk",
-      "destination": "https://drive.usercontent.google.com/download?id=1zxjRWbWAVuHR8V28KSZFIkF_84KXQfNp&export=download&confirm=t",
+      "destination": "https://drive.usercontent.google.com/download?id=1q2kk1uY1xeax4-22tzOKKiZKf75BqGH9&export=download&confirm=t",
       "permanent": false
     },
     {
       "source": "/sobatmulti/update/windows.zip",
-      "destination": "https://drive.usercontent.google.com/download?id=1IBnM30jDZh1MZ1-Do8fopsb6fzPWY888&export=download&confirm=t",
+      "destination": "https://drive.usercontent.google.com/download?id=1BBVBy7Zx-DyEoTlB1zAJ9IL61NUbpFy5&export=download&confirm=t",
       "permanent": false
     }
   ]
