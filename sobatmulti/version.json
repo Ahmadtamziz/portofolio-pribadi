@@ -4,15 +4,15 @@
     "versionCode": 7,
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/android.apk",
-    "notes": "Perbaikan login Instagram, Facebook, dan Google: kini tetap di dalam aplikasi dan tersimpan di akun Anda. Update otomatis di dalam aplikasi, data akun tetap aman.",
+    "notes": "Yang baru:\n\u2022 Login Instagram, Facebook, dan Google tetap di dalam aplikasi dan tersimpan di akun Anda.\n\u2022 Update otomatis di dalam aplikasi.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
     "sha256": "b66b904b232eee9fb54265c4421418f46f1638ba51afa95bff01bc0b8053409d"
   },
   "windows": {
-    "version": "1.0.2",
+    "version": "1.0.3",
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/windows.zip",
-    "notes": "Perbaikan dialog Ganti nama dan dialog lain yang tertutup area chat, plus panduan Proton VPN yang lebih jelas.",
-    "sha256": "985efac08d831f50ae092f2e123d1550ccb9c5e913b52bae459fc450950ecfed",
-    "zipSha256": "cb4c5d4eb36dc582a9cc48df57fb93cbdee72ef75122db83eb7e1f9eb334af5e"
+    "notes": "Yang baru:\n\u2022 VPN kini otomatis mati saat SobatMulti ditutup.\n\u2022 VPN tidak menyala sendiri setelah komputer restart.\n\u2022 Panduan Proton VPN lebih jelas.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
+    "sha256": "a4b79398df01c58cfa6bf256d94824c5e0907bee6a427b925708b00d477b8686",
+    "zipSha256": "4c0df97a2f7deecc19144f738d3838894df090f599ae1b79d85ef9c62ce55258"
   }
 }
