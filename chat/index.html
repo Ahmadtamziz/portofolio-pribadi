@@ -153,8 +153,8 @@ dialog input[type=range]{padding:0}
   <select id="pre"></select>
   <label for="sys">Instruksi sistem</label>
   <textarea id="sys" rows="3"></textarea>
-  <label for="temp">Kreativitas (0–2): <span id="tv"></span></label>
-  <input id="temp" type="range" min="0" max="2" step="0.1">
+  <label for="temp">Kreativitas (0–1,2): <span id="tv"></span></label>
+  <input id="temp" type="range" min="0" max="1.2" step="0.1">
   <div class="note">API key tersimpan aman di server proxy, tidak ada di halaman ini.</div>
   <div class="row2"><button id="clr">Hapus semua riwayat</button><button class="pri" id="save">Simpan</button></div>
 </dialog>
@@ -242,7 +242,7 @@ async function ask(text,regen){
   if(!regen){c.msgs.push({role:'user',content:text});if(c.msgs.length===1)c.title=text.slice(0,40)}
   persist();render();hist();
   const out=add('bot','');out.classList.add('dots');
-  const body={model:$('model').value,stream:true,temperature:parseFloat(S.get('sk_temp','0.7')),
+  const body={model:$('model').value,stream:true,temperature:Math.min(1.2,parseFloat(S.get('sk_temp','0.7'))||0.7),
     messages:[{role:'system',content:S.get('sk_sys',PRESETS['Asisten umum'])},...c.msgs.slice(-20).map(m=>({role:m.role,content:m.content}))]};
   ctrl=new AbortController();setBusy(true);let acc='',bad=false;
   try{
@@ -287,7 +287,7 @@ function openSet(){
   $('base').value=getBase();
   $('sys').value=S.get('sk_sys',PRESETS['Asisten umum']);
   pre.value=Object.keys(PRESETS).find(k=>PRESETS[k]===$('sys').value)||'';
-  $('temp').value=S.get('sk_temp','0.7');$('tv').textContent=$('temp').value;$('dlg').showModal();
+  $('temp').value=Math.min(1.2,parseFloat(S.get('sk_temp','0.7'))||0.7);$('tv').textContent=$('temp').value;$('dlg').showModal();
 }
 $('setBtn').onclick=$('setBtn2').onclick=openSet;
 $('temp').oninput=e=>$('tv').textContent=e.target.value;
