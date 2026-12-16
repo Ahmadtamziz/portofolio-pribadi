@@ -1,18 +1,18 @@
 {
   "android": {
-    "versionName": "1.0.7",
-    "versionCode": 8,
+    "versionName": "1.0.8",
+    "versionCode": 9,
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/android.apk",
-    "notes": "Yang baru:\n\u2022 Perbaikan notifikasi update yang muncul terus padahal aplikasi sudah versi terbaru.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
-    "sha256": "089e9062b10db312795e3e9b43e5a1903463036c2054713d9a357b14791a4162"
+    "notes": "Yang baru:\n\u2022 Keamanan izin mikrofon/kamera: situs lain kini ditanya dulu, tidak otomatis diizinkan.\n\u2022 Sesi slot akun yang dihapus tidak akan diwarisi slot baru.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
+    "sha256": "7eb8664f554ee17ea9be9b6d572c88bf580d39927a6737ed7d92cbf125dc06ed"
   },
   "windows": {
-    "version": "1.0.5",
+    "version": "1.0.6",
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/windows.zip",
-    "notes": "Yang baru:\n\u2022 Perbaikan tombol Hubungkan VPN yang gagal dengan pesan error di sebagian PC.\n\u2022 Pesan kesalahan kini Bahasa Indonesia yang jelas.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
+    "notes": "Yang baru:\n\u2022 Update otomatis lebih aman: file lain milik Anda di folder aplikasi tidak akan terhapus.\n\u2022 Verifikasi keaslian file update kini wajib; file tidak terverifikasi tidak akan dipasang.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
     "sha256": "1925f358e7f0e9675a5ac4198fb076613f0db318da56d388799a97be74a5b19c",
-    "zipSha256": "56c527838c08996358af10288f4e32f4a280e2c0e0d1aa6f0674195ca91e5959"
+    "zipSha256": "a545922e655d1805cc62535525d45ef07fb60c6f359ebcfa4c9d89a36cf1dcf7"
   }
 }
