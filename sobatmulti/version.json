@@ -1,11 +1,11 @@
 {
   "android": {
-    "versionName": "1.0.6",
-    "versionCode": 7,
+    "versionName": "1.0.7",
+    "versionCode": 8,
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/android.apk",
-    "notes": "Yang baru:\n\u2022 Login Instagram, Facebook, dan Google tetap di dalam aplikasi dan tersimpan di akun Anda.\n\u2022 Update otomatis di dalam aplikasi.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
-    "sha256": "b66b904b232eee9fb54265c4421418f46f1638ba51afa95bff01bc0b8053409d"
+    "notes": "Yang baru:\n\u2022 Perbaikan notifikasi update yang muncul terus padahal aplikasi sudah versi terbaru.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
+    "sha256": "089e9062b10db312795e3e9b43e5a1903463036c2054713d9a357b14791a4162"
   },
   "windows": {
     "version": "1.0.5",
