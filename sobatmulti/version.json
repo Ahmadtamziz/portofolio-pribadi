@@ -1,17 +1,17 @@
 {
   "android": {
-    "versionName": "1.0.8",
-    "versionCode": 9,
+    "versionName": "1.0.10",
+    "versionCode": 11,
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/android.apk",
-    "notes": "Yang baru:\n\u2022 Keamanan izin mikrofon/kamera: situs lain kini ditanya dulu, tidak otomatis diizinkan.\n\u2022 Sesi slot akun yang dihapus tidak akan diwarisi slot baru.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
-    "sha256": "7eb8664f554ee17ea9be9b6d572c88bf580d39927a6737ed7d92cbf125dc06ed"
+    "notes": "Yang baru:\n• Mikrofon sekarang bisa dipakai untuk dikte suara di dalam aplikasi.\n• Unduh file dari dalam aplikasi kini tersimpan di folder Download dengan nama file yang benar, lengkap dengan notifikasi dan tombol Buka file.\n• Sesudah update, tutup slot akun lalu buka lagi supaya perbaikan unduhannya aktif.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
+    "sha256": "d2cb35487091cd253c773a1fa43ef9537e1d8d34555a636c1b9e34060dbe8365"
   },
   "windows": {
     "version": "1.0.6",
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/windows.zip",
-    "notes": "Yang baru:\n\u2022 Update otomatis lebih aman: file lain milik Anda di folder aplikasi tidak akan terhapus.\n\u2022 Verifikasi keaslian file update kini wajib; file tidak terverifikasi tidak akan dipasang.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
+    "notes": "Yang baru:\n• Update otomatis lebih aman: file lain milik Anda di folder aplikasi tidak akan terhapus.\n• Verifikasi keaslian file update kini wajib; file tidak terverifikasi tidak akan dipasang.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
     "sha256": "1925f358e7f0e9675a5ac4198fb076613f0db318da56d388799a97be74a5b19c",
     "zipSha256": "a545922e655d1805cc62535525d45ef07fb60c6f359ebcfa4c9d89a36cf1dcf7"
   }
