@@ -8,11 +8,11 @@
     "sha256": "d2cb35487091cd253c773a1fa43ef9537e1d8d34555a636c1b9e34060dbe8365"
   },
   "windows": {
-    "version": "1.0.8",
+    "version": "1.0.9",
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/windows.zip",
-    "notes": "Yang baru:\n• Perbaikan update otomatis: update kini diverifikasi benar-benar terpasang dan berjalan, dan bila gagal tidak senyap lagi — ada pesan jelas dan aplikasi lama dipulihkan.\n• Pengguna versi lama yang update-nya tidak jalan (aplikasi tertutup dan tidak terbuka lagi): unduh paket terbaru dan ekstrak manual satu kali ke folder baru, sesudah itu update berikutnya berjalan normal.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
-    "sha256": "1842f9d31c59c8d677753c0fb08fcc5e64f4ea7389f32fe2e12e8d5008a69317",
-    "zipSha256": "a5fb04cac2f378f25974b0b62a02678f43f5f1ec67f05f3007564a9e0b52dcf4"
+    "notes": "Yang baru:\n• Update otomatis ditulis ulang tanpa skrip tersembunyi: pemasangan kini dilakukan program SobatMulti sendiri, terverifikasi benar-benar terbuka, dan bila gagal versi lama dijalankan lagi dengan pesan penjelasan.\n• Perbaikan VPN: tombol Hubungkan VPN kini memunculkan permintaan admin (UAC) dan VPN bisa terhubung.\n• Pengguna versi lama: tutup aplikasi lama sampai benar-benar keluar, hapus folder aplikasi versi lama, lalu ekstrak paket ini manual satu kali ke folder baru dan jalankan dari sana. Bila folder versi lama masih ada, VPN bisa tidak mau muncul/terhubung.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman karena tersimpan terpisah dari folder aplikasi.",
+    "sha256": "5d70ce8b51deedfea9f21629ed9328ae58d0b76ce66c81fa26163d477ea1d749",
+    "zipSha256": "9ff80b080be549fb5ece6d7d331cd58bffc49746722e6ed709b32b6d33656ba6"
   }
 }
