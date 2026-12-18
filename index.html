@@ -362,6 +362,244 @@
         </div>
     </section>
 
+    <!-- Section: FAQ -->
+    <style>
+        #faq summary { list-style: none; }
+        #faq summary::-webkit-details-marker { display: none; }
+        #faq summary:focus-visible, #faq .faq-chip:focus-visible { outline: 2px solid #C15F3C; outline-offset: 2px; }
+        #faq .faq-item[open] { border-color: #E6A98F; }
+        #faq .faq-item[open] .faq-chev { background: #C15F3C; color: #fff; transform: rotate(180deg); }
+        #faq .faq-chev { transition: transform .25s ease, background-color .25s ease; }
+        #faq .faq-chip { flex-shrink: 0; padding: .45rem 1rem; border-radius: 999px; font-size: .8rem; font-weight: 600; background: #fff; color: #5E5D59; border: 1px solid #D1CFC5; transition: background-color .2s, color .2s; }
+        #faq .faq-chip:hover { background: #F0EEE6; }
+        #faq .faq-chip.is-active { background: #C15F3C; border-color: #C15F3C; color: #fff; }
+        #faq-chips { scrollbar-width: none; }
+        #faq-chips::-webkit-scrollbar { display: none; }
+        @media (prefers-reduced-motion: reduce) { #faq .faq-chev { transition: none; } }
+    </style>
+    <section id="faq" class="py-20 bg-slate-100/70 border-y border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-5 gap-10 lg:gap-14">
+            <div class="lg:col-span-2 lg:sticky lg:top-28 self-start">
+                <h2 class="text-xs font-bold uppercase tracking-widest text-brand-600 mb-3">Tanya Jawab</h2>
+                <p class="text-3xl font-bold text-slate-900">Pertanyaan yang Sering Ditanyakan</p>
+                <p class="text-slate-600 mt-3 text-sm sm:text-base">Jawaban singkat seputar tools, Etalase, dan cara berkontribusi di SobatKarya.</p>
+
+                <div id="faq-chips" class="mt-6 flex gap-2 overflow-x-auto lg:flex-wrap pb-1" role="group" aria-label="Filter kategori FAQ">
+                    <button type="button" class="faq-chip is-active" data-filter="all">Semua</button>
+                    <button type="button" class="faq-chip" data-filter="umum">Umum</button>
+                    <button type="button" class="faq-chip" data-filter="tools">Tools</button>
+                    <button type="button" class="faq-chip" data-filter="etalase">Etalase & Karya</button>
+                    <button type="button" class="faq-chip" data-filter="dukungan">Dukungan</button>
+                </div>
+
+                <div class="hidden lg:block mt-10 bg-white border border-slate-200 rounded-2xl p-6">
+                    <p class="font-semibold text-slate-900">Belum ketemu jawabannya?</p>
+                    <p class="text-sm text-slate-600 mt-1">Tulis pertanyaanmu, kami baca satu per satu.</p>
+                    <a href="#komunitas" class="mt-4 inline-block bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition">Tanya lewat Ruang Aspirasi</a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-3">
+                <div id="faq-list" class="space-y-3">
+                    <details class="faq-item group bg-white border border-slate-200 rounded-2xl" data-cat="umum">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl">
+                            <span class="font-semibold text-slate-900 text-[0.95rem] sm:text-base">Apa itu SobatKarya.my.id?</span>
+                            <span class="faq-chev flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></span>
+                        </summary>
+                        <div class="px-5 pb-5 sm:px-6 sm:pb-6 -mt-1 text-sm sm:text-[0.95rem] text-slate-600 leading-relaxed max-w-prose">SobatKarya adalah wadah kolaborasi untuk kreator Indonesia. Di sini kamu bisa memakai tools gratis, membeli produk digital dari kreator lokal, membagikan karya, dan mengirim ide atau saran untuk pengembangan website.</div>
+                    </details>
+                    <details class="faq-item group bg-white border border-slate-200 rounded-2xl" data-cat="umum">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl">
+                            <span class="font-semibold text-slate-900 text-[0.95rem] sm:text-base">Apakah semua yang ada di sini gratis?</span>
+                            <span class="faq-chev flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></span>
+                        </summary>
+                        <div class="px-5 pb-5 sm:px-6 sm:pb-6 -mt-1 text-sm sm:text-[0.95rem] text-slate-600 leading-relaxed max-w-prose">Tools gratis dan karya komunitas bisa dipakai tanpa biaya tersembunyi. Produk di Etalase dijual oleh kreatornya, jadi harganya tertera jelas di setiap kartu produk.</div>
+                    </details>
+                    <details class="faq-item group bg-white border border-slate-200 rounded-2xl" data-cat="umum">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl">
+                            <span class="font-semibold text-slate-900 text-[0.95rem] sm:text-base">Apakah saya perlu instal aplikasi atau daftar akun?</span>
+                            <span class="faq-chev flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></span>
+                        </summary>
+                        <div class="px-5 pb-5 sm:px-6 sm:pb-6 -mt-1 text-sm sm:text-[0.95rem] text-slate-600 leading-relaxed max-w-prose">Tidak perlu instal apa pun, semuanya jalan di browser. Akun member hanya dibutuhkan untuk mengunduh karya komunitas dan mengirim karyamu sendiri. Masuk bisa dengan satu klik lewat akun Google.</div>
+                    </details>
+                    <details class="faq-item group bg-white border border-slate-200 rounded-2xl" data-cat="tools">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl">
+                            <span class="font-semibold text-slate-900 text-[0.95rem] sm:text-base">Tools apa saja yang tersedia?</span>
+                            <span class="faq-chev flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></span>
+                        </summary>
+                        <div class="px-5 pb-5 sm:px-6 sm:pb-6 -mt-1 text-sm sm:text-[0.95rem] text-slate-600 leading-relaxed max-w-prose">Daftar lengkapnya ada di bagian <a href="#tools" class="text-brand-600 font-medium underline underline-offset-2">Tools Gratis</a>. Daftar ini terus bertambah, jadi cek lagi dari waktu ke waktu.</div>
+                    </details>
+                    <details class="faq-item group bg-white border border-slate-200 rounded-2xl" data-cat="tools">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl">
+                            <span class="font-semibold text-slate-900 text-[0.95rem] sm:text-base">Bisakah saya mengusulkan tools baru?</span>
+                            <span class="faq-chev flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></span>
+                        </summary>
+                        <div class="px-5 pb-5 sm:px-6 sm:pb-6 -mt-1 text-sm sm:text-[0.95rem] text-slate-600 leading-relaxed max-w-prose">Bisa. Isi formulir di <a href="#komunitas" class="text-brand-600 font-medium underline underline-offset-2">Ruang Aspirasi</a> dengan kategori &ldquo;Ide Fitur / Tools Baru&rdquo;, lalu jelaskan tools apa yang kamu butuhkan dan untuk apa.</div>
+                    </details>
+                    <details class="faq-item group bg-white border border-slate-200 rounded-2xl" data-cat="etalase">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl">
+                            <span class="font-semibold text-slate-900 text-[0.95rem] sm:text-base">Bagaimana cara membeli produk di Etalase?</span>
+                            <span class="faq-chev flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></span>
+                        </summary>
+                        <div class="px-5 pb-5 sm:px-6 sm:pb-6 -mt-1 text-sm sm:text-[0.95rem] text-slate-600 leading-relaxed max-w-prose">Klik tombol di kartu produk yang kamu mau. Untuk e-book dan template, kamu akan diarahkan ke halaman pembelian dari kreatornya. Untuk jasa, kamu akan dihubungkan ke kreator untuk konsultasi dulu.</div>
+                    </details>
+                    <details class="faq-item group bg-white border border-slate-200 rounded-2xl" data-cat="etalase">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl">
+                            <span class="font-semibold text-slate-900 text-[0.95rem] sm:text-base">Bagaimana cara menjual produkku di Etalase?</span>
+                            <span class="faq-chev flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></span>
+                        </summary>
+                        <div class="px-5 pb-5 sm:px-6 sm:pb-6 -mt-1 text-sm sm:text-[0.95rem] text-slate-600 leading-relaxed max-w-prose">Kirim pengajuan lewat <a href="#komunitas" class="text-brand-600 font-medium underline underline-offset-2">Ruang Aspirasi</a> dengan kategori &ldquo;Ajukan Produk Etalase&rdquo;. Tim kami akan meninjau produkmu sebelum ditampilkan.</div>
+                    </details>
+                    <details class="faq-item group bg-white border border-slate-200 rounded-2xl" data-cat="etalase">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl">
+                            <span class="font-semibold text-slate-900 text-[0.95rem] sm:text-base">Bagaimana cara membagikan karya secara gratis?</span>
+                            <span class="faq-chev flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></span>
+                        </summary>
+                        <div class="px-5 pb-5 sm:px-6 sm:pb-6 -mt-1 text-sm sm:text-[0.95rem] text-slate-600 leading-relaxed max-w-prose">Masuk ke <a href="/member/" class="text-brand-600 font-medium underline underline-offset-2">Area Member</a>, lalu unggah karyamu. Semua karya ditinjau admin dulu sebelum tampil di halaman Karya Komunitas.</div>
+                    </details>
+                    <details class="faq-item group bg-white border border-slate-200 rounded-2xl" data-cat="etalase">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl">
+                            <span class="font-semibold text-slate-900 text-[0.95rem] sm:text-base">Kenapa mengunduh karya harus masuk akun dulu?</span>
+                            <span class="faq-chev flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></span>
+                        </summary>
+                        <div class="px-5 pb-5 sm:px-6 sm:pb-6 -mt-1 text-sm sm:text-[0.95rem] text-slate-600 leading-relaxed max-w-prose">Supaya pembuat karya mendapat apresiasi yang jelas, termasuk jumlah unduhan dan kesempatan dikenal. Prosesnya cepat: satu klik dengan akun Google, gratis, dan tanpa konfirmasi email.</div>
+                    </details>
+                    <details class="faq-item group bg-white border border-slate-200 rounded-2xl" data-cat="dukungan">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl">
+                            <span class="font-semibold text-slate-900 text-[0.95rem] sm:text-base">Bagaimana cara mendukung SobatKarya?</span>
+                            <span class="faq-chev flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></span>
+                        </summary>
+                        <div class="px-5 pb-5 sm:px-6 sm:pb-6 -mt-1 text-sm sm:text-[0.95rem] text-slate-600 leading-relaxed max-w-prose">Ada tiga cara: sawer seikhlasnya lewat QRIS atau Trakteer di bagian <a href="#sawer" class="text-brand-600 font-medium underline underline-offset-2">Sawer</a>, ikuti dan bagikan akun <a href="#sosmed" class="text-brand-600 font-medium underline underline-offset-2">sosial media</a> kami, atau unduh dan sebarkan karya dari para sobat.</div>
+                    </details>
+                    <details class="faq-item group bg-white border border-slate-200 rounded-2xl" data-cat="dukungan">
+                        <summary class="flex items-center justify-between gap-4 cursor-pointer select-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl">
+                            <span class="font-semibold text-slate-900 text-[0.95rem] sm:text-base">Bagaimana data yang saya kirim diperlakukan?</span>
+                            <span class="faq-chev flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></span>
+                        </summary>
+                        <div class="px-5 pb-5 sm:px-6 sm:pb-6 -mt-1 text-sm sm:text-[0.95rem] text-slate-600 leading-relaxed max-w-prose">Formulir kami dilindungi verifikasi anti-robot agar tidak disalahgunakan. Detail soal data dan penggunaannya ada di halaman <a href="/privasi/" class="text-brand-600 font-medium underline underline-offset-2">Kebijakan Privasi</a>.</div>
+                    </details>
+                </div>
+
+                <div class="lg:hidden mt-8 bg-white border border-slate-200 rounded-2xl p-6 text-center">
+                    <p class="font-semibold text-slate-900">Belum ketemu jawabannya?</p>
+                    <p class="text-sm text-slate-600 mt-1">Tulis pertanyaanmu, kami baca satu per satu.</p>
+                    <a href="#komunitas" class="mt-4 inline-block bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition">Tanya lewat Ruang Aspirasi</a>
+                </div>
+            </div>
+        </div>
+
+        <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Apa itu SobatKarya.my.id?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "SobatKarya adalah wadah kolaborasi untuk kreator Indonesia. Di sini kamu bisa memakai tools gratis, membeli produk digital dari kreator lokal, membagikan karya, dan mengirim ide atau saran untuk pengembangan website."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Apakah semua yang ada di sini gratis?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tools gratis dan karya komunitas bisa dipakai tanpa biaya tersembunyi. Produk di Etalase dijual oleh kreatornya, jadi harganya tertera jelas di setiap kartu produk."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Apakah saya perlu instal aplikasi atau daftar akun?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tidak perlu instal apa pun, semuanya jalan di browser. Akun member hanya dibutuhkan untuk mengunduh karya komunitas dan mengirim karyamu sendiri. Masuk bisa dengan satu klik lewat akun Google."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Tools apa saja yang tersedia?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Daftar lengkapnya ada di bagian Tools Gratis. Daftar ini terus bertambah, jadi cek lagi dari waktu ke waktu."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Bisakah saya mengusulkan tools baru?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Bisa. Isi formulir di Ruang Aspirasi dengan kategori “Ide Fitur / Tools Baru”, lalu jelaskan tools apa yang kamu butuhkan dan untuk apa."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Bagaimana cara membeli produk di Etalase?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Klik tombol di kartu produk yang kamu mau. Untuk e-book dan template, kamu akan diarahkan ke halaman pembelian dari kreatornya. Untuk jasa, kamu akan dihubungkan ke kreator untuk konsultasi dulu."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Bagaimana cara menjual produkku di Etalase?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Kirim pengajuan lewat Ruang Aspirasi dengan kategori “Ajukan Produk Etalase”. Tim kami akan meninjau produkmu sebelum ditampilkan."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Bagaimana cara membagikan karya secara gratis?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Masuk ke Area Member, lalu unggah karyamu. Semua karya ditinjau admin dulu sebelum tampil di halaman Karya Komunitas."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kenapa mengunduh karya harus masuk akun dulu?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Supaya pembuat karya mendapat apresiasi yang jelas, termasuk jumlah unduhan dan kesempatan dikenal. Prosesnya cepat: satu klik dengan akun Google, gratis, dan tanpa konfirmasi email."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Bagaimana cara mendukung SobatKarya?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ada tiga cara: sawer seikhlasnya lewat QRIS atau Trakteer di bagian Sawer, ikuti dan bagikan akun sosial media kami, atau unduh dan sebarkan karya dari para sobat."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Bagaimana data yang saya kirim diperlakukan?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Formulir kami dilindungi verifikasi anti-robot agar tidak disalahgunakan. Detail soal data dan penggunaannya ada di halaman Kebijakan Privasi."
+      }
+    }
+  ]
+}
+        </script>
+        <script>
+            (function () {
+                const chips = document.querySelectorAll('#faq .faq-chip');
+                const items = document.querySelectorAll('#faq .faq-item');
+                chips.forEach(c => c.addEventListener('click', () => {
+                    chips.forEach(x => x.classList.toggle('is-active', x === c));
+                    items.forEach(i => {
+                        const show = c.dataset.filter === 'all' || i.dataset.cat === c.dataset.filter;
+                        i.classList.toggle('hidden', !show);
+                        if (!show) i.removeAttribute('open');
+                    });
+                }));
+            })();
+        </script>
+    </section>
+
     <!-- Keterangan otomatisasi (YouTube) -->
     <section id="otomatisasi" class="py-10 bg-slate-50 border-t border-slate-200">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -385,6 +623,7 @@
                 <a href="#tools" class="hover:text-white transition">Tools</a>
                 <a href="#marketplace" class="hover:text-white transition">Etalase</a>
                 <a href="#komunitas" class="hover:text-white transition">Kontribusi</a>
+                <a href="#faq" class="hover:text-white transition">FAQ</a>
                 <a href="/tentang/" class="hover:text-white transition">Tentang</a>
                 <a href="/privasi/" class="hover:text-white transition">Kebijakan Privasi</a>
                 <a href="/syarat/" class="hover:text-white transition">Syarat &amp; Ketentuan</a>
@@ -485,7 +724,7 @@
             .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(list => {
                 const foot = document.querySelector('footer');
-                setTimeout(() => { const band = $('otomatisasi'); if (band) foot.before(band); }, 0);
+                setTimeout(() => { const band = $('otomatisasi'), faq = $('faq'); if (band) foot.before(band); if (faq) (band || foot).before(faq); }, 0);
                 list.forEach(x => {
                     const el = $(x.key); if (!el) return;
                     foot.before(el);
