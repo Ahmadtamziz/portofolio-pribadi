@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SobatKarya.my.id - Pusat Tools Gratis, Produk Digital & Kolaborasi Komunitas</title>
+    <script>try{var t=localStorage.getItem('sk_theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Inter & FontAwesome Icons -->
@@ -26,6 +27,57 @@
     </script>
 
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <style>
+        html.dark { color-scheme: dark; }
+        html.dark body { background: #151514; color: #ECEAE2; }
+        html.dark body header.sticky { background: rgba(21,21,20,.88); }
+        html.dark body .shadow-sm, html.dark body .shadow-md, html.dark body .shadow-lg, html.dark body .shadow-xl, html.dark body .shadow-2xl { box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35) !important; }
+        html.dark .bg-white { background-color: #1F1E1C; }
+        html.dark .bg-slate-50 { background-color: #151514; }
+        html.dark .bg-slate-100 { background-color: #262523; }
+        html.dark .bg-slate-100\/70 { background-color: #1B1A19; }
+        html.dark .bg-slate-900 { background-color: #0E0E0D; }
+        html.dark .hover\:bg-slate-50:hover { background-color: #2A2927; }
+        html.dark .hover\:bg-slate-100:hover { background-color: #2A2927; }
+        html.dark .bg-brand-50 { background-color: rgba(217,119,87,.12); }
+        html.dark .bg-brand-100 { background-color: rgba(217,119,87,.2); }
+        html.dark .bg-indigo-100 { background-color: rgba(217,119,87,.2); }
+        html.dark .bg-emerald-100 { background-color: rgba(120,140,93,.22); }
+        html.dark .bg-amber-50 { background-color: rgba(217,160,60,.12); }
+        html.dark .bg-amber-100 { background-color: rgba(217,160,60,.2); }
+        html.dark .bg-sky-50 { background-color: rgba(106,155,204,.14); }
+        html.dark .bg-sky-100 { background-color: rgba(106,155,204,.2); }
+        html.dark .bg-pink-50 { background-color: rgba(219,39,119,.14); }
+        html.dark .bg-red-50 { background-color: rgba(220,38,38,.14); }
+        html.dark .text-slate-900 { color: #F0EEE6; }
+        html.dark .text-slate-800 { color: #E8E6DC; }
+        html.dark .text-slate-700 { color: #D1CFC5; }
+        html.dark .text-slate-600 { color: #B5B3A8; }
+        html.dark .text-slate-500 { color: #9A988E; }
+        html.dark .text-slate-400 { color: #A8A69C; }
+        html.dark .text-brand-700 { color: #E39A7E; }
+        html.dark .hover\:text-brand-700:hover { color: #E39A7E; }
+        html.dark .hover\:text-slate-900:hover { color: #F0EEE6; }
+        html.dark .text-emerald-600 { color: #8FA876; }
+        html.dark .text-emerald-700 { color: #A9C28A; }
+        html.dark .text-amber-800 { color: #E5BC6B; }
+        html.dark .text-sky-600 { color: #7FAEDB; }
+        html.dark .border-slate-100 { border-color: #2B2A28; }
+        html.dark .border-slate-200 { border-color: #363530; }
+        html.dark .border-slate-300 { border-color: #46453F; }
+        html.dark .border-slate-200\/80 { border-color: #363530; }
+        html.dark .border-brand-100 { border-color: rgba(217,119,87,.3); }
+        html.dark .border-amber-200 { border-color: rgba(217,160,60,.35); }
+        /* Pengecualian: elemen yang harus tetap terang */
+        html.dark #sawer .inline-block.bg-white { background-color: #fff; }
+        html.dark #komunitas .bg-white { background-color: #fff; }
+        html.dark #komunitas .text-brand-700 { color: #A64D2F; }
+        /* FAQ */
+        html.dark #faq .faq-chip { background: #1F1E1C; color: #B5B3A8; border-color: #46453F; }
+        html.dark #faq .faq-chip:hover { background: #2A2927; }
+        html.dark #faq .faq-chip.is-active { background: #C15F3C; border-color: #C15F3C; color: #fff; }
+        html.dark #faq .faq-item[open] { border-color: rgba(217,119,87,.6); }
+    </style>
     <style>
         html, body { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
         body { background: #FAF9F5; color: #141413; -webkit-font-smoothing: antialiased; }
@@ -68,16 +120,21 @@
                 <a href="#sawer" class="hover:text-brand-600 transition">Sawer Seikhlasnya</a>
             </nav>
 
+            <div class="flex items-center gap-3">
             <div id="nav-cta" class="hidden md:flex items-center space-x-4">
                 <a href="/member/" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm shadow-lg shadow-brand-500/25 transition transform hover:-translate-y-0.5">
                     <i class="fa-solid fa-plus-circle mr-2"></i> Kirim Karya
                 </a>
             </div>
 
+            <button id="theme-btn" type="button" aria-label="Ganti tema terang atau gelap" aria-pressed="false" class="w-10 h-10 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center transition">
+                <i id="theme-icon" class="fa-solid fa-moon"></i>
+            </button>
             <!-- Mobile Menu Button -->
             <button id="menu-btn" class="md:hidden text-slate-600 hover:text-slate-900 focus:outline-none text-2xl">
                 <i class="fa-solid fa-bars"></i>
             </button>
+            </div>
         </div>
 
         <!-- Mobile Menu Dropdown -->
@@ -116,7 +173,7 @@
             <!-- Stats Bar -->
             <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto pt-10 border-t border-slate-200/80">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-                    <div class="text-3xl font-extrabold text-brand-600">10+</div>
+                    <div id="stat-tools" class="text-3xl font-extrabold text-brand-600">10+</div>
                     <div class="text-xs text-slate-500 mt-1 font-medium">Tools Gratis Aktif</div>
                 </div>
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
@@ -124,12 +181,12 @@
                     <div class="text-xs text-slate-500 mt-1 font-medium">Akses Tanpa Biaya Tersembunyi</div>
                 </div>
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-                    <div class="text-3xl font-extrabold text-emerald-600">Open</div>
-                    <div class="text-xs text-slate-500 mt-1 font-medium">Kontribusi Publik</div>
+                    <div id="stat-karya" class="text-3xl font-extrabold text-emerald-600">&ndash;</div>
+                    <div class="text-xs text-slate-500 mt-1 font-medium">Karya Komunitas</div>
                 </div>
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-                    <div class="text-3xl font-extrabold text-amber-600">24/7</div>
-                    <div class="text-xs text-slate-500 mt-1 font-medium">Dukungan Komunitas</div>
+                    <div id="stat-dl" class="text-3xl font-extrabold text-amber-600">&ndash;</div>
+                    <div class="text-xs text-slate-500 mt-1 font-medium">Total Unduhan Karya</div>
                 </div>
             </div>
         </div>
@@ -244,6 +301,21 @@
                 <h2 class="text-brand-600 font-semibold tracking-wide uppercase text-sm">Karya Komunitas</h2>
                 <p class="mt-2 text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Karya dari Para Sobat</p>
                 <p class="mt-4 text-slate-600">Template, skill, dan catatan yang dibagikan gratis oleh member SobatKarya. Semua karya ditinjau admin sebelum tampil.</p>
+            </div>
+            <div id="spotlight" class="hidden mb-10 bg-brand-50 border border-brand-100 rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row gap-6 sm:items-center">
+                    <div id="spot-avatar" aria-hidden="true" class="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-brand-600 text-white flex items-center justify-center text-2xl sm:text-3xl font-bold">S</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-semibold text-brand-700"><i class="fa-solid fa-star mr-1.5"></i><span id="spot-label">Sorotan Sobat</span></p>
+                        <h3 id="spot-title" class="mt-1 text-xl sm:text-2xl text-slate-900 break-words"></h3>
+                        <p id="spot-meta" class="text-xs text-slate-500 mt-1"></p>
+                        <p id="spot-desc" class="text-sm text-slate-600 mt-3 line-clamp-3"></p>
+                        <div class="mt-4 flex flex-wrap gap-3">
+                            <button id="spot-dl" type="button" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition">Unduh karya ini</button>
+                            <a id="spot-profile" href="#" target="_blank" rel="noopener" class="hidden border border-slate-300 text-slate-700 hover:bg-slate-50 px-5 py-2.5 rounded-xl text-sm font-medium transition">Kunjungi profil kreator</a>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div id="karya-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"><p class="md:col-span-3 text-center text-slate-500">Memuat karya…</p></div>
             <div class="text-center mt-10"><a href="/member/" class="inline-block bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-medium text-sm shadow-lg shadow-brand-500/25 transition">Bagikan karyamu (gratis)</a><p class="text-xs text-slate-500 mt-3">Daftar sebagai member, unggah karyamu, dan namamu tampil sebagai pembuat.</p></div>
@@ -778,6 +850,7 @@
             modal.classList.remove('hidden');
             $('dl-go').onclick = () => doDownload(x);
         };
+        window.__skOpenDl = openDl;
         fetch(API + 'submissions?select=id,title,description,file_name,storage_path,author_name,author_link,downloads&status=eq.approved&order=created_at.desc&limit=12', { headers: { apikey: KEY } })
             .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(w => {
@@ -861,6 +934,73 @@
                 </div>`;
             }).join('') : '<p class="md:col-span-3 text-center text-slate-500">Produk akan segera hadir.</p>';
         }).catch(() => {});
+    })();
+    </script>
+
+    <!-- Tambahan: tema gelap, statistik hidup, sorotan kreator. Dibungkus try/catch agar tidak mengganggu skrip lain. -->
+    <script>
+    (function () {
+        try {
+            var btn = document.getElementById('theme-btn'), ic = document.getElementById('theme-icon');
+            if (btn && ic) {
+                var sync = function () {
+                    var d = document.documentElement.classList.contains('dark');
+                    ic.className = 'fa-solid ' + (d ? 'fa-sun' : 'fa-moon');
+                    btn.setAttribute('aria-pressed', d ? 'true' : 'false');
+                };
+                btn.addEventListener('click', function () {
+                    var d = document.documentElement.classList.toggle('dark');
+                    try { localStorage.setItem('sk_theme', d ? 'dark' : 'light'); } catch (e) {}
+                    sync();
+                });
+                sync();
+            }
+        } catch (e) { console.error('tema', e); }
+
+        var API = 'https://ukhcjzvpjzfnggedwjwe.supabase.co/rest/v1/';
+        var KEY = 'sb_publishable_4vpQRGzPOXR7OB6-h9U9-Q_DeuNg26G';
+        var H = { headers: { apikey: KEY } };
+        var $ = function (id) { return document.getElementById(id); };
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var fmt = function (n) { return Number(n).toLocaleString('id-ID'); };
+        function countUp(el, to) {
+            if (!el) return;
+            if (reduce || to < 2) { el.textContent = fmt(to); return; }
+            var t0 = null, dur = 900;
+            (function step(t) {
+                if (t0 === null) t0 = t;
+                var p = Math.min((t - t0) / dur, 1), v = Math.round(to * (1 - Math.pow(1 - p, 3)));
+                el.textContent = fmt(v);
+                if (p < 1) requestAnimationFrame(step);
+            })(performance.now());
+        }
+        function load(path) { return fetch(API + path, H).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+
+        // Statistik hidup (jika gagal, tampilan awal dibiarkan)
+        load('site_tools?select=id&visible=eq.true').then(function (l) {
+            if (l.length) { $('stat-tools').textContent = ''; countUp($('stat-tools'), l.length); }
+        }).catch(function () {});
+        load('submissions?select=downloads&status=eq.approved').then(function (l) {
+            countUp($('stat-karya'), l.length);
+            countUp($('stat-dl'), l.reduce(function (a, x) { return a + (Number(x.downloads) || 0); }, 0));
+        }).catch(function () {});
+
+        // Sorotan kreator: karya yang paling banyak diunduh
+        load('submissions?select=id,title,description,file_name,storage_path,author_name,author_link,downloads&status=eq.approved&order=downloads.desc.nullslast,created_at.desc&limit=1').then(function (l) {
+            if (!l.length) return;
+            var x = l[0], who = x.author_name || 'Sobat', dl = Number(x.downloads) || 0;
+            $('spot-avatar').textContent = who.trim().charAt(0).toUpperCase() || 'S';
+            $('spot-label').textContent = dl > 0 ? 'Sorotan Sobat: karya paling banyak diunduh' : 'Sorotan Sobat: karya pilihan';
+            $('spot-title').textContent = x.title || '';
+            $('spot-meta').textContent = 'oleh ' + who + (dl > 0 ? ', ' + fmt(dl) + ' unduhan' : '');
+            $('spot-desc').textContent = x.description || '';
+            if (/^https?:\/\//i.test(x.author_link || '')) { var a = $('spot-profile'); a.href = x.author_link; a.classList.remove('hidden'); }
+            $('spot-dl').addEventListener('click', function () {
+                if (typeof window.__skOpenDl === 'function') window.__skOpenDl(x);
+                else location.hash = '#karya';
+            });
+            $('spotlight').classList.remove('hidden');
+        }).catch(function () {});
     })();
     </script>
 </body>
