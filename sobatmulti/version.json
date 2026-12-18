@@ -8,11 +8,11 @@
     "sha256": "d2cb35487091cd253c773a1fa43ef9537e1d8d34555a636c1b9e34060dbe8365"
   },
   "windows": {
-    "version": "1.0.7",
+    "version": "1.0.8",
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/windows.zip",
-    "notes": "Yang baru:\n• Unduh file dari dalam aplikasi kini ada notifikasi dan tombol Buka folder, tersimpan di folder Downloads dengan nama file yang benar.\n• Izin mikrofon/kamera kini per situs: hanya muse.ai yang otomatis diizinkan, situs lain ditanya dulu.\n• Chat ditahan sampai VPN siap supaya IP asli Anda tidak sempat terlihat Muse saat aplikasi dibuka, dan ada peringatan jelas bila VPN putus di tengah jalan.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
-    "sha256": "57bdd60d03c6594bd74c5bb81db7ff215ca7a9e9555880edf1fbb51222119ff3",
-    "zipSha256": "561a71258b6bf54b9c89cc8e447d72dfec1295f4a5af0fa3cb9728fc07819adf"
+    "notes": "Yang baru:\n• Perbaikan update otomatis: update kini diverifikasi benar-benar terpasang dan berjalan, dan bila gagal tidak senyap lagi — ada pesan jelas dan aplikasi lama dipulihkan.\n• Pengguna versi lama yang update-nya tidak jalan (aplikasi tertutup dan tidak terbuka lagi): unduh paket terbaru dan ekstrak manual satu kali ke folder baru, sesudah itu update berikutnya berjalan normal.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
+    "sha256": "1842f9d31c59c8d677753c0fb08fcc5e64f4ea7389f32fe2e12e8d5008a69317",
+    "zipSha256": "a5fb04cac2f378f25974b0b62a02678f43f5f1ec67f05f3007564a9e0b52dcf4"
   }
 }
