@@ -1,18 +1,18 @@
 {
   "android": {
-    "versionName": "1.0.10",
-    "versionCode": 11,
+    "versionName": "1.1.0",
+    "versionCode": 12,
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/android.apk",
-    "notes": "Yang baru:\n• Mikrofon sekarang bisa dipakai untuk dikte suara di dalam aplikasi.\n• Unduh file dari dalam aplikasi kini tersimpan di folder Download dengan nama file yang benar, lengkap dengan notifikasi dan tombol Buka file.\n• Sesudah update, tutup slot akun lalu buka lagi supaya perbaikan unduhannya aktif.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman.",
-    "sha256": "d2cb35487091cd253c773a1fa43ef9537e1d8d34555a636c1b9e34060dbe8365"
+    "notes": "Yang baru di v1.1.0:\n• Slot akun naik 9 menjadi 15, tema Gelap/Putih, menu Kritik & Saran.\n• Config VPN kini terenkripsi, gerbang VPN dan kill switch dalam aplikasi, status VPN jujur, tombol Tes VPN, tab Status dan pengingat.\n• Pindah akun lebih cepat, bar atas mengikuti tema, huruf avatar dari nama akun.\nPilih Update sekarang untuk memasang, atau Nanti bila belum sempat.\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman, tidak perlu impor ulang.",
+    "sha256": "80828d4a77a49795c7012ff5cc387ef1dac34ec6c48c4dfb37ec9566832d55d1"
   },
   "windows": {
-    "version": "1.0.9",
-    "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
+    "version": "1.1.0",
+    "url": "https://lynk.id/sobatkaryastore/w3xz7vpkz9zd",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/windows.zip",
-    "notes": "Yang baru:\n• Update otomatis ditulis ulang tanpa skrip tersembunyi: pemasangan kini dilakukan program SobatMulti sendiri, terverifikasi benar-benar terbuka, dan bila gagal versi lama dijalankan lagi dengan pesan penjelasan.\n• Perbaikan VPN: tombol Hubungkan VPN kini memunculkan permintaan admin (UAC) dan VPN bisa terhubung.\n• Pengguna versi lama: tutup aplikasi lama sampai benar-benar keluar, hapus folder aplikasi versi lama, lalu ekstrak paket ini manual satu kali ke folder baru dan jalankan dari sana. Bila folder versi lama masih ada, VPN bisa tidak mau muncul/terhubung.\n\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman karena tersimpan terpisah dari folder aplikasi.",
-    "sha256": "5d70ce8b51deedfea9f21629ed9328ae58d0b76ce66c81fa26163d477ea1d749",
-    "zipSha256": "9ff80b080be549fb5ece6d7d331cd58bffc49746722e6ed709b32b6d33656ba6"
+    "notes": "Yang baru di v1.1.0:\n• Slot akun naik 9 menjadi 20, tema Gelap/Terang, sidebar bisa digeser, menu Kritik & Saran.\n• Perbaikan popup Connect konektor muse.ai.\n• Config VPN kini terenkripsi DPAPI Windows dan dimigrasikan otomatis, huruf avatar dari nama akun.\nPilih Update sekarang untuk memasang, atau Nanti bila belum sempat.\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman karena tersimpan terpisah dari folder aplikasi.",
+    "sha256": "a46f9ad36b5c2e09110ab5510a8a04fe6ededd4716ca09dfaa815c70ffba0f2f",
+    "zipSha256": "a46f9ad36b5c2e09110ab5510a8a04fe6ededd4716ca09dfaa815c70ffba0f2f"
   }
 }
