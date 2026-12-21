@@ -8,11 +8,11 @@
     "sha256": "7391f7fe236d45a2b517d548a51dbefd57d30c10a204bc2a9578803c6a4f1e34"
   },
   "windows": {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "url": "https://lynk.id/sobatkaryastore/w3xz7vpkz9zd",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/windows.zip",
-    "notes": "Yang baru di v1.2.0:\n• Slot akun naik dari 20 menjadi 50, plus kotak pencarian akun di menu kiri.\n• Avatar foto custom per akun dan tampilan akun bisa Grid atau List.\n• Pindah akun lebih ringan: akun yang lama tidak dibuka ditutup dari memori, tapi sesi login tetap tersimpan, buka lagi tidak perlu login ulang.\nPilih Update sekarang untuk memasang, atau Nanti bila belum sempat.\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman karena tersimpan terpisah dari folder aplikasi.",
-    "sha256": "86f274ef0256080cdde15c300829dc252baf41228362847a103d9f0f6d447762",
-    "zipSha256": "86f274ef0256080cdde15c300829dc252baf41228362847a103d9f0f6d447762"
+    "notes": "Yang baru di v1.2.1:\n• Perbaikan unduhan update: membatalkan unduhan update sekarang bersih, file sementara tidak lagi terkunci, jadi mencoba update lagi sesudah batal tidak gagal. Bila unduhan gagal, pesannya lebih jelas dan mudah dipahami.\n• Semua fitur v1.2.0 tetap ada: maksimal 50 slot akun, pencarian akun, avatar foto custom, dan tampilan Grid/List.\nPilih Update sekarang untuk memasang, atau Nanti bila belum sempat.\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman karena tersimpan terpisah dari folder aplikasi.",
+    "sha256": "f56d8a6a0507e27d86cd759a236d56cd97b9c6b8197cc32bbb5017e527549aa1",
+    "zipSha256": "a71655f7ea873a375e8a33e58eecc658737762303166ef4a5a9abd7ba97a2522"
   }
 }
