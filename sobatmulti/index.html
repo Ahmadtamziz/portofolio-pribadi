@@ -258,6 +258,15 @@
     <h2>Tanya Jawab</h2>
     <p class="lead">Yang paling sering ditanyakan calon pembeli.</p>
     <div class="faq">
+      <details><summary>Baru beli, cara menggunakannya bagaimana?</summary>
+        <p>Pelan-pelan saja, langkahnya begini: (1) instal SobatMulti dari paket pembelian;
+           (2) buka tab VPN, impor file konfigurasi WireGuard (.conf) milikmu, lalu hubungkan
+           sampai statusnya Terhubung; (3) kembali ke tab Akun, ketuk Tambah untuk membuat slot,
+           lalu Buka akun dan login akunmu di slot itu; (4) ulangi langkah ketiga untuk akun
+           berikutnya — sampai 15 akun di Android dan 50 akun di Windows. Panduan di paket
+           pembelian menjelaskan tiap langkah dengan gambar. Masih mentok? Tanya di grup support
+           pembeli, cukup kirim screenshot layarmu — jangan pernah mengirim file .conf atau
+           password-mu ke siapa pun.</p></details>
       <details><summary>Apakah ini langganan bulanan?</summary>
         <p>Tidak. Sekali bayar, aplikasinya milikmu, termasuk update versi berikutnya yang datang
            otomatis di dalam aplikasi.</p></details>
@@ -267,6 +276,20 @@
       <details><summary>Saya belum pernah pakai WireGuard, bisa dibantu?</summary>
         <p>Bisa. Panduan di paket pembelian menjelaskan langkahnya untuk pemula, dan ada grup support
            Telegram khusus pembeli kalau kamu mentok di tengah jalan.</p></details>
+      <details><summary>Ada notifikasi "VPN diaktifkan", berbahaya tidak?</summary>
+        <p>Tidak. Itu notifikasi resmi Sistem Android yang muncul untuk semua aplikasi VPN selama
+           VPN menyala, tanda VPN sedang bekerja — bukan peringatan berbahaya. Notifikasi itu
+           tidak bisa dihilangkan oleh aplikasi mana pun. Notifikasi SobatMulti sendiri sekarang
+           berikon perisai, tulisannya "menyambung" dulu baru "terhubung" setelah VPN benar-benar
+           tersambung, dan ada tombol Matikan VPN langsung di dalamnya. Kalau VPN dimatikan,
+           kedua notifikasi hilang.</p></details>
+      <details><summary>Tutup aplikasi kok VPN-nya mati?</summary>
+        <p>Di v1.2.0 itu bawaan baru di Android, sama seperti di PC: menutup aplikasi total
+           (geser keluar dari aplikasi terakhir) ikut mematikan VPN dan notifikasinya hilang,
+           jadi config VPN yang hanya untuk satu perangkat tidak terkunci di HP. Tombol Back
+           atau pindah aplikasi tidak mematikan VPN. Kalau kamu ingin VPN tetap hidup walau
+           aplikasi ditutup, matikan pengaturan "Matikan VPN saat aplikasi ditutup" di tab
+           Atur &gt; VPN.</p></details>
       <details><summary>Bedanya paket Android dan bundle?</summary>
         <p>Paket Android hanya untuk HP/tablet Android. Bundle berisi aplikasi Android <b>dan</b> Windows,
            jadi kamu bisa mengelola slot akun yang sama dari HP maupun PC/laptop. Bundle lebih hemat
@@ -274,7 +297,9 @@
       <details><summary>Setelah bayar, file-nya di mana?</summary>
         <p>Langsung tersedia di halaman unduhan Lynk.id setelah pembayaran berhasil, dan link-nya juga
            dikirim ke email yang kamu pakai saat checkout (cek juga folder Spam/Promosi).
-           Pesan setelah pembayaran berisi link grup support dan grup update.</p></details>
+           Jadi kalau halaman unduhannya terlanjur tertutup setelah bayar, buka saja link dari
+           email itu — jangan bayar ulang. Pesan setelah pembayaran berisi link grup support
+           dan grup update.</p></details>
       <details><summary>Kalau ada update, data saya hilang?</summary>
         <p>Tidak. Notifikasi update menampilkan daftar fitur baru dengan pilihan Update sekarang atau Nanti,
            dan sesi login serta data slot lamamu tetap tersimpan.</p></details>
