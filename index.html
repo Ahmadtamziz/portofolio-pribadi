@@ -95,6 +95,7 @@
             body section p.text-3xl, body section p.text-4xl { font-size: 1.75rem; line-height: 1.2; }
         }
     </style>
+<script src="/assets/google-login.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
 
@@ -828,11 +829,26 @@
             if (!getTok()) {
                 modal.innerHTML = `<div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl">
                     <h3 class="text-xl">Masuk dulu untuk mengunduh</h3>
-                    <p class="text-sm text-slate-600 mt-2">Karya komunitas diunduh oleh member SobatKarya agar pembuatnya mendapat apresiasi yang jelas. Cukup satu klik dengan akun Google, gratis dan tanpa konfirmasi email. Setelah masuk, kamu diarahkan ke Area Member; kembali ke beranda untuk mengunduh.</p>
-                    <a href="${BASE}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + '/member/')}" class="mt-4 block text-center bg-brand-600 hover:bg-brand-700 text-white rounded-xl py-3 font-medium">Masuk dengan Google</a>
+                    <p class="text-sm text-slate-600 mt-2">Karya komunitas diunduh oleh member SobatKarya agar pembuatnya mendapat apresiasi yang jelas. Cukup satu klik dengan akun Google, gratis dan tanpa konfirmasi email. Setelah masuk, kamu bisa langsung melanjutkan unduhan.</p>
+                    <div id="sk-google-btn" class="mt-4 flex justify-center"><a href="/member/" class="block text-center bg-brand-600 hover:bg-brand-700 text-white rounded-xl px-6 py-3 font-medium">Masuk dengan Google</a></div>
                     <a href="/member/" class="mt-2 block text-center text-sm text-slate-500 py-2">Pakai email dan password</a>
                     <button data-close class="mt-1 w-full text-sm text-slate-500 py-2">Nanti saja</button></div>`;
-                modal.classList.remove('hidden'); return;
+                modal.classList.remove('hidden');
+                if (window.SobatKaryaGoogleLogin) {
+                    window.SobatKaryaGoogleLogin.render(document.getElementById('sk-google-btn'), async (credential, nonce) => {
+                        try {
+                            const r = await fetch(BASE + '/auth/v1/token?grant_type=id_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: 'google', id_token: credential, nonce }) });
+                            const s = await r.json();
+                            if (!r.ok || !s.access_token) throw new Error('login');
+                            localStorage.setItem('sb-ukhcjzvpjzfnggedwjwe-auth-token', JSON.stringify(s));
+                            openDl(x);
+                        } catch (e) { showModalMessage('Login Google gagal. Coba lagi, atau pakai email dan password di Area Member.', 'Gagal Masuk'); }
+                    }, () => {
+                        const b = document.getElementById('sk-google-btn');
+                        if (b) b.innerHTML = '<a href="/member/" class="block text-center bg-brand-600 hover:bg-brand-700 text-white rounded-xl px-6 py-3 font-medium">Masuk di Area Member</a>';
+                    });
+                }
+                return;
             }
             const who = x.author_name || 'seorang Sobat';
             const btn = 'block text-center border border-slate-300 rounded-xl py-2.5 hover:bg-slate-50';
