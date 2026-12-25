@@ -446,7 +446,7 @@
         #faq .faq-chip { flex-shrink: 0; padding: .45rem 1rem; border-radius: 999px; font-size: .8rem; font-weight: 600; background: #fff; color: #5E5D59; border: 1px solid #D1CFC5; transition: background-color .2s, color .2s; }
         #faq .faq-chip:hover { background: #F0EEE6; }
         #faq .faq-chip.is-active { background: #C15F3C; border-color: #C15F3C; color: #fff; }
-        #faq-chips { scrollbar-width: none; }
+        #faq-chips { scrollbar-width: none; max-width:100%; } #faq .grid>*{min-width:0} #faq{overflow:hidden} @media(max-width:640px){#faq-chips{flex-wrap:wrap;overflow-x:visible}}
         #faq-chips::-webkit-scrollbar { display: none; }
         @media (prefers-reduced-motion: reduce) { #faq .faq-chev { transition: none; } }
     </style>
