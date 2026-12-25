@@ -1,11 +1,11 @@
 {
   "android": {
-    "versionName": "1.2.0",
-    "versionCode": 16,
+    "versionName": "1.2.1",
+    "versionCode": 19,
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/android.apk",
-    "notes": "Yang baru di v1.2.0:\n• Notifikasi VPN lebih tenang berikon perisai, status menyambung/terhubung yang jujur, dan tombol Matikan VPN langsung di notifikasi.\n• Tutup aplikasi total sekarang VPN ikut mati, sama seperti di PC; bisa diubah di tab Atur > VPN.\n• Avatar foto custom, tampilan Grid/List, pencarian nama akun, tombol Buka di tiap akun plus bar tetap di bawah, dan log unduhan 30 terakhir di tab Status.\n• Profil pemasangan diperbarui mengikuti standar Android 15.\nPilih Update sekarang untuk memasang, atau Nanti bila belum sempat.\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman, tidak perlu impor ulang.",
-    "sha256": "7391f7fe236d45a2b517d548a51dbefd57d30c10a204bc2a9578803c6a4f1e34"
+    "notes": "Yang baru di v1.2.1:\n• Perbaikan: tombol Enter di kolom chat kini membuat baris baru, tidak langsung mengirim. Kirim pesan lewat tombol kirim di halaman. Bisa dikembalikan seperti semula di tab Atur > Tombol Enter di chat.\n• Slot akun Android naik dari 15 menjadi maksimal 30 akun, sesi tiap slot tetap terpisah. Tiap slot yang pernah dibuka menyimpan cache sendiri, jadi makin banyak slot aktif makin besar penyimpanan terpakai.\nPilih Update sekarang untuk memasang, atau Nanti bila belum sempat.\nUpdate ini tidak menghilangkan data lama: slot akun, sesi login, dan config VPN tetap aman, tidak perlu impor ulang.",
+    "sha256": "0b7be3bfad9266855ceeec65149a42315e1595dff45058fc7553d28f199d4b06"
   },
   "windows": {
     "version": "1.2.1",
