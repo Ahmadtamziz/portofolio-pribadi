@@ -1,11 +1,11 @@
 {
   "android": {
-    "versionName": "1.5.1",
-    "versionCode": 48,
+    "versionName": "1.5.2",
+    "versionCode": 51,
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/android.apk",
-    "notes": "Yang baru di SobatMulti 1.5.1:\n• Logo baru tiga akun bertumpuk\n• Gratis 3 akun, Trial Pro 3 hari, Pro sekali bayar; aktivasi email checkout + OTP email\n• Multi-AI, monitor kuota, grup/label/pin/catatan, broadcast aman, prompt library\n• Auto-approve bertingkat dan notifikasi akun aktif\n• VPN WireGuard terintegrasi memakai konfigurasi sendiri\n\nPembeli lama: update menimpa versi lama, data aman, aktivasi sekali memakai email checkout lama. Pilih Update sekarang atau Nanti.",
-    "sha256": "4083fd7384c1e4a05740c6ca1e463ae3c0770bec406d979d2195e3851423c669"
+    "notes": "Yang baru di SobatMulti 1.5.2:\n• Build bersih: instal baru di HP Android lolos tanpa izin aksesibilitas, instal aplikasi lain, kamera, dan mikrofon\n• Alur baru: instal Gratis/Trial bersih dulu, lalu aktivasi Pro memakai email checkout Lynk + OTP email\n• Gratis 3 akun, Trial Pro 3 hari, Pro sekali bayar; multi-AI, monitor kuota, grup/label/pin/catatan, broadcast aman, prompt library\n• Auto-approve bertingkat slot aktif dan notifikasi akun aktif\n• VPN WireGuard terintegrasi memakai konfigurasi sendiri\n\nPembeli lama: update menimpa versi lama, data dan sesi aman, jangan hapus aplikasi lama. Pilih Update sekarang atau Nanti.",
+    "sha256": "2cd76b3ec159918c6307badab54ac7e6c4bb48f2886db0d2568435a142a0f210"
   },
   "windows": {
     "version": "1.6.1",
