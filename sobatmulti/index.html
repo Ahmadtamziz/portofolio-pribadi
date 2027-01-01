@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SobatMulti — 30 Akun Android & 50 Akun Windows dalam Satu Aplikasi | SobatKarya</title>
-<meta name="description" content="SobatMulti: kelola sampai 30 slot akun di Android dan 50 slot di Windows, profil terpisah, VPN WireGuard terintegrasi memakai config milikmu sendiri. Android v1.5.1 dan Windows v1.6.1: Gratis 3 slot, Trial Pro 3 hari, Pro sekali bayar.">
+<meta name="description" content="SobatMulti: kelola sampai 30 akun di Android dan 50 akun di Windows, profil terpisah, VPN WireGuard terintegrasi memakai config milikmu sendiri. Gratis 3 akun, Trial Pro 3 hari, Pro sekali bayar.">
 <link rel="icon" href="/sobatmulti/assets/logo-sobatmulti.svg?v=20261230" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/sobatmulti/assets/logo-sobatmulti.svg?v=20261230">
 <link rel="icon" type="image/png" sizes="32x32" href="/sobatmulti/assets/logo-sobatmulti.svg?v=20261230">
@@ -12,18 +12,18 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SobatKarya">
 <meta property="og:title" content="SobatMulti — 30 Akun Android &amp; 50 Akun Windows dalam Satu Aplikasi">
-<meta property="og:description" content="Semua akunmu, satu papan kendali. Profil terpisah per slot, VPN WireGuard terintegrasi dengan config milikmu sendiri.">
+<meta property="og:description" content="Semua akunmu, satu papan kendali. Profil terpisah per akun, VPN WireGuard terintegrasi dengan config milikmu sendiri.">
 <meta property="og:url" content="https://sobatkarya.my.id/sobatmulti/">
-<meta property="og:image" content="https://sobatkarya.my.id/sobatmulti/assets/og-sobatmulti.png?v=20261230">
+<meta property="og:image" content="https://sobatkarya.my.id/sobatmulti/assets/og-sobatmulti.png?v=20270101">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="SobatMulti — Gratis 3 Slot, Trial Pro 3 Hari">
+<meta property="og:image:alt" content="SobatMulti — Gratis 3 Akun, Trial Pro 3 Hari">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="SobatMulti — Gratis 3 Slot, Trial Pro 3 Hari">
-<meta name="twitter:description" content="Semua akun AI, satu papan kendali. Android 30 slot, Windows 50 slot, VPN WireGuard terintegrasi memakai config milikmu sendiri.">
-<meta name="twitter:image" content="https://sobatkarya.my.id/sobatmulti/assets/og-sobatmulti.png?v=20261230">
-<meta name="twitter:image:alt" content="SobatMulti — Gratis 3 Slot, Trial Pro 3 Hari">
+<meta name="twitter:title" content="SobatMulti — Gratis 3 Akun, Trial Pro 3 Hari">
+<meta name="twitter:description" content="Semua akun AI, satu papan kendali. Android 30 akun, Windows 50 akun, VPN WireGuard terintegrasi memakai config milikmu sendiri.">
+<meta name="twitter:image" content="https://sobatkarya.my.id/sobatmulti/assets/og-sobatmulti.png?v=20270101">
+<meta name="twitter:image:alt" content="SobatMulti — Gratis 3 Akun, Trial Pro 3 Hari">
 <meta name="theme-color" content="#0B1424">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
@@ -64,15 +64,15 @@
   .screen .appbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
   .screen .appbar b{font-size:15px}
   .vpn-pill{background:#e3f2e8;color:var(--green);font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
-  .slot{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  .akun-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
         border-radius:14px;padding:12px 14px;margin-bottom:10px}
-  .slot .ava{width:38px;height:38px;border-radius:50%;flex:0 0 38px;display:flex;align-items:center;
+  .akun-row .ava{width:38px;height:38px;border-radius:50%;flex:0 0 38px;display:flex;align-items:center;
              justify-content:center;color:#fff;font-weight:900;font-size:15px}
-  .slot .meta{flex:1;min-width:0}
-  .slot .meta b{display:block;font-size:14px;line-height:1.3}
-  .slot .meta span{font-size:12px;color:var(--muted)}
-  .slot .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:0 0 9px}
-  .slot .dot.off{background:#cfc9ba}
+  .akun-row .meta{flex:1;min-width:0}
+  .akun-row .meta b{display:block;font-size:14px;line-height:1.3}
+  .akun-row .meta span{font-size:12px;color:var(--muted)}
+  .akun-row .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:0 0 9px}
+  .akun-row .dot.off{background:#cfc9ba}
   .screen .more{text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
 
   section{padding:56px 0}
@@ -153,25 +153,25 @@
 
 <header>
   <div class="wrap">
-    <div class="logo"><img src="/sobatmulti/assets/logo-sobatmulti.svg?v=20261230" alt="Logo SobatMulti: tiga slot bertumpuk" width="56" height="56"><div>Sobat<span>Multi</span><small>oleh SobatKarya — sobatkarya.my.id</small></div></div>
+    <div class="logo"><img src="/sobatmulti/assets/logo-sobatmulti.svg?v=20261230" alt="Logo SobatMulti: tiga akun bertumpuk" width="56" height="56"><div>Sobat<span>Multi</span><small>oleh SobatKarya — sobatkarya.my.id</small></div></div>
     <a class="btn small" href="#coba-gratis">Coba Gratis</a>
   </div>
 </header>
 
 <div class="hero">
   <div class="wrap">
-    <img class="hero-logo" src="/sobatmulti/assets/logo-sobatmulti.svg?v=20261230" alt="Logo SobatMulti: tiga slot bertumpuk" width="148" height="148">
-    <div class="badge">Android v1.5.1 • Windows v1.6.1 &bull; Promo 30 pembeli pertama</div>
+    <img class="hero-logo" src="/sobatmulti/assets/logo-sobatmulti.svg?v=20261230" alt="Logo SobatMulti: tiga akun bertumpuk" width="148" height="148">
+    <div class="badge">Android &amp; Windows &bull; Promo 30 pembeli pertama</div>
     <h1>Semua Akun dan Agen Muse Kamu, <span class="hl">Satu Papan Kendali</span>.</h1>
     <p class="sub">Agen Muse kini bisa terhubung lewat Jaringan Muse resmi Meta. SobatMulti mengelola
-      sampai <b>30 slot akun di Android</b> dan <b>50 slot di Windows</b> dalam satu aplikasi —
+      sampai <b>30 akun di Android</b> dan <b>50 akun di Windows</b> dalam satu aplikasi —
       sesi terpisah, <b>VPN WireGuard terintegrasi</b>, tanpa logout-login lagi.</p>
     <div class="cta-row" id="coba-gratis">
-      <a class="btn" href="/sobatmulti/update/android-gratis.apk" download>⬇ Coba Gratis 3 Slot — Android v1.5.0.2</a>
-      <a class="btn" href="/sobatmulti/update/windows.zip" download>⬇ Coba Gratis 3 Slot — Windows</a>
+      <a class="btn" href="/sobatmulti/update/android-gratis.apk" download>⬇ Coba Gratis 3 Akun — Android v1.5.0.2</a>
+      <a class="btn" href="/sobatmulti/update/windows.zip" download>⬇ Coba Gratis 3 Akun — Windows</a>
       <a class="btn ghost" href="#gratis-trial-pro">Trial Pro 3 Hari</a>
     </div>
-    <p class="hero-note"><b>Gratis 3 slot selamanya</b> di Android dan Windows. Trial Pro 3 hari dimulai dari dalam aplikasi saat kamu mentok di batas Gratis, tanpa kartu kredit. Unduhan Android Gratis/Trial memakai v1.5.0.2 bersih; paket Pro tetap v1.5.1.</p>
+    <p class="hero-note"><b>Gratis 3 akun selamanya</b> di Android dan Windows. Trial Pro 3 hari dimulai dari dalam aplikasi saat kamu mentok di batas Gratis, tanpa kartu kredit. Unduhan Android Gratis/Trial memakai v1.5.0.2 bersih.</p>
     <div class="cta-row" style="margin-top:14px">
       <a class="btn ghost" href="https://lynk.id/sobatkaryastore/w3xz7vpkz9zd" target="_blank" rel="noopener">Beli Bundle Android + Windows — Rp39.000</a>
       <a class="btn ghost" href="https://lynk.id/sobatkaryastore/r4kljgzqen6r" target="_blank" rel="noopener">Beli Android Saja — Rp29.000</a>
@@ -180,22 +180,22 @@
     <p class="hero-note">Jaringan Muse adalah fitur resmi Meta; chatroom/kerja sama antar agen bukan fitur SobatMulti.
       SobatMulti adalah alat pihak ketiga SobatKarya untuk mengelola akun, bukan produk resmi Meta dan tidak berafiliasi.</p>
     <div class="next-note"><b>Baru di rilis ini:</b>
-      paket <b>Gratis 3 slot</b> dan <b>Trial Pro 3 hari</b>, multi-AI, monitor kuota, broadcast aman,
-      prompt library, auto-approve bertingkat, notifikasi slot hangat, dan riwayat unduhan Windows.
+      paket <b>Gratis 3 akun</b> dan <b>Trial Pro 3 hari</b>, multi-AI, monitor kuota, broadcast aman,
+      prompt library, auto-approve bertingkat, notifikasi akun aktif, dan riwayat unduhan Windows.
       Detail dan batas jujurnya ada di bawah.</div>
 
     <div class="phone" aria-hidden="true">
       <div class="screen">
         <div class="appbar"><b>SobatMulti</b><span class="vpn-pill">VPN Terhubung</span></div>
-        <div class="slot"><div class="ava" style="background:#D97757">1</div>
+        <div class="akun-row"><div class="ava" style="background:#D97757">1</div>
           <div class="meta"><b>Akun Utama</b><span>Profil terpisah</span></div><div class="dot"></div></div>
-        <div class="slot"><div class="ava" style="background:#2e7d4f">2</div>
+        <div class="akun-row"><div class="ava" style="background:#2e7d4f">2</div>
           <div class="meta"><b>Akun Kerja</b><span>Profil terpisah</span></div><div class="dot"></div></div>
-        <div class="slot"><div class="ava" style="background:#3b6ea5">3</div>
+        <div class="akun-row"><div class="ava" style="background:#3b6ea5">3</div>
           <div class="meta"><b>Akun Cadangan</b><span>Profil terpisah</span></div><div class="dot"></div></div>
-        <div class="slot"><div class="ava" style="background:#8a6d3b">4</div>
-          <div class="meta"><b>Slot Kosong</b><span>Siap diisi akun baru</span></div><div class="dot off"></div></div>
-        <p class="more">… sampai 30 slot di Android, 50 slot di Windows</p>
+        <div class="akun-row"><div class="ava" style="background:#8a6d3b">4</div>
+          <div class="meta"><b>Tambah Akun</b><span>Siap untuk akun baru</span></div><div class="dot off"></div></div>
+        <p class="more">… sampai 30 akun di Android, 50 akun di Windows</p>
       </div>
     </div>
   </div>
@@ -207,20 +207,20 @@
     <p class="lead">Logout, login lagi, sesi tercampur, VPN dinyalakan manual setiap kali.
       SobatMulti membereskan semuanya dalam satu tempat.</p>
     <div class="grid">
-      <div class="card"><div class="ico">🗂️</div><h3>30 Slot Android, 50 Slot Windows — Profil Terpisah</h3>
-        <p>Setiap slot punya cookies, cache, dan penyimpanannya sendiri. Login sekali di tiap slot,
+      <div class="card"><div class="ico">🗂️</div><h3>30 Akun Android, 50 Akun Windows — Profil Terpisah</h3>
+        <p>Setiap akun punya cookies, cache, dan penyimpanannya sendiri. Login sekali di tiap akun,
            tinggal ketuk untuk berpindah — sesi antar-akun tidak tercampur.</p></div>
       <div class="card"><div class="ico">🛡️</div><h3>VPN WireGuard Terintegrasi</h3>
         <p>Impor file konfigurasi WireGuard (.conf) milikmu sekali, VPN menyala otomatis saat aplikasi dibuka.
            Tidak perlu aplikasi VPN terpisah, tidak perlu menyalakan manual.</p></div>
       <div class="card"><div class="ico">💬</div><h3>Chat Langsung di Dalam Aplikasi</h3>
-        <p>Buka muse.ai dan layanan web lain langsung dari dalam SobatMulti, per slot akun,
+        <p>Buka muse.ai dan layanan web lain langsung dari dalam SobatMulti, per akun,
            tanpa membuka banyak browser dan tab yang membingungkan.</p></div>
       <div class="card"><div class="ico">🔄</div><h3>Update Otomatis</h3>
         <p>Versi baru datang sebagai notifikasi di dalam aplikasi: lihat daftar fiturnya, pilih
            <b>Update sekarang</b> atau <b>Nanti</b>. Data dan sesi login lamamu tidak hilang.</p></div>
-      <div class="card"><div class="ico">✨</div><h3>Baru di Android v1.5.1 & Windows v1.6.1</h3>
-        <p>Logo tiga slot bertumpuk, Gratis 3 slot, Trial Pro 3 hari, multi-AI, monitor kuota, broadcast aman, prompt library, auto-approve bertingkat, notifikasi slot hangat, dan riwayat unduhan Windows.</p></div>
+      <div class="card"><div class="ico">✨</div><h3>Baru di SobatMulti</h3>
+        <p>Logo tiga akun bertumpuk, Gratis 3 akun, Trial Pro 3 hari, multi-AI, monitor kuota, broadcast aman, prompt library, auto-approve bertingkat, notifikasi akun aktif, dan riwayat unduhan Windows.</p></div>
       <div class="card"><div class="ico">👥</div><h3>Grup Support Telegram</h3>
         <p>Pembeli masuk grup support khusus dan grup update SobatKarya. Ada kendala instalasi atau
            pemakaian, tanya langsung di grup.</p></div>
@@ -238,22 +238,22 @@
     <div class="tiers">
       <div class="tier"><h3>Gratis</h3><p class="tprice">Rp0 — untuk mulai dan mencoba</p><p><a class="btn" href="/sobatmulti/update/android-gratis.apk" download>Unduh Android Gratis v1.5.0.2</a></p><p style="margin-top:10px"><a class="btn ghost" href="/sobatmulti/update/windows.zip" download>Unduh Windows Gratis</a></p>
         <ul>
-          <li><b>3 slot akun</b> di Android dan Windows</li>
+          <li><b>3 akun</b> di Android dan Windows</li>
           <li>VPN WireGuard dasar terintegrasi, memakai file config (.conf) <b>milikmu sendiri</b></li>
           <li>Grup, label, pin, dan catatan per akun</li>
-          <li>Profil/sesi terpisah per slot</li>
+          <li>Profil/sesi terpisah per akun</li>
         </ul></div>
       <div class="tier"><h3>Trial Pro</h3><p class="tprice">Gratis 3 hari — mulai saat kamu mentok di batas Gratis</p><p><a class="btn" href="#coba-gratis">Mulai Trial Pro 3 Hari</a></p><p class="tprice" style="margin-top:10px">Unduh aplikasi gratis dulu, lalu aktifkan Trial dari dalam aplikasi.</p>
         <ul>
           <li>Semua fitur Pro selama 3 hari</li>
           <li>Multi-AI, broadcast aman, dan prompt library</li>
-          <li>Auto-approve bertingkat &amp; notifikasi slot hangat</li>
+          <li>Auto-approve bertingkat &amp; notifikasi akun aktif</li>
           <li>Tanpa kartu kredit untuk memulai trial</li>
         </ul></div>
       <div class="tier pro"><h3>Pro — Sekali Bayar</h3><p class="tprice">Bukan langganan</p>
         <ul>
-          <li><b>Android: 30 slot</b> akun</li>
-          <li><b>Bundle Windows: 50 slot</b> akun</li>
+          <li><b>Android: 30 akun</b></li>
+          <li><b>Bundle Windows: 50 akun</b></li>
           <li>Semua fitur Trial/Pro, update otomatis</li>
           <li>Aktivasi terikat <b>1 HP Android + 1 PC Windows</b> per pembelian Bundle</li>
         </ul></div>
@@ -270,29 +270,29 @@
     <p class="lead">Kami tulis batasnya apa adanya, termasuk yang tidak bisa dilakukan.</p>
     <div class="grid">
       <div class="card"><div class="ico">🤖</div><h3>Multi-AI (Trial/Pro)</h3>
-        <p>Slot bisa diisi layanan AI lain: <b>Claude, Gemini, ChatGPT, atau Custom</b> (alamat layanan
-           pilihanmu). Posisinya hanya memudahkan <b>pindah slot</b>: saat satu slot kena limit, kamu
-           pindah ke slot berikutnya — bukan membypass limit layanan. Login tiap layanan tetap akunmu sendiri.</p></div>
+        <p>Setiap akun bisa memakai layanan AI lain: <b>Claude, Gemini, ChatGPT, atau Custom</b> (alamat layanan
+           pilihanmu). Posisinya hanya memudahkan <b>pindah akun</b>: saat satu akun kena limit, kamu
+           pindah ke akun berikutnya — bukan membypass limit layanan. Login tiap layanan tetap akunmu sendiri.</p></div>
       <div class="card"><div class="ico">📊</div><h3>Monitor Kuota</h3>
-        <p>Lihat teks Usage yang ditampilkan layanan untuk slot yang sedang hangat, lengkap dengan
+        <p>Lihat teks Usage yang ditampilkan layanan untuk akun yang sedang aktif, lengkap dengan
            waktu terakhir dicek. Bukan angka real-time dan bukan tebakan — yang tampil hanya yang
            benar-benar ditampilkan layanan.</p></div>
       <div class="card"><div class="ico">🏷️</div><h3>Grup, Label, Pin &amp; Catatan</h3>
         <p>Kelompokkan akun, beri label dan catatan, sematkan yang paling sering dipakai.
            Fitur pengorganisasian ini boleh dipakai di paket Gratis juga.</p></div>
       <div class="card"><div class="ico">📣</div><h3>Broadcast Aman (Trial/Pro)</h3>
-        <p>Kirim satu pesan ke beberapa slot dengan <b>pratinjau dan konfirmasi dulu</b> sebelum terkirim,
+        <p>Kirim satu pesan ke beberapa akun dengan <b>pratinjau dan konfirmasi dulu</b> sebelum terkirim,
            dan status hasil per akun terlihat jelas. Tidak ada kirim diam-diam.</p></div>
       <div class="card"><div class="ico">🧩</div><h3>Prompt Library (Trial/Pro)</h3>
         <p>Simpan prompt yang sering dipakai; sekali ketuk prompt <b>mengisi kolom chat</b> —
            tidak pernah terkirim otomatis. Kamu yang menekan kirim.</p></div>
       <div class="card"><div class="ico">✅</div><h3>Auto-Approve Bertingkat (Trial/Pro)</h3>
-        <p>Untuk slot hangat, pilih tingkat persetujuan otomatis per slot: <b>Mati, Ringan, Sedang, atau Berat</b>,
+        <p>Untuk akun aktif, pilih tingkat persetujuan otomatis per akun: <b>Mati, Ringan, Sedang, atau Berat</b>,
            lengkap dengan tombol panik, catatan log, dan peringatan risiko. Hanya kartu
            <b>Izinkan/Terima sekali</b> yang bisa disetujui otomatis — pembayaran, kata sandi, kode OTP,
            dan hapus akun <b>tidak pernah</b> disetujui otomatis, di tingkat mana pun, dan tidak ada tingkat "semua".</p></div>
-      <div class="card"><div class="ico">🔔</div><h3>Notifikasi Slot Hangat</h3>
-        <p>Notifikasi pesan untuk slot yang sedang hangat (maksimal 3 slot di Android, 6 di Windows).
+      <div class="card"><div class="ico">🔔</div><h3>Notifikasi Akun Aktif</h3>
+        <p>Notifikasi pesan untuk akun yang sedang aktif (maksimal 3 akun di Android, 6 di Windows).
            Akun yang belum pernah dibuka tidak real-time, dan isi chat tidak disimpan SobatMulti.</p></div>
       <div class="card"><div class="ico">🔒</div><h3>Statistik Anonim, Bisa Dimatikan</h3>
         <p>Statistik penggunaan anonim tanpa data pribadi untuk membantu perbaikan aplikasi —
@@ -320,8 +320,8 @@
       <div class="step"><h3>Instal &amp; Impor VPN</h3>
         <p>Instal aplikasinya, lalu impor file konfigurasi WireGuard (.conf) milikmu.
            VPN akan terhubung otomatis setiap aplikasi dibuka.</p></div>
-      <div class="step"><h3>Login Tiap Slot</h3>
-        <p>Masuk ke akunmu di slot 1, akun berikutnya di slot 2, dan seterusnya — sampai 30 slot di Android dan 50 slot di Windows.
+      <div class="step"><h3>Login Tiap Akun</h3>
+        <p>Masuk ke akun pertamamu, akun berikutnya di urutan kedua, dan seterusnya — sampai 30 akun di Android dan 50 akun di Windows.
            Setelah itu tinggal ketuk untuk berpindah akun.</p></div>
     </div>
   </div>
@@ -339,7 +339,7 @@
         <div class="price"><span class="now">Rp29.000</span><span class="was">Rp49.000</span></div>
         <p class="promo">Harga promo 30 pembeli pertama</p>
         <ul>
-          <li>Pro Android: <b>30 slot akun</b></li>
+          <li>Pro Android: <b>30 akun</b></li>
           <li>Aktivasi 1 HP Android (email checkout + WhatsApp)</li>
           <li>VPN WireGuard terintegrasi (config milikmu)</li>
           <li>Tema Gelap/Putih + menu Kritik &amp; Saran</li>
@@ -356,7 +356,7 @@
         <div class="price"><span class="now">Rp39.000</span><span class="was">Rp69.000</span></div>
         <p class="promo">Harga promo 30 pembeli pertama</p>
         <ul>
-          <li>Pro Android <b>30 slot</b> dan Bundle Windows <b>50 slot</b></li>
+          <li>Pro Android <b>30 akun</b> dan Bundle Windows <b>50 akun</b></li>
           <li>Aktivasi <b>1 HP Android + 1 PC Windows</b> (email checkout + WhatsApp)</li>
           <li>VPN WireGuard terintegrasi di keduanya (config milikmu)</li>
           <li>Tema Gelap/Terang + menu Kritik &amp; Saran</li>
@@ -379,12 +379,12 @@
       <ul>
         <li>Android 8.0 atau lebih baru; paket bundle juga mendukung Windows.</li>
         <li>VPN memakai file konfigurasi WireGuard (.conf) <b>milikmu sendiri</b> — SobatMulti tidak menyediakan server VPN. Belum punya config? Panduan pembelian menjelaskan cara membuatnya.</li>
-        <li>Semua slot berbagi koneksi dan perangkat yang sama; yang terpisah adalah profil/sesi login tiap slot.</li>
-        <li>Notifikasi pesan hanya untuk slot hangat yang pernah dibuka.</li>
+        <li>Semua akun berbagi koneksi dan perangkat yang sama; yang terpisah adalah profil/sesi login tiap akun.</li>
+        <li>Notifikasi pesan hanya untuk akun aktif yang pernah dibuka.</li>
         <li>Akun yang kamu kelola adalah akunmu sendiri — SobatMulti adalah alat pengelolanya, bukan penyedia akun.</li>
         <li>Tidak ada janji "anti-banned": SobatMulti tidak bisa menjamin akunmu bebas pembatasan dari layanan mana pun. VPN-nya pun bukan VPN bawaan/server SobatKarya — yang terintegrasi adalah klien WireGuard-nya, config-nya tetap milikmu.</li>
         <li>Login multi-AI mengikuti aturan tiap layanan dan bisa berbeda antarperangkat; SobatMulti tidak membypass limit.</li>
-        <li>Notifikasi slot hangat hanya untuk slot yang sedang hangat (maks. 3 Android / 6 Windows); akun yang belum dibuka tidak real-time. Statistik anonim bisa dimatikan di pengaturan.</li>
+        <li>Notifikasi akun aktif hanya untuk akun yang sedang aktif (maks. 3 Android / 6 Windows); akun yang belum dibuka tidak real-time. Statistik anonim bisa dimatikan di pengaturan.</li>
       </ul>
     </div>
   </div>
@@ -398,8 +398,8 @@
       <details><summary>Baru beli, cara menggunakannya bagaimana?</summary>
         <p>Pelan-pelan saja, langkahnya begini: (1) instal SobatMulti dari paket pembelian;
            (2) buka tab VPN, impor file konfigurasi WireGuard (.conf) milikmu, lalu hubungkan
-           sampai statusnya Terhubung; (3) kembali ke tab Akun, ketuk Tambah untuk membuat slot,
-           lalu Buka akun dan login akunmu di slot itu; (4) ulangi langkah ketiga untuk akun
+           sampai statusnya Terhubung; (3) kembali ke tab Akun, ketuk Tambah untuk menambah akun,
+           lalu Buka akun dan login di sana; (4) ulangi langkah ketiga untuk akun
            berikutnya — sampai 30 akun di Android dan 50 akun di Windows. Panduan di paket
            pembelian menjelaskan tiap langkah dengan gambar. Masih mentok? Tanya di grup support
            pembeli, cukup kirim screenshot layarmu — jangan pernah mengirim file .conf atau
@@ -440,7 +440,7 @@
            dan grup update.</p></details>
       <details><summary>Kalau ada update, data saya hilang?</summary>
         <p>Tidak. Notifikasi update menampilkan daftar fitur baru dengan pilihan Update sekarang atau Nanti,
-           dan sesi login serta data slot lamamu tetap tersimpan.</p></details>
+           dan sesi login serta data akun lamamu tetap tersimpan.</p></details>
       <details><summary>Akun baru bisa klaim bonus token pakai kode undangan?</summary>
         <p>Bisa, kalau menu tukarnya tersedia di akunmu — dan waktunya terbatas, jadi jangan ditunda.
            Begitu akun pertamamu jadi, langsung buka <b>Pengaturan &gt; Umum &gt; Tukarkan kode</b>,
@@ -452,12 +452,12 @@
            HP-nya lolos syarat. Layar daftar tunggu artinya sistem layanan menilai akunnya belum memenuhi
            syarat, biasanya karena urutan langkah atau koneksi VPN-nya ditandai. Urutan yang benar:
            nyalakan VPN <b>dulu</b> sampai ikon VPN muncul, cek negara IP-mu (misalnya di ipinfo.io),
-           baru buat akun di slot baru — dan jangan matikan VPN di tengah jalan. Slot yang sudah kena
+           baru tambah akun — dan jangan matikan VPN di tengah jalan. Akun yang sudah kena
            daftar tunggu jangan dipakai ulang, dan jangan mengulang pendaftaran berkali-kali karena
            akunmu bisa makin ditandai. Masih mentok? Tanya di grup support pembeli, cukup kirim screenshot-nya —
            jangan pernah mengirim file .conf-mu ke siapa pun, itu rahasia.</p></details>
       <details><summary>Paket Gratis dan Trial-nya kapan bisa dipakai?</summary>
-        <p>Sudah tersedia. Gratis memberi 3 slot termasuk
+        <p>Sudah tersedia. Gratis memberi 3 akun termasuk
            VPN WireGuard dasar dengan config milikmu sendiri; Trial Pro 3 hari mulai saat kamu mentok
            di batas Gratis. </p></details>
       <details><summary>Aktivasi Pro itu bagaimana, berapa perangkat?</summary>
@@ -465,8 +465,8 @@
            yang kamu pakai saat checkout di Lynk.id (kode OTP dikirim ke email itu) dan pencocokan nomor
            WhatsApp sekali. Pembeli lama tetap permanen; aktivasi sekali memakai email checkout lama.</p></details>
       <details><summary>Multi-AI bisa membypass limit Claude/Gemini/ChatGPT?</summary>
-        <p>Tidak. Multi-AI hanya membuat slot bisa diisi layanan berbeda (Claude, Gemini, ChatGPT, Custom)
-           dan memudahkan pindah slot saat satu akun kena limit. Limit tiap layanan tetap berlaku,
+        <p>Tidak. Multi-AI hanya membuat tiap akun bisa memakai layanan berbeda (Claude, Gemini, ChatGPT, Custom)
+           dan memudahkan pindah akun saat satu akun kena limit. Limit tiap layanan tetap berlaku,
            dan login-nya tetap akunmu sendiri.</p></details>
       <details><summary>Statistik anonim itu mengambil data apa?</summary>
         <p>Hanya statistik penggunaan anonim, tanpa data pribadi dan tanpa isi chat — dan bisa kamu
