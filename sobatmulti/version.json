@@ -4,14 +4,14 @@
     "versionCode": 48,
     "url": "https://lynk.id/sobatkaryastore/r4kljgzqen6r",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/android.apk",
-    "notes": "Yang baru di SobatMulti 1.5.1:\n• Logo baru tiga slot bertumpuk\n• Gratis 3 slot, Trial Pro 3 hari, Pro sekali bayar; aktivasi email checkout + OTP email\n• Multi-AI, monitor kuota, grup/label/pin/catatan, broadcast aman, prompt library\n• Auto-approve bertingkat dan notifikasi slot hangat\n• VPN WireGuard terintegrasi memakai konfigurasi sendiri\n\nPembeli lama: update menimpa versi lama, data aman, aktivasi sekali memakai email checkout lama. Pilih Update sekarang atau Nanti.",
+    "notes": "Yang baru di SobatMulti 1.5.1:\n• Logo baru tiga akun bertumpuk\n• Gratis 3 akun, Trial Pro 3 hari, Pro sekali bayar; aktivasi email checkout + OTP email\n• Multi-AI, monitor kuota, grup/label/pin/catatan, broadcast aman, prompt library\n• Auto-approve bertingkat dan notifikasi akun aktif\n• VPN WireGuard terintegrasi memakai konfigurasi sendiri\n\nPembeli lama: update menimpa versi lama, data aman, aktivasi sekali memakai email checkout lama. Pilih Update sekarang atau Nanti.",
     "sha256": "4083fd7384c1e4a05740c6ca1e463ae3c0770bec406d979d2195e3851423c669"
   },
   "windows": {
     "version": "1.6.1",
     "url": "https://lynk.id/sobatkaryastore/w3xz7vpkz9zd",
     "downloadUrl": "https://sobatkarya.my.id/sobatmulti/update/windows.zip",
-    "notes": "Yang baru di SobatMulti 1.6.1:\n• Logo baru tiga slot bertumpuk\n• Gratis 3 slot, Trial Pro 3 hari, Pro sekali bayar; satu Bundle untuk 1 HP + 1 PC\n• Multi-AI, monitor kuota, grup/label/pin/catatan, broadcast aman, prompt library\n• Auto-approve bertingkat, notifikasi slot hangat, riwayat unduhan\n• VPN WireGuard terintegrasi memakai konfigurasi sendiri\n\nPembeli lama: update menimpa versi lama, data aman, aktivasi sekali memakai email checkout lama. Pilih Update sekarang atau Nanti.",
+    "notes": "Yang baru di SobatMulti 1.6.1:\n• Logo baru tiga akun bertumpuk\n• Gratis 3 akun, Trial Pro 3 hari, Pro sekali bayar; satu Bundle untuk 1 HP + 1 PC\n• Multi-AI, monitor kuota, grup/label/pin/catatan, broadcast aman, prompt library\n• Auto-approve bertingkat, notifikasi akun aktif, riwayat unduhan\n• VPN WireGuard terintegrasi memakai konfigurasi sendiri\n\nPembeli lama: update menimpa versi lama, data aman, aktivasi sekali memakai email checkout lama. Pilih Update sekarang atau Nanti.",
     "sha256": "3efe85072060d01fb872824ee65f3626eb80b29142f30deca3d85427065356f4",
     "zipSha256": "3efe85072060d01fb872824ee65f3626eb80b29142f30deca3d85427065356f4"
   }
